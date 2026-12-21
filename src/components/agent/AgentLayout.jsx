@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
+import UserAvatar from "../ui/UserAvatar";
 import { AgentBadgeProvider, useAgentBadges, formatBadgeCount } from "../../context/AgentBadgeContext";
 import {
   LayoutDashboard,
@@ -135,9 +136,13 @@ function AgentLayoutContent() {
 
         {/* Counselor Identity Card */}
         <div className="mx-3 my-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/5 flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold text-xs shrink-0">
-            {agentName.charAt(0).toUpperCase()}
-          </div>
+          <UserAvatar
+            user={user}
+            name={agentName}
+            className="w-8 h-8 border border-cyan-500/30"
+            roundedClass="rounded-lg"
+            gradientClass="from-cyan-600 to-blue-600"
+          />
           <div className="min-w-0 flex-1">
             <p className="text-white font-semibold text-xs truncate">{agentName}</p>
             <p className="text-slate-400 text-[10px] truncate">{agentRole}</p>
@@ -257,9 +262,13 @@ function AgentLayoutContent() {
                 onClick={() => setProfileOpen(!profileOpen)}
                 className="flex items-center gap-2.5 p-1.5 pl-2.5 rounded-xl bg-white/5 hover:bg-white/8 border border-white/8 transition-colors"
               >
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-600 text-white font-bold text-xs flex items-center justify-center">
-                  {agentName.charAt(0).toUpperCase()}
-                </div>
+                <UserAvatar
+                  user={user}
+                  name={agentName}
+                  className="w-7 h-7"
+                  roundedClass="rounded-lg"
+                  gradientClass="from-cyan-600 to-blue-600"
+                />
                 <span className="hidden md:inline text-xs font-semibold text-white max-w-[120px] truncate">
                   {agentName}
                 </span>

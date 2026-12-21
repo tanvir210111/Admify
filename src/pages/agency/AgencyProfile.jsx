@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { api } from "../../lib/api";
 import toast from "react-hot-toast";
+import ProfilePhotoUploader from "../../components/ui/ProfilePhotoUploader";
 import {
   Building2,
   ShieldCheck,
@@ -160,6 +161,11 @@ export default function AgencyProfile() {
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
+        <ProfilePhotoUploader
+          displayName={form.agencyName || "Agency"}
+          subtitle="Agency Display / Profile Photo • JPG, PNG, or WEBP (Max 3MB)"
+        />
+
         {/* Section A: Basic Corporate Info */}
         <div
           className="p-6 rounded-2xl border space-y-4"

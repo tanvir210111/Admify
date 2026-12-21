@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
+import UserAvatar from "../ui/UserAvatar";
 import {
   UniRepBadgeProvider,
   useUniRepBadges,
@@ -225,9 +226,12 @@ function UniRepLayoutContent() {
               onClick={() => setSidebarOpen(false)}
               className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-85 transition"
             >
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                {repName.charAt(0).toUpperCase()}
-              </div>
+              <UserAvatar
+                user={user}
+                name={repName}
+                className="w-8 h-8"
+                gradientClass="from-purple-600 to-blue-500"
+              />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-white truncate leading-tight">{repName}</p>
                 <p className="text-[10px] text-purple-300 truncate leading-tight mt-0.5">{repDesignation}</p>
@@ -288,9 +292,12 @@ function UniRepLayoutContent() {
                 onClick={() => setProfileOpen(!profileOpen)}
                 className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-left transition"
               >
-                <div className="w-7 h-7 rounded-full bg-purple-600/30 border border-purple-500/40 text-purple-300 font-bold text-xs flex items-center justify-center">
-                  {repName.charAt(0).toUpperCase()}
-                </div>
+                <UserAvatar
+                  user={user}
+                  name={repName}
+                  className="w-7 h-7 border border-purple-500/40"
+                  gradientClass="from-purple-600 to-blue-500"
+                />
                 <div className="hidden sm:block text-left">
                   <p className="text-xs font-semibold text-white leading-tight">{repName}</p>
                   <p className="text-[10px] text-slate-400 leading-tight">Representative</p>

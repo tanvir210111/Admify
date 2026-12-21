@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { studentService, calculateProfileStrength } from "../../services/studentService";
+import ProfilePhotoUploader from "../../components/ui/ProfilePhotoUploader";
 import {
   User,
   Mail,
@@ -140,7 +141,9 @@ function StudentProfilePage() {
         </div>
 
         {/* Profile Edit Form (2 Cols) */}
-        <div className="lg:col-span-2 p-6 sm:p-8 rounded-3xl bg-[#0B1228] border border-slate-800">
+        <div className="lg:col-span-2 p-6 sm:p-8 rounded-3xl bg-[#0B1228] border border-slate-800 space-y-6">
+          <ProfilePhotoUploader displayName={name || "Student"} />
+
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>

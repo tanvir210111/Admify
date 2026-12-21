@@ -28,6 +28,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { useStudentBadges, formatBadgeCount } from "../../context/StudentBadgeContext";
 import { useTheme } from "../../context/ThemeContext";
+import UserAvatar from "../ui/UserAvatar";
 
 // Clean, uncluttered navigation items
 const navigationItems = [
@@ -191,13 +192,12 @@ export default function Sidebar({ isOpen, onClose }) {
             }}
             className="flex items-center gap-2.5 min-w-0 flex-1 group"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 p-[1.5px] shrink-0">
-              <div className={`w-full h-full rounded-full flex items-center justify-center text-xs font-bold overflow-hidden ${
-                isLight ? "bg-white text-slate-900" : "bg-[#07142D] text-white"
-              }`}>
-                {fullName.charAt(0).toUpperCase()}
-              </div>
-            </div>
+            <UserAvatar
+              user={user}
+              name={fullName}
+              className="w-8 h-8 ring-2 ring-blue-600/40"
+              gradientClass="from-blue-600 to-indigo-600"
+            />
             <div className="truncate">
               <p className={`text-xs font-bold truncate transition-colors ${
                 isLight ? "text-slate-900 group-hover:text-blue-600" : "text-white group-hover:text-cyan-300"

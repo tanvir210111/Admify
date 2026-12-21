@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { api } from "../../lib/api";
 import toast from "react-hot-toast";
+import ProfilePhotoUploader from "../../components/ui/ProfilePhotoUploader";
 
 const fade = {
   hidden: { opacity: 0, y: 14 },
@@ -174,7 +175,11 @@ export default function AdminSettings() {
           <form onSubmit={handleSave} className="space-y-6 text-sm">
             {/* General Tab */}
             {activeTab === "general" && (
-              <div className="space-y-4">
+              <div className="space-y-5">
+                <ProfilePhotoUploader
+                  displayName="Super Admin"
+                  subtitle="Administrator Profile Photo • JPG, PNG, or WEBP (Max 3MB)"
+                />
                 <h3 className="text-white font-bold text-base border-b border-slate-800 pb-2 flex items-center gap-2">
                   <Globe className="w-4 h-4 text-violet-400" /> General Platform Identity
                 </h3>

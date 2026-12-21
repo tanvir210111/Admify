@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
+import UserAvatar from "../ui/UserAvatar";
 import {
   AgencyBadgeProvider,
   useAgencyBadges,
@@ -291,9 +292,13 @@ function AgencyLayoutContent() {
                 onClick={() => setProfileOpen(!profileOpen)}
                 className="flex items-center gap-2.5 p-1.5 pl-2.5 rounded-xl bg-white/5 hover:bg-white/8 border border-white/8 transition-colors"
               >
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center">
-                  {agencyName.charAt(0).toUpperCase()}
-                </div>
+                <UserAvatar
+                  user={user}
+                  name={agencyName}
+                  className="w-7 h-7"
+                  roundedClass="rounded-lg"
+                  gradientClass="from-violet-600 to-indigo-600"
+                />
                 <span className="hidden md:inline text-xs font-semibold text-white max-w-[120px] truncate">
                   {agencyName}
                 </span>

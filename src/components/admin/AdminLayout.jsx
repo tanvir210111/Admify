@@ -6,6 +6,7 @@ import { AdminBadgeProvider, useAdminBadges } from "../../context/AdminBadgeCont
 import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
+import UserAvatar from "../ui/UserAvatar";
 import {
   LayoutDashboard, Users, UserCheck, Building2, Award,
   FileCheck, Sparkles, Wallet, CreditCard, Bell,
@@ -115,13 +116,6 @@ function AdminLayoutInner() {
   };
 
   const adminName = user?.name || user?.user_metadata?.full_name || "Administrator";
-  const initials = adminName
-    .split(" ")
-    .map((n) => n[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase() || "AD";
 
   return (
     <div
@@ -376,9 +370,13 @@ function AdminLayoutInner() {
                 onClick={() => { setProfileOpen(!profileOpen); setNotifOpen(false); }}
                 className="flex items-center gap-2 pl-3 border-l border-white/8 cursor-pointer hover:opacity-80 transition-opacity"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center text-xs font-black text-white flex-shrink-0">
-                  {initials}
-                </div>
+                <UserAvatar
+                  user={user}
+                  name={adminName}
+                  className="w-8 h-8"
+                  textClass="text-xs font-black"
+                  gradientClass="from-violet-500 to-blue-600"
+                />
                 <div className="hidden md:block text-left">
                   <p className="text-white text-xs font-bold leading-none">{adminName}</p>
                   <p className="text-violet-400 text-[10px] mt-0.5">{user?.email || "Super Administrator"}</p>

@@ -21,6 +21,8 @@ import {
 import { api } from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
+import ProfilePhotoUploader from "../../components/ui/ProfilePhotoUploader";
+import UserAvatar from "../../components/ui/UserAvatar";
 
 export default function UniRepProfile() {
   const { user } = useAuth();
@@ -122,9 +124,14 @@ export default function UniRepProfile() {
       {/* ── Status Banner (Section 23) ── */}
       <div className="rounded-2xl p-6 bg-[#0B1228] border border-white/5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-blue-600 text-white font-extrabold text-xl flex items-center justify-center shadow-lg shadow-purple-500/20 shrink-0">
-            {form.name.charAt(0).toUpperCase()}
-          </div>
+          <UserAvatar
+            user={user}
+            name={form.name || "Rep"}
+            className="w-14 h-14 shadow-lg shadow-purple-500/20"
+            roundedClass="rounded-2xl"
+            textClass="text-xl font-extrabold"
+            gradientClass="from-purple-600 to-blue-600"
+          />
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg sm:text-xl font-bold text-white">{form.name}</h1>
@@ -156,6 +163,8 @@ export default function UniRepProfile() {
 
       {/* ── Profile Edit Form ── */}
       <form onSubmit={handleSave} className="space-y-6">
+        <ProfilePhotoUploader displayName={form.name || "University Representative"} />
+
         {/* Personal & Institutional Scope */}
         <div className="rounded-xl p-6 bg-[#0B1228] border border-white/5 space-y-4">
           <h2 className="text-sm font-bold text-white flex items-center gap-2">

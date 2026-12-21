@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
+import UserAvatar from "../ui/UserAvatar";
 import { StudentBadgeProvider, useStudentBadges, triggerStudentBadgeRefresh } from "../../context/StudentBadgeContext";
 
 function DashboardLayoutContent() {
@@ -257,11 +258,13 @@ function DashboardLayoutContent() {
                 }}
                 className="flex items-center gap-3 pl-3 md:pl-5 border-l border-slate-800 hover:opacity-90 transition-opacity"
               >
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 p-[1.5px] shadow-sm">
-                  <div className="w-full h-full rounded-[10px] bg-[#07142D] flex items-center justify-center text-xs font-extrabold text-white">
-                    {fullName.charAt(0).toUpperCase()}
-                  </div>
-                </div>
+                <UserAvatar
+                  user={user}
+                  name={fullName}
+                  className="w-9 h-9 ring-1 ring-cyan-500/40 shadow-sm"
+                  roundedClass="rounded-xl"
+                  textClass="text-xs font-extrabold"
+                />
                 <div className="hidden md:block text-left">
                   <p className="text-xs font-bold text-white truncate max-w-[120px]">{fullName}</p>
                   <p className="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">

@@ -21,6 +21,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
 import toast from "react-hot-toast";
+import ProfilePhotoUploader from "../../components/ui/ProfilePhotoUploader";
 
 const fade = {
   hidden: { opacity: 0, y: 12 },
@@ -250,6 +251,13 @@ export default function AgentProfile() {
       </motion.div>
 
       <form onSubmit={handleSave} className="space-y-6">
+        <motion.div variants={fade}>
+          <ProfilePhotoUploader
+            displayName={profile.fullName || "Counselor"}
+            onUploaded={(url) => setProfile((prev) => ({ ...prev, profilePhoto: url }))}
+          />
+        </motion.div>
+
         {/* 1. Personal Information */}
         <motion.div
           variants={fade}
