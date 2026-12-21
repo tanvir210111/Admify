@@ -412,3 +412,20 @@ html.light-theme aside nav a[class*="bg-purple-600/15"] *,
 html.light-theme aside nav a[class*="bg-cyan-500/"] * {
   color: #4338ca !important;
 }
+
+/* Balanced Desktop Container Breathing Room (Subtle Side Gaps Without Edge Crowding) */
+@media (min-width: 64rem) {
+  .container:not([class*="max-w-"]) {
+    max-width: 960px;
+  }
+}
+@media (min-width: 80rem) {
+  .container:not([class*="max-w-"]) {
+    max-width: 1180px;
+  }
+}
+@media (min-width: 96rem) {
+  .container:not([class*="max-w-"]) {
+    max-width: 1260px;
+  }
+}
