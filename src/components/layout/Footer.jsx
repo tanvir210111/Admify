@@ -1,29 +1,37 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Globe, Mail, MessageCircle, ArrowRight } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
+
 function Footer() {
+  const { isLight } = useTheme();
   return (
-    <footer className="relative z-10 border-t border-slate-700/50 bg-slate-950 pt-24 pb-12">
+    <footer className={`relative z-10 border-t pt-20 pb-12 ${isLight ? "border-slate-200 bg-white" : "border-slate-700/50 bg-slate-950"}`}>
       {" "}
       <div className="container mx-auto px-6">
         {" "}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-16 mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-16 mb-16">
           {" "}
           <div className="lg:col-span-1">
             {" "}
             <Link
               to="/"
-              className="text-3xl font-extrabold bg-gradient-to-r from-primary-400 to-blue-400 bg-clip-text text-transparent inline-block mb-6 flex items-center gap-2"
+              className={`text-3xl font-extrabold inline-flex items-center gap-2.5 mb-6 ${
+                isLight ? "text-slate-900" : "bg-gradient-to-r from-primary-400 to-blue-400 bg-clip-text text-transparent"
+              }`}
             >
-              {" "}
-              <div className="w-9 h-9 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg p-1 overflow-hidden shrink-0">
-                <img
-                  src="/logo-mark.png"
-                  alt="Admify Logo"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              Admify{" "}
+              {isLight ? (
+                <img src="/logo-mark-light.png" alt="Admify Logo" className="w-9 h-9 object-contain shrink-0" />
+              ) : (
+                <div className="w-9 h-9 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg p-1 overflow-hidden shrink-0">
+                  <img
+                    src="/logo-mark.png"
+                    alt="Admify Logo"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              )}
+              <span>Admify</span>
             </Link>{" "}
             <p className="text-slate-300 mb-8 leading-relaxed font-light text-lg">
               {" "}

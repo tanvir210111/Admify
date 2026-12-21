@@ -128,21 +128,29 @@ function UniRepLayoutContent() {
       <aside
         className={`fixed top-0 left-0 h-screen w-64 z-50 flex flex-col transition-transform duration-300 xl:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-        style={{
-          background: "linear-gradient(180deg, #070B1F 0%, #050B1F 100%)",
-          borderRight: "1px solid rgba(255, 255, 255, 0.07)",
-        }}
+        } ${isLight ? "bg-white border-r border-slate-200" : ""}`}
+        style={
+          isLight
+            ? undefined
+            : {
+                background: "linear-gradient(180deg, #070B1F 0%, #050B1F 100%)",
+                borderRight: "1px solid rgba(255, 255, 255, 0.07)",
+              }
+        }
       >
         {/* Brand Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 flex-shrink-0">
+        <div className={`flex items-center justify-between px-5 py-4 border-b flex-shrink-0 ${isLight ? "border-slate-200" : "border-white/5"}`}>
           <Link to="/university-rep/dashboard" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#0B1228] border border-purple-500/35 flex items-center justify-center shadow-lg shadow-purple-500/20 p-1 overflow-hidden shrink-0">
-              <img src="/logo-mark.png" alt="Admify Logo" className="w-full h-full object-contain" />
-            </div>
+            {isLight ? (
+              <img src="/logo-mark-light.png" alt="Admify Logo" className="w-9 h-9 object-contain shrink-0" />
+            ) : (
+              <div className="w-9 h-9 rounded-xl bg-[#0B1228] border border-purple-500/35 flex items-center justify-center shadow-lg shadow-purple-500/20 p-1 overflow-hidden shrink-0">
+                <img src="/logo-mark.png" alt="Admify Logo" className="w-full h-full object-contain" />
+              </div>
+            )}
             <div>
-              <p className="text-white font-extrabold text-base leading-none">Admify</p>
-              <p className="text-purple-400 text-[10px] font-bold uppercase tracking-widest mt-0.5">Uni Rep Portal</p>
+              <p className={`font-extrabold text-base leading-none ${isLight ? "text-slate-900" : "text-white"}`}>Admify</p>
+              <p className={`text-[10px] font-bold uppercase tracking-widest mt-0.5 ${isLight ? "text-indigo-600" : "text-purple-400"}`}>Uni Rep Portal</p>
             </div>
           </Link>
           <button

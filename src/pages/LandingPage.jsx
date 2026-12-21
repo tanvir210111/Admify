@@ -14,8 +14,10 @@ import Pricing from "../components/landing/Pricing";
 import FAQ from "../components/landing/FAQ";
 import FinalCTA from "../components/landing/FinalCTA";
 import GlobalEducationBackground from "../components/landing/GlobalEducationBackground";
+import { useTheme } from "../context/ThemeContext";
 
 function LandingPage() {
+  const { isLight } = useTheme();
   const [showIntro, setShowIntro] = useState(() => {
     try {
       return sessionStorage.getItem("admify_intro_seen") !== "true";
@@ -40,7 +42,11 @@ function LandingPage() {
         </AnimatePresence>
       </div>
 
-      <div className="min-h-screen bg-[#050B1F] text-slate-200 font-sans selection:bg-cyan-500/30 selection:text-cyan-200 relative">
+      <div className={`min-h-screen font-sans relative transition-colors duration-300 ${
+        isLight
+          ? "bg-[#F4F7FB] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900"
+          : "bg-[#050B1F] text-slate-200 selection:bg-cyan-500/30 selection:text-cyan-200"
+      }`}>
         <Navbar />
         {/* Subtle Live Global Education Network Background */}
         <GlobalEducationBackground />

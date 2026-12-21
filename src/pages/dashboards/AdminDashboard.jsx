@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTheme } from "../../context/ThemeContext";
 import {
   LayoutDashboard, Users, UserCheck, Building2, Award, FileCheck,
   Sparkles, FileText, Wallet, CreditCard, Bell, BarChart3, Settings,
@@ -143,6 +144,7 @@ function SectionHeader({ title, sub, action }) {
 
 // ─── Admin Sidebar ───────────────────────────────────────────────────────────
 function AdminSidebar({ active, setActive, isOpen, onClose }) {
+  const { isLight } = useTheme();
   return (
     <>
       <AnimatePresence>
@@ -155,22 +157,30 @@ function AdminSidebar({ active, setActive, isOpen, onClose }) {
         )}
       </AnimatePresence>
       <aside
-        className={`fixed top-0 left-0 h-screen w-64 z-50 flex flex-col transition-transform duration-300 xl:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
-        style={{ background: "linear-gradient(180deg, #07091a 0%, #050b1f 100%)", borderRight: "1px solid rgba(255,255,255,0.06)" }}
+        className={`fixed top-0 left-0 h-screen w-64 z-50 flex flex-col transition-transform duration-300 xl:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"} ${isLight ? "bg-white border-r border-slate-200" : ""}`}
+        style={isLight ? undefined : { background: "linear-gradient(180deg, #07091a 0%, #050b1f 100%)", borderRight: "1px solid rgba(255,255,255,0.06)" }}
       >
         {/* Logo */}
-        <div className="flex items-center justify-between px-5 py-5 border-b border-white/5">
+        <div className={`flex items-center justify-between px-5 py-5 border-b ${isLight ? "border-slate-200" : "border-white/5"}`}>
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg shadow-cyan-500/25 p-1 overflow-hidden shrink-0">
+            {isLight ? (
               <img
-                src="/logo-mark.png"
+                src="/logo-mark-light.png"
                 alt="Admify Logo"
-                className="w-full h-full object-contain"
+                className="w-9 h-9 object-contain shrink-0"
               />
-            </div>
+            ) : (
+              <div className="w-9 h-9 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg shadow-cyan-500/25 p-1 overflow-hidden shrink-0">
+                <img
+                  src="/logo-mark.png"
+                  alt="Admify Logo"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            )}
             <div>
-              <p className="text-white font-extrabold text-lg leading-none">Admify</p>
-              <p className="text-violet-400 text-[9px] font-bold uppercase tracking-widest">Admin Portal</p>
+              <p className={`font-extrabold text-lg leading-none ${isLight ? "text-slate-900" : "text-white"}`}>Admify</p>
+              <p className={`text-[9px] font-bold uppercase tracking-widest ${isLight ? "text-indigo-600" : "text-violet-400"}`}>Admin Portal</p>
             </div>
           </Link>
           <button onClick={onClose} className="xl:hidden text-slate-500 hover:text-white p-1">

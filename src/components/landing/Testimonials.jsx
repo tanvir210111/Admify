@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Star, Quote, Award } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 
 const testimonials = [
   {
@@ -39,17 +40,22 @@ const testimonials = [
 ];
 
 function Testimonials() {
+  const { isLight } = useTheme();
   return (
-    <section className="py-24 md:py-32 relative z-10 bg-[#07142D]/80 border-y border-slate-800/80 backdrop-blur-md">
+    <section className={`py-24 md:py-32 relative z-10 border-y backdrop-blur-md ${
+      isLight ? "bg-white border-slate-200" : "bg-[#07142D]/80 border-slate-800/80"
+    }`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0B1228] border border-cyan-500/30 text-cyan-300 mb-6 text-xs sm:text-sm font-bold tracking-widest uppercase"
+            className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border mb-6 text-xs sm:text-sm font-bold tracking-widest uppercase ${
+              isLight ? "bg-sky-50 border-sky-200 text-blue-700" : "bg-[#0B1228] border-cyan-500/30 text-cyan-300"
+            }`}
           >
-            <span className="w-2 h-2 rounded-full bg-cyan-400" />
+            <span className={`w-2 h-2 rounded-full ${isLight ? "bg-blue-600" : "bg-cyan-400"}`} />
             Sample Student Journeys
           </motion.div>
 
@@ -58,15 +64,15 @@ function Testimonials() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-black mb-6 tracking-tight text-white leading-tight"
+            className={`text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-black mb-6 tracking-tight leading-tight ${isLight ? "text-slate-900" : "text-white"}`}
           >
             Loved by{" "}
-            <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <span className={`bg-gradient-to-r bg-clip-text text-transparent ${isLight ? "from-sky-600 via-blue-600 to-indigo-600" : "from-cyan-400 via-blue-400 to-purple-400"}`}>
               Students Worldwide
             </span>
           </motion.h2>
 
-          <p className="text-slate-400 text-sm font-medium">
+          <p className={`text-sm font-medium ${isLight ? "text-slate-500" : "text-slate-400"}`}>
             Verified study abroad milestones achieved through AI matching and application support.
           </p>
         </div>
@@ -79,8 +85,12 @@ function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
-              whileHover={{ y: -6, borderColor: "rgba(34, 211, 238, 0.4)" }}
-              className="p-7 sm:p-8 rounded-3xl relative bg-[#0B1228] border border-slate-800/80 hover:shadow-[0_0_25px_rgba(6,182,212,0.15)] transition-all duration-300 flex flex-col justify-between"
+              whileHover={{ y: -6 }}
+              className={`p-7 sm:p-8 rounded-3xl relative border transition-all duration-300 flex flex-col justify-between ${
+                isLight
+                  ? "bg-[#F8FAFC] border-slate-200 hover:bg-white hover:border-blue-300 hover:shadow-[0_14px_32px_-8px_rgba(37,99,235,0.12)]"
+                  : "bg-[#0B1228] border-slate-800/80 hover:border-cyan-400/40 hover:shadow-[0_0_25px_rgba(6,182,212,0.15)]"
+              }`}
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
@@ -90,31 +100,31 @@ function Testimonials() {
                       <Star key={star} className="w-4 h-4 text-amber-400 fill-amber-400" />
                     ))}
                   </div>
-                  <span className="text-xs text-slate-400 flex items-center gap-1 font-semibold">
+                  <span className={`text-xs flex items-center gap-1 font-semibold ${isLight ? "text-slate-500" : "text-slate-400"}`}>
                     <span>{t.flag}</span>
                     <span>{t.dest}</span>
                   </span>
                 </div>
 
-                <Quote className="w-8 h-8 text-cyan-500/30 mb-3" />
+                <Quote className={`w-8 h-8 mb-3 ${isLight ? "text-blue-200" : "text-cyan-500/30"}`} />
 
-                <p className="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed font-normal">
+                <p className={`text-sm sm:text-base mb-6 leading-relaxed font-normal ${isLight ? "text-slate-700" : "text-slate-300"}`}>
                   "{t.quote}"
                 </p>
               </div>
 
-              <div className="pt-5 border-t border-slate-800/80">
+              <div className={`pt-5 border-t ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
                 <div className="flex items-center gap-3.5 mb-3">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-700 bg-slate-900 shrink-0">
+                  <div className={`w-12 h-12 rounded-full overflow-hidden border shrink-0 ${isLight ? "border-slate-200 bg-white" : "border-slate-700 bg-slate-900"}`}>
                     <img src={t.img} alt={t.name} className="w-full h-full object-cover" />
                   </div>
                   <div>
-                    <h4 className="text-white font-bold text-base">{t.name}</h4>
-                    <p className="text-cyan-400 text-xs font-medium">{t.role}</p>
+                    <h4 className={`font-bold text-base ${isLight ? "text-slate-900" : "text-white"}`}>{t.name}</h4>
+                    <p className={`text-xs font-medium ${isLight ? "text-blue-600" : "text-cyan-400"}`}>{t.role}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
+                <div className={`flex items-center gap-1.5 text-[11px] font-medium ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>
                   <Award className="w-3.5 h-3.5 shrink-0" />
                   <span>{t.award}</span>
                 </div>

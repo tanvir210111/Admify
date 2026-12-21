@@ -12,8 +12,10 @@ import {
   Compass,
 } from "lucide-react";
 import AnimatedCounter from "../ui/AnimatedCounter";
+import { useTheme } from "../../context/ThemeContext";
 
 function Hero() {
+  const { isLight } = useTheme();
   return (
     <>
       <section className="relative pt-32 pb-20 md:pt-44 md:pb-28 overflow-hidden z-10">
@@ -26,13 +28,17 @@ function Hero() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#0B1228]/90 border border-cyan-400/35 shadow-[0_0_20px_rgba(6,182,212,0.18)] mb-6 text-xs sm:text-sm font-bold backdrop-blur-md"
+                className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border mb-6 text-xs sm:text-sm font-bold backdrop-blur-md ${
+                  isLight
+                    ? "bg-white/95 border-sky-200 shadow-sm"
+                    : "bg-[#0B1228]/90 border-cyan-400/35 shadow-[0_0_20px_rgba(6,182,212,0.18)]"
+                }`}
               >
                 <span className="flex relative h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400" />
+                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isLight ? "bg-blue-500" : "bg-cyan-400"}`} />
+                  <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isLight ? "bg-blue-600" : "bg-cyan-400"}`} />
                 </span>
-                <span className="tracking-[0.2em] uppercase text-cyan-300 text-[11px] sm:text-xs">
+                <span className={`tracking-[0.2em] uppercase text-[11px] sm:text-xs ${isLight ? "text-blue-700" : "text-cyan-300"}`}>
                   AI-Powered Global Study Guidance
                 </span>
               </motion.div>
@@ -42,10 +48,14 @@ function Hero() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.1 }}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-black tracking-tight leading-[1.12] mb-6 text-white"
+                className={`text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-black tracking-tight leading-[1.12] mb-6 ${isLight ? "text-slate-900" : "text-white"}`}
               >
                 <span>Your Global Education </span>
-                <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent block sm:inline">
+                <span className={`bg-gradient-to-r bg-clip-text text-transparent block sm:inline ${
+                  isLight
+                    ? "from-sky-600 via-blue-600 to-indigo-600"
+                    : "from-cyan-300 via-blue-400 to-purple-400"
+                }`}>
                   Journey Starts Here.
                 </span>
               </motion.h1>
@@ -55,7 +65,7 @@ function Hero() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.2 }}
-                className="text-slate-300 text-base sm:text-lg md:text-xl max-w-2xl mb-8 mx-auto lg:mx-0 leading-relaxed font-normal"
+                className={`text-base sm:text-lg md:text-xl max-w-2xl mb-8 mx-auto lg:mx-0 leading-relaxed font-normal ${isLight ? "text-slate-600" : "text-slate-300"}`}
               >
                 Discover the right country, university, scholarship, and admission path with AI-powered guidance built around your profile.
               </motion.p>
@@ -68,14 +78,22 @@ function Hero() {
                 className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-5"
               >
                 <Link to="/register" className="w-full sm:w-auto">
-                  <button className="w-full sm:w-auto flex justify-center items-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 text-white font-bold text-base md:text-lg shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.6)] hover:-translate-y-0.5 transition-all cursor-pointer">
+                  <button className={`w-full sm:w-auto flex justify-center items-center gap-2.5 px-8 py-4 rounded-xl text-white font-bold text-base md:text-lg hover:-translate-y-0.5 transition-all cursor-pointer ${
+                    isLight
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] hover:shadow-[0_14px_28px_-6px_rgba(37,99,235,0.55)]"
+                      : "bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.6)]"
+                  }`}>
                     <span>Get AI Recommendations</span>
                     <ArrowRight className="w-5 h-5 text-white" />
                   </button>
                 </Link>
                 <Link to="/university-search" className="w-full sm:w-auto">
-                  <button className="w-full sm:w-auto flex justify-center items-center gap-2 px-8 py-4 rounded-xl bg-[#0B1228]/80 border border-slate-700/70 hover:border-cyan-400/40 text-white hover:bg-slate-800/60 font-semibold text-base md:text-lg transition-all hover:-translate-y-0.5 cursor-pointer backdrop-blur-md">
-                    <Compass className="w-5 h-5 text-cyan-400" />
+                  <button className={`w-full sm:w-auto flex justify-center items-center gap-2 px-8 py-4 rounded-xl border font-semibold text-base md:text-lg transition-all hover:-translate-y-0.5 cursor-pointer backdrop-blur-md ${
+                    isLight
+                      ? "bg-white/95 border-slate-300 hover:border-blue-400 text-slate-800 hover:bg-slate-50 shadow-sm"
+                      : "bg-[#0B1228]/80 border-slate-700/70 hover:border-cyan-400/40 text-white hover:bg-slate-800/60"
+                  }`}>
+                    <Compass className={`w-5 h-5 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />
                     <span>Explore Universities</span>
                   </button>
                 </Link>
@@ -86,13 +104,13 @@ function Hero() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.45, duration: 0.6 }}
-                className="text-xs sm:text-sm font-semibold tracking-wider text-slate-400/90 flex items-center justify-center lg:justify-start gap-2 mb-10"
+                className={`text-xs sm:text-sm font-semibold tracking-wider flex items-center justify-center lg:justify-start gap-2 mb-10 ${isLight ? "text-slate-500" : "text-slate-400/90"}`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 inline-block" />
+                <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLight ? "bg-blue-600" : "bg-cyan-400"}`} />
                 <span>Profile-based</span>
-                <span className="text-slate-600">•</span>
+                <span className={isLight ? "text-slate-300" : "text-slate-600"}>•</span>
                 <span>AI-powered</span>
-                <span className="text-slate-600">•</span>
+                <span className={isLight ? "text-slate-300" : "text-slate-600"}>•</span>
                 <span>Global</span>
               </motion.p>
 
@@ -101,41 +119,41 @@ function Hero() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.4 }}
-                className="pt-8 border-t border-slate-800/80 flex flex-wrap gap-6 sm:gap-10 md:gap-12 justify-center lg:justify-start"
+                className={`pt-8 border-t flex flex-wrap gap-6 sm:gap-10 md:gap-12 justify-center lg:justify-start ${isLight ? "border-slate-200/90" : "border-slate-800/80"}`}
               >
                 <div className="flex items-center gap-3.5 group cursor-default">
-                  <div className="p-3 bg-[#0B1228] rounded-xl border border-cyan-500/25 group-hover:border-cyan-400/60 transition-colors shadow-lg">
-                    <GraduationCap className="w-6 h-6 text-cyan-400" />
+                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-white border-slate-200 shadow-sm group-hover:border-blue-300" : "bg-[#0B1228] border-cyan-500/25 group-hover:border-cyan-400/60 shadow-lg"}`}>
+                    <GraduationCap className={`w-6 h-6 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />
                   </div>
                   <div>
-                    <h4 className="text-2xl sm:text-3xl font-black text-white leading-none tracking-tight">
+                    <h4 className={`text-2xl sm:text-3xl font-black leading-none tracking-tight ${isLight ? "text-slate-900" : "text-white"}`}>
                       <AnimatedCounter to={50} suffix="K+" />
                     </h4>
-                    <p className="text-slate-400 text-xs sm:text-sm mt-1 font-medium">Students Guided</p>
+                    <p className={`text-xs sm:text-sm mt-1 font-medium ${isLight ? "text-slate-600" : "text-slate-400"}`}>Students Guided</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3.5 group cursor-default">
-                  <div className="p-3 bg-[#0B1228] rounded-xl border border-blue-500/25 group-hover:border-blue-400/60 transition-colors shadow-lg">
-                    <Building2 className="w-6 h-6 text-blue-400" />
+                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-white border-slate-200 shadow-sm group-hover:border-sky-300" : "bg-[#0B1228] border-blue-500/25 group-hover:border-blue-400/60 shadow-lg"}`}>
+                    <Building2 className={`w-6 h-6 ${isLight ? "text-sky-600" : "text-blue-400"}`} />
                   </div>
                   <div>
-                    <h4 className="text-2xl sm:text-3xl font-black text-white leading-none tracking-tight">
+                    <h4 className={`text-2xl sm:text-3xl font-black leading-none tracking-tight ${isLight ? "text-slate-900" : "text-white"}`}>
                       <AnimatedCounter to={10} suffix="K+" />
                     </h4>
-                    <p className="text-slate-400 text-xs sm:text-sm mt-1 font-medium">Universities Cataloged</p>
+                    <p className={`text-xs sm:text-sm mt-1 font-medium ${isLight ? "text-slate-600" : "text-slate-400"}`}>Universities Cataloged</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3.5 group cursor-default">
-                  <div className="p-3 bg-[#0B1228] rounded-xl border border-purple-500/25 group-hover:border-purple-400/60 transition-colors shadow-lg">
-                    <Globe2 className="w-6 h-6 text-purple-400" />
+                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-white border-slate-200 shadow-sm group-hover:border-indigo-300" : "bg-[#0B1228] border-purple-500/25 group-hover:border-purple-400/60 shadow-lg"}`}>
+                    <Globe2 className={`w-6 h-6 ${isLight ? "text-indigo-600" : "text-purple-400"}`} />
                   </div>
                   <div>
-                    <h4 className="text-2xl sm:text-3xl font-black text-white leading-none tracking-tight">
+                    <h4 className={`text-2xl sm:text-3xl font-black leading-none tracking-tight ${isLight ? "text-slate-900" : "text-white"}`}>
                       <AnimatedCounter to={45} suffix="+" />
                     </h4>
-                    <p className="text-slate-400 text-xs sm:text-sm mt-1 font-medium">Study Destinations</p>
+                    <p className={`text-xs sm:text-sm mt-1 font-medium ${isLight ? "text-slate-600" : "text-slate-400"}`}>Study Destinations</p>
                   </div>
                 </div>
               </motion.div>
@@ -149,10 +167,18 @@ function Hero() {
               className="flex-1 w-full max-w-lg relative mt-6 lg:mt-0"
             >
               {/* Radial Glow behind Card */}
-              <div className="absolute -inset-4 bg-gradient-to-r from-blue-600/20 via-cyan-500/20 to-purple-600/20 blur-3xl rounded-3xl opacity-75 pointer-events-none" />
+              <div className={`absolute -inset-4 blur-3xl rounded-3xl pointer-events-none ${
+                isLight
+                  ? "bg-gradient-to-r from-sky-200/50 via-blue-100/40 to-indigo-200/40 opacity-90"
+                  : "bg-gradient-to-r from-blue-600/20 via-cyan-500/20 to-purple-600/20 opacity-75"
+              }`} />
 
               {/* Card Container */}
-              <div className="relative rounded-3xl p-6 sm:p-7 bg-[#0B1228]/95 border border-cyan-500/30 shadow-[0_0_40px_rgba(0,0,0,0.8)] backdrop-blur-2xl">
+              <div className={`relative rounded-3xl p-6 sm:p-7 border backdrop-blur-2xl ${
+                isLight
+                  ? "bg-white/95 border-slate-200/90 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)]"
+                  : "bg-[#0B1228]/95 border-cyan-500/30 shadow-[0_0_40px_rgba(0,0,0,0.8)]"
+              }`}>
                 {/* Header: AI Study Match & Live Pulse */}
                 <div className="flex items-center justify-between pb-5 border-b border-slate-800/80 mb-5">
                   <div className="flex items-center gap-3">
@@ -208,8 +234,8 @@ function Hero() {
                 </div>
 
                 {/* Recommended Destinations */}
-                <div className="mb-5 p-4 rounded-2xl bg-[#070e22] border border-cyan-500/20">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2.5">
+                <div className={`mb-5 p-4 rounded-2xl border ${isLight ? "bg-slate-50/90 border-slate-200" : "bg-[#070e22] border-cyan-500/20"}`}>
+                  <span className={`text-[11px] font-bold uppercase tracking-wider block mb-2.5 ${isLight ? "text-slate-500" : "text-slate-400"}`}>
                     Recommended Destinations & Programs
                   </span>
                   <div className="space-y-2.5">
@@ -217,40 +243,44 @@ function Hero() {
                       <div className="flex items-center gap-2">
                         <span className="text-base">🇬🇧</span>
                         <div>
-                          <p className="text-white font-bold">United Kingdom</p>
-                          <p className="text-[10px] text-slate-400">University of Manchester • MSc AI</p>
+                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>United Kingdom</p>
+                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>University of Manchester • MSc AI</p>
                         </div>
                       </div>
-                      <span className="text-emerald-400 font-bold">94% Fit</span>
+                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>94% Fit</span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-800/80">
+                    <div className={`flex items-center justify-between text-xs pt-2 border-t ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
                       <div className="flex items-center gap-2">
                         <span className="text-base">🇩🇪</span>
                         <div>
-                          <p className="text-white font-bold">Germany</p>
-                          <p className="text-[10px] text-slate-400">TU Munich • Informatics (Tuition-free)</p>
+                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Germany</p>
+                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>TU Munich • Informatics (Tuition-free)</p>
                         </div>
                       </div>
-                      <span className="text-emerald-400 font-bold">91% Fit</span>
+                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>91% Fit</span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-800/80">
+                    <div className={`flex items-center justify-between text-xs pt-2 border-t ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
                       <div className="flex items-center gap-2">
                         <span className="text-base">🇨🇦</span>
                         <div>
-                          <p className="text-white font-bold">Canada</p>
-                          <p className="text-[10px] text-slate-400">University of Waterloo • Co-op CS</p>
+                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Canada</p>
+                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>University of Waterloo • Co-op CS</p>
                         </div>
                       </div>
-                      <span className="text-emerald-400 font-bold">89% Fit</span>
+                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>89% Fit</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Action CTA inside Preview */}
                 <Link to="/register" className="block">
-                  <button className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 text-white font-bold text-sm shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                  <button className={`w-full py-3 rounded-xl text-white font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                    isLight
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md hover:shadow-lg"
+                      : "bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)]"
+                  }`}>
                     <Plane className="w-4 h-4" />
                     <span>Generate Personalized Admission Roadmap</span>
                   </button>
@@ -266,26 +296,26 @@ function Hero() {
       </section>
 
       {/* ── Trust / University Discovery Strip ── */}
-      <section className="py-10 border-y border-slate-800/70 bg-[#07142D]/70 relative z-10 backdrop-blur-md">
+      <section className={`py-10 border-y relative z-10 backdrop-blur-md ${isLight ? "border-slate-200 bg-white/85" : "border-slate-800/70 bg-[#07142D]/70"}`}>
         <div className="container mx-auto px-6 text-center">
-          <p className="text-xs font-extrabold text-cyan-400/90 mb-8 uppercase tracking-[0.25em]">
+          <p className={`text-xs font-extrabold mb-8 uppercase tracking-[0.25em] ${isLight ? "text-blue-600" : "text-cyan-400/90"}`}>
             Explore Universities Around the World
           </p>
 
-          <div className="flex flex-wrap justify-center items-center gap-8 sm:gap-14 md:gap-20 text-slate-300">
-            <div className="flex items-center gap-2.5 font-serif font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 hover:text-white transition-opacity cursor-default">
+          <div className={`flex flex-wrap justify-center items-center gap-8 sm:gap-14 md:gap-20 ${isLight ? "text-slate-700" : "text-slate-300"}`}>
+            <div className={`flex items-center gap-2.5 font-serif font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
               <span className="text-sm">🇺🇸</span> Stanford University
             </div>
-            <div className="flex items-center gap-2.5 font-serif font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 hover:text-white transition-opacity cursor-default">
+            <div className={`flex items-center gap-2.5 font-serif font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
               <span className="text-sm">🇬🇧</span> University of Oxford
             </div>
-            <div className="flex items-center gap-2.5 font-sans font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 hover:text-white transition-opacity cursor-default">
+            <div className={`flex items-center gap-2.5 font-sans font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
               <span className="text-sm">🇨🇭</span> ETH Zürich
             </div>
-            <div className="flex items-center gap-2.5 font-sans font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 hover:text-white transition-opacity cursor-default">
+            <div className={`flex items-center gap-2.5 font-sans font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
               <span className="text-sm">🇨🇦</span> University of Toronto
             </div>
-            <div className="flex items-center gap-2.5 font-sans font-black text-lg sm:text-xl tracking-tight opacity-80 hover:opacity-100 hover:text-white transition-opacity cursor-default">
+            <div className={`flex items-center gap-2.5 font-sans font-black text-lg sm:text-xl tracking-tight opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
               <span className="text-sm">🇺🇸</span> MIT
             </div>
           </div>

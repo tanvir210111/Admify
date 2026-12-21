@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, HelpCircle } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 
 const faqs = [
   {
@@ -30,13 +31,18 @@ const faqs = [
 ];
 
 function FAQ() {
+  const { isLight } = useTheme();
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="py-24 md:py-32 relative z-10 bg-[#07142D]/80 border-t border-slate-800/80 backdrop-blur-md">
+    <section className={`py-24 md:py-32 relative z-10 border-t backdrop-blur-md ${
+      isLight ? "bg-[#F4F7FB] border-slate-200" : "bg-[#07142D]/80 border-slate-800/80"
+    }`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B1228] border border-cyan-500/30 text-cyan-300 mb-4 text-xs font-bold tracking-widest uppercase">
+          <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border mb-4 text-xs font-bold tracking-widest uppercase ${
+            isLight ? "bg-white border-sky-200 text-blue-700 shadow-sm" : "bg-[#0B1228] border-cyan-500/30 text-cyan-300"
+          }`}>
             <HelpCircle className="w-3.5 h-3.5" />
             Clear Answers
           </div>
@@ -45,15 +51,15 @@ function FAQ() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-3xl sm:text-4xl md:text-5xl font-black mb-4 tracking-tight text-white leading-tight"
+            className={`text-3xl sm:text-4xl md:text-5xl font-black mb-4 tracking-tight leading-tight ${isLight ? "text-slate-900" : "text-white"}`}
           >
             Frequently Asked{" "}
-            <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <span className={`bg-gradient-to-r bg-clip-text text-transparent ${isLight ? "from-sky-600 via-blue-600 to-indigo-600" : "from-cyan-400 via-blue-400 to-purple-400"}`}>
               Questions
             </span>
           </motion.h2>
 
-          <p className="text-slate-300 text-base sm:text-lg font-normal leading-relaxed">
+          <p className={`text-base sm:text-lg font-normal leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}>
             Everything you need to know about our AI guidance, matching algorithms, and application process.
           </p>
         </div>
@@ -67,9 +73,13 @@ function FAQ() {
               viewport={{ once: true, margin: "-30px" }}
               transition={{ delay: i * 0.08, duration: 0.4 }}
               className={`rounded-2xl overflow-hidden border transition-all duration-300 ${
-                openIndex === i
-                  ? "border-cyan-500/50 bg-[#0B1228] shadow-[0_0_20px_rgba(6,182,212,0.1)]"
-                  : "border-slate-800 bg-[#0B1228]/80 hover:border-slate-700"
+                isLight
+                  ? openIndex === i
+                    ? "border-blue-300 bg-white shadow-[0_8px_24px_-6px_rgba(37,99,235,0.12)]"
+                    : "border-slate-200 bg-white/90 hover:border-slate-300"
+                  : openIndex === i
+                    ? "border-cyan-500/50 bg-[#0B1228] shadow-[0_0_20px_rgba(6,182,212,0.1)]"
+                    : "border-slate-800 bg-[#0B1228]/80 hover:border-slate-700"
               }`}
             >
               <button
@@ -78,14 +88,18 @@ function FAQ() {
               >
                 <span
                   className={`font-bold text-base sm:text-lg transition-colors pr-4 ${
-                    openIndex === i ? "text-cyan-300" : "text-white"
+                    isLight
+                      ? openIndex === i ? "text-blue-700" : "text-slate-900"
+                      : openIndex === i ? "text-cyan-300" : "text-white"
                   }`}
                 >
                   {faq.q}
                 </span>
                 <ChevronDown
                   className={`w-5 h-5 flex-shrink-0 transition-transform duration-300 ${
-                    openIndex === i ? "rotate-180 text-cyan-400" : "text-slate-400"
+                    isLight
+                      ? openIndex === i ? "rotate-180 text-blue-600" : "text-slate-400"
+                      : openIndex === i ? "rotate-180 text-cyan-400" : "text-slate-400"
                   }`}
                 />
               </button>
@@ -98,7 +112,9 @@ function FAQ() {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <div className="px-6 pb-5 pt-1 text-slate-300 text-sm sm:text-base leading-relaxed font-normal border-t border-slate-800/80 mt-1">
+                    <div className={`px-6 pb-5 pt-2 text-sm sm:text-base leading-relaxed font-normal border-t mt-1 ${
+                      isLight ? "text-slate-600 border-slate-100" : "text-slate-300 border-slate-800/80"
+                    }`}>
                       {faq.a}
                     </div>
                   </motion.div>

@@ -140,22 +140,30 @@ function AdminLayoutInner() {
       </AnimatePresence>
 
       {/* ── Fixed Sidebar ── */}
-      <aside className={`fixed top-0 left-0 h-screen w-64 z-50 flex flex-col transition-transform duration-300 xl:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
-        style={{ background: "linear-gradient(180deg,#07091e 0%,#050b1f 100%)", borderRight: "1px solid rgba(255,255,255,0.06)" }}>
+      <aside className={`fixed top-0 left-0 h-screen w-64 z-50 flex flex-col transition-transform duration-300 xl:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} ${isLight ? "bg-white border-r border-slate-200" : ""}`}
+        style={isLight ? undefined : { background: "linear-gradient(180deg,#07091e 0%,#050b1f 100%)", borderRight: "1px solid rgba(255,255,255,0.06)" }}>
 
         {/* Logo */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 flex-shrink-0">
+        <div className={`flex items-center justify-between px-5 py-4 border-b flex-shrink-0 ${isLight ? "border-slate-200" : "border-white/5"}`}>
           <Link to="/admin/dashboard" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg shadow-cyan-500/25 p-1 overflow-hidden shrink-0">
+            {isLight ? (
               <img
-                src="/logo-mark.png"
+                src="/logo-mark-light.png"
                 alt="Admify Logo"
-                className="w-full h-full object-contain"
+                className="w-9 h-9 object-contain shrink-0"
               />
-            </div>
+            ) : (
+              <div className="w-9 h-9 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg shadow-cyan-500/25 p-1 overflow-hidden shrink-0">
+                <img
+                  src="/logo-mark.png"
+                  alt="Admify Logo"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            )}
             <div>
-              <p className="text-white font-extrabold text-base leading-none">Admify</p>
-              <p className="text-violet-400 text-[9px] font-bold uppercase tracking-widest mt-0.5">Control Center</p>
+              <p className={`font-extrabold text-base leading-none ${isLight ? "text-slate-900" : "text-white"}`}>Admify</p>
+              <p className={`text-[9px] font-bold uppercase tracking-widest mt-0.5 ${isLight ? "text-indigo-600" : "text-violet-400"}`}>Control Center</p>
             </div>
           </Link>
           <button onClick={() => setSidebarOpen(false)} className="xl:hidden text-slate-500 hover:text-white p-1 transition-colors">

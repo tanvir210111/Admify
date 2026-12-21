@@ -23,6 +23,7 @@ import toast from "react-hot-toast";
 import { api } from "../../services/api";
 import { initVisitorSocket, getVisitorSocket } from "../../lib/socket";
 import SafeMarkdown from "./SafeMarkdown";
+import { useTheme } from "../../context/ThemeContext";
 
 export const EXACT_AI_WARNING =
   "I’m an AI chatbot and may not always provide accurate or up-to-date information. For accurate information and personalized assistance, please talk to a live agent.";
@@ -179,6 +180,7 @@ function MessageBubble({ msg, mode, onEscalateLive }) {
 
 // ── Main Widget Inner Component ─────────────────────────────────────────────
 function ChatWidgetContent() {
+  const { isLight } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const dragControls = useDragControls();
@@ -577,13 +579,21 @@ function ChatWidgetContent() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 30 }}
             transition={{ type: "spring", stiffness: 350, damping: 30 }}
-            className="fixed bottom-24 right-6 z-[9999] w-[385px] max-w-[calc(100vw-1.5rem)] h-[610px] max-h-[calc(100vh-5rem)] flex flex-col rounded-3xl overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.7)] border border-slate-700/60 touch-none"
-            style={{ background: "linear-gradient(180deg, #0f1a2e 0%, #0a1220 100%)" }}
+            className={`fixed bottom-24 right-6 z-[9999] w-[385px] max-w-[calc(100vw-1.5rem)] h-[610px] max-h-[calc(100vh-5rem)] flex flex-col rounded-3xl overflow-hidden touch-none ${
+              isLight
+                ? "bg-white border border-slate-200 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.2)]"
+                : "shadow-[0_24px_80px_rgba(0,0,0,0.7)] border border-slate-700/60"
+            }`}
+            style={isLight ? undefined : { background: "linear-gradient(180deg, #0f1a2e 0%, #0a1220 100%)" }}
           >
             {/* ── Header with Drag Handle ── */}
             <div
               onPointerDown={(e) => dragControls.start(e)}
-              className="relative bg-gradient-to-r from-[#0d1629] via-[#091122] to-[#0d1629] border-b border-white/10 flex-shrink-0 cursor-grab active:cursor-grabbing select-none"
+              className={`relative border-b flex-shrink-0 cursor-grab active:cursor-grabbing select-none ${
+                isLight
+                  ? "bg-slate-50 border-slate-200"
+                  : "bg-gradient-to-r from-[#0d1629] via-[#091122] to-[#0d1629] border-white/10"
+              }`}
               title="Drag header to move chat window freely"
             >
               {/* Top Drag Handle Indicator Bar */}
@@ -595,19 +605,31 @@ function ChatWidgetContent() {
               <div className="flex items-center justify-between px-5 pt-2 pb-3">
                 <div className="flex items-center gap-3">
                   <div className="relative">
-                    <div className="w-10 h-10 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg p-1 overflow-hidden">
+                    {isLight ? (
                       <img
-                        src="/logo-mark.png"
+                        src="/logo-mark-light.png"
                         alt="Admify Logo"
-                        className="w-full h-full object-contain"
+                        className="w-10 h-10 object-contain shrink-0"
                       />
-                    </div>
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-slate-900" />
+                    ) : (
+                      <div className="w-10 h-10 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg p-1 overflow-hidden">
+                        <img
+                          src="/logo-mark.png"
+                          alt="Admify Logo"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    )}
+                    <span className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 rounded-full border-2 ${isLight ? "border-white" : "border-slate-900"}`} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-white font-bold text-sm leading-tight">Admify Live Support</h3>
-                      <span className="text-[10px] bg-cyan-500/20 text-cyan-300 font-semibold px-2 py-0.5 rounded-full border border-cyan-500/30">
+                      <h3 className={`font-bold text-sm leading-tight ${isLight ? "text-slate-900" : "text-white"}`}>Admify Live Support</h3>
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                        isLight
+                          ? "bg-blue-50 text-blue-700 border-blue-200"
+                          : "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
+                      }`}>
                         {mode === "agent" && isEscalated ? "Live Agent" : "AI Assistant"}
                       </span>
                     </div>
