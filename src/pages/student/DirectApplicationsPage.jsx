@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useStudentBadges } from "../../context/StudentBadgeContext";
 import { api } from "../../lib/api";
 import { studentService } from "../../services/studentService";
+import { universityDatabase } from "../../data/universityDetails";
 import {
   Send,
   Building2,
@@ -29,26 +30,13 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-const POPULAR_UNIVERSITIES = [
-  // Zero-Fee Universities (Free Application)
-  { name: "Technical University of Munich (TUM)", country: "Germany", isZero: true, fee: "৳0 ($0) - Free" },
-  { name: "Heidelberg University", country: "Germany", isZero: true, fee: "৳0 ($0) - Free" },
-  { name: "Coventry University", country: "United Kingdom", isZero: true, fee: "৳0 ($0) - Free" },
-  { name: "University of Greenwich", country: "United Kingdom", isZero: true, fee: "৳0 ($0) - Free" },
-  { name: "IU International University of Applied Sciences", country: "Germany", isZero: true, fee: "৳0 ($0) - Free" },
-  { name: "Sorbonne University", country: "France", isZero: true, fee: "৳0 ($0) - Free" },
-  { name: "University of Vienna", country: "Austria", isZero: true, fee: "৳0 ($0) - Free" },
-  { name: "University of Auckland", country: "New Zealand", isZero: true, fee: "৳0 ($0) - Free" },
-  { name: "Deakin University", country: "Australia", isZero: true, fee: "৳0 ($0) - Free" },
-  // Paid Fee Universities
-  { name: "Stanford University", country: "United States", isZero: false, fee: "৳15,000 ($125)" },
-  { name: "Massachusetts Institute of Technology (MIT)", country: "United States", isZero: false, fee: "৳9,000 ($75)" },
-  { name: "University of Oxford", country: "United Kingdom", isZero: false, fee: "৳11,400 ($95)" },
-  { name: "University of Toronto", country: "Canada", isZero: false, fee: "৳11,400 ($95)" },
-  { name: "Arizona State University", country: "United States", isZero: false, fee: "৳8,400 ($70)" },
-  { name: "University of Texas at Arlington", country: "United States", isZero: false, fee: "৳9,000 ($75)" },
-  { name: "University of Windsor", country: "Canada", isZero: false, fee: "৳10,800 ($90)" },
-];
+const POPULAR_UNIVERSITIES = Object.values(universityDatabase).map((u) => ({
+  name: u.name,
+  country: u.country,
+  isZero: Boolean(u.isZeroFee),
+  fee: u.applicationFee || (u.isZeroFee ? "৳0 ($0) - Free" : "৳9,000 ($75)"),
+  programs: u.programs || [],
+}));
 
 function DirectApplicationsPage() {
   const { user, updateUser } = useAuth();
@@ -56,6 +44,7 @@ function DirectApplicationsPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const prefillUni = searchParams.get("uni") || "";
+  const prefillProgram = searchParams.get("program") || "";
 
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +63,13 @@ function DirectApplicationsPage() {
 
   // Application form fields
   const [university, setUniversity] = useState(prefillUni || "Coventry University");
-  const [program, setProgram] = useState("M.S. Computer Science");
+  const matchedUniObj = POPULAR_UNIVERSITIES.find(
+    (u) => u.name.toLowerCase() === (university || "").toLowerCase()
+  );
+  const availableMajors = matchedUniObj?.programs || [];
+  const [program, setProgram] = useState(
+    prefillProgram || availableMajors[0]?.name || "M.S. Computer Science"
+  );
   const [intake, setIntake] = useState("Fall 2026");
   const [statement, setStatement] = useState("");
   const [attachedTranscript, setAttachedTranscript] = useState(true);
@@ -808,11 +803,37 @@ function DirectApplicationsPage() {
                   <input
                     type="text"
                     required
+                    list="uni-majors-list"
                     value={program}
                     onChange={(e) => setProgram(e.target.value)}
-                    placeholder="e.g. M.S. Computer Science"
+                    placeholder="Select or type target major"
                     className="w-full bg-[#0B1228] border border-slate-700/60 rounded-xl py-3 px-4 text-white font-medium focus:outline-none focus:border-cyan-500"
                   />
+                  <datalist id="uni-majors-list">
+                    {availableMajors.map((m, mi) => (
+                      <option key={mi} value={m.name}>
+                        {`${m.name} (${m.degree}) — ${m.tuitionFee || ""}`}
+                      </option>
+                    ))}
+                  </datalist>
+                  {availableMajors.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {availableMajors.map((m, mi) => (
+                        <button
+                          key={mi}
+                          type="button"
+                          onClick={() => setProgram(m.name)}
+                          className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition-all ${
+                            program === m.name
+                              ? "bg-cyan-500/20 border-cyan-400 text-cyan-200"
+                              : "bg-[#0B1228] border-slate-800 text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          {m.name} ({m.degree})
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div>

@@ -2635,8 +2635,11 @@ export const getAdminScholarships = async (req, res, next) => {
       if (country && country !== 'all') query.country = { $regex: country, $options: 'i' };
       if (search) {
         query.$or = [
+          { title: { $regex: search, $options: 'i' } },
           { name: { $regex: search, $options: 'i' } },
+          { sponsor: { $regex: search, $options: 'i' } },
           { university: { $regex: search, $options: 'i' } },
+          { country: { $regex: search, $options: 'i' } },
         ];
       }
       const seenItems = await AdminSeenItem.find({ entityType: 'scholarship' }).lean();
@@ -2645,6 +2648,8 @@ export const getAdminScholarships = async (req, res, next) => {
 
       scholarships = (await Scholarship.find(query).sort({ createdAt: -1 })).map((s) => {
         const item = s.toObject ? s.toObject() : { ...s };
+        item.name = item.name || item.title;
+        item.university = item.university || item.sponsor;
         item.isSeenByAdmin = Boolean(item.isSeenByAdmin || isEntityDocSeen('scholarship', item, seenMap));
         return item;
       });

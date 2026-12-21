@@ -297,7 +297,8 @@ export const studentService = {
     const zeroFeeMatchers = [
       'munich', 'tum', 'heidelberg', 'sorbonne', 'vienna', 'helsinki', 
       'oslo', 'iu international', 'coventry', 'greenwich', 'barcelona', 
-      'auckland', 'deakin', 'germany', 'norway', 'austria', 'finland'
+      'auckland', 'deakin', 'bergen', 'tampere', 'graz', 'galway', 'otago', 'saclay', 'antwerp', 'twente',
+      'germany', 'norway', 'austria', 'finland'
     ];
 
     const isZero = zeroFeeMatchers.some(keyword => clean.includes(keyword));

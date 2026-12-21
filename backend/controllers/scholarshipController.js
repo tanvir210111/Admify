@@ -1,26 +1,45 @@
+import mongoose from 'mongoose';
 import Scholarship from '../models/Scholarship.js';
+import devStore from '../utils/devStore.js';
 
 // @desc    Get all scholarships with filtering
 // @route   GET /api/scholarships
 // @access  Public
 export const getScholarships = async (req, res, next) => {
   try {
-    const { search, type } = req.query;
-    const query = {};
+    const { search, type, country } = req.query;
+    let scholarships = [];
 
-    if (type && type !== 'all') {
-      query.type = type.toLowerCase();
+    if (mongoose.connection.readyState === 1) {
+      const query = {};
+      if (type && type !== 'all') {
+        query.type = type.toLowerCase();
+      }
+      if (country && country !== 'all') {
+        query.$or = [
+          { country: { $regex: country, $options: 'i' } },
+          { country: 'Global' },
+        ];
+      }
+      if (search) {
+        const searchOr = [
+          { title: { $regex: search, $options: 'i' } },
+          { sponsor: { $regex: search, $options: 'i' } },
+          { eligibility: { $regex: search, $options: 'i' } },
+          { country: { $regex: search, $options: 'i' } },
+        ];
+        query.$and = query.$and ? [...query.$and, { $or: searchOr }] : [{ $or: searchOr }];
+      }
+      scholarships = await Scholarship.find(query).sort({ createdAt: -1 });
+    } else {
+      scholarships = await devStore.findScholarships({ search, type });
+      if (country && country !== 'all') {
+        const c = country.toLowerCase();
+        scholarships = scholarships.filter(
+          (s) => (s.country || '').toLowerCase().includes(c) || (s.country || '').toLowerCase() === 'global'
+        );
+      }
     }
-
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { sponsor: { $regex: search, $options: 'i' } },
-        { eligibility: { $regex: search, $options: 'i' } },
-      ];
-    }
-
-    const scholarships = await Scholarship.find(query).sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,

@@ -7,10 +7,20 @@ import mongoose from 'mongoose';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DB_FILE = path.join(__dirname, '../data/local_dev_db.json');
+const COUNTRIES_FILE = path.join(__dirname, '../data/countries.json');
 const UNIVERSITIES_FILE = path.join(__dirname, '../data/universities.json');
 const SCHOLARSHIPS_FILE = path.join(__dirname, '../data/scholarships.json');
 
-const DEFAULT_COUNTRIES = [
+const loadSeedJson = (filePath, fallback) => {
+  try {
+    if (fs.existsSync(filePath)) {
+      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    }
+  } catch {}
+  return fallback;
+};
+
+const DEFAULT_COUNTRIES = loadSeedJson(COUNTRIES_FILE, [
   {
     _id: '674e1a0b1234567890cc0001',
     name: 'United States',
@@ -101,7 +111,7 @@ const DEFAULT_COUNTRIES = [
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
-];
+]);
 
 const DEFAULT_COUPONS = [
   {
@@ -333,7 +343,17 @@ class DevStore {
           modified = true;
         }
 
-        if (db.countries.length === 0) {
+        if (db.countries.length < 20 && fs.existsSync(COUNTRIES_FILE)) {
+          try {
+            const rawCountries = JSON.parse(fs.readFileSync(COUNTRIES_FILE, 'utf-8'));
+            for (const c of rawCountries) {
+              if (!db.countries.some((ex) => ex.code?.toUpperCase() === c.code?.toUpperCase() || ex.name?.toLowerCase() === c.name?.toLowerCase())) {
+                db.countries.push({ ...c, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+                modified = true;
+              }
+            }
+          } catch {}
+        } else if (db.countries.length === 0) {
           db.countries = DEFAULT_COUNTRIES;
           modified = true;
         }
@@ -343,22 +363,32 @@ class DevStore {
           modified = true;
         }
 
-        if (db.universities.length <= 1 && fs.existsSync(UNIVERSITIES_FILE)) {
+        if (db.universities.length < 60 && fs.existsSync(UNIVERSITIES_FILE)) {
           try {
             const rawUnis = JSON.parse(fs.readFileSync(UNIVERSITIES_FILE, 'utf-8'));
             for (const u of rawUnis) {
-              if (!db.universities.some((existing) => existing.name === u.name)) {
-                db.universities.push(u);
+              const exIdx = db.universities.findIndex(
+                (existing) =>
+                  (existing.slug && u.slug && existing.slug.toLowerCase() === u.slug.toLowerCase()) ||
+                  (existing.name && u.name && existing.name.toLowerCase() === u.name.toLowerCase())
+              );
+              if (exIdx === -1) {
+                db.universities.push({ _id: `674e1a0b1234567890un${String(db.universities.length + 1).padStart(4, '0')}`, ...u });
                 modified = true;
               }
             }
           } catch {}
         }
 
-        if (db.scholarships.length === 0 && fs.existsSync(SCHOLARSHIPS_FILE)) {
+        if (db.scholarships.length < 40 && fs.existsSync(SCHOLARSHIPS_FILE)) {
           try {
-            db.scholarships = JSON.parse(fs.readFileSync(SCHOLARSHIPS_FILE, 'utf-8'));
-            modified = true;
+            const rawSch = JSON.parse(fs.readFileSync(SCHOLARSHIPS_FILE, 'utf-8'));
+            for (const s of rawSch) {
+              if (!db.scholarships.some((ex) => ex.title?.toLowerCase() === s.title?.toLowerCase())) {
+                db.scholarships.push({ _id: `674e1a0b1234567890sc${String(db.scholarships.length + 1).padStart(4, '0')}`, ...s });
+                modified = true;
+              }
+            }
           } catch {}
         }
 

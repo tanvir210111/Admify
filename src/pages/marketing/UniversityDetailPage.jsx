@@ -164,15 +164,72 @@ function UniversityDetailPage() {
                     </section>
 
                     <section>
-                      <h3 className="text-2xl font-bold text-white mb-4">Popular Programs</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <h3 className="text-2xl font-bold text-white mb-4">Popular Majors &amp; Programs ({uni.programs?.length || 0})</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {uni.programs.map((prog, idx) => (
-                          <div key={idx} className="glass p-5 rounded-xl border border-slate-800 flex items-start gap-3">
-                            <GraduationCap className="w-6 h-6 text-primary-400 shrink-0 mt-0.5" />
-                            <div>
-                              <h4 className="text-white font-bold text-lg">{prog.name}</h4>
-                              <p className="text-slate-400 text-sm mt-1">{prog.degree}</p>
+                          <div key={idx} className="glass p-5 rounded-2xl border border-slate-800 hover:border-primary-500/40 transition-all flex flex-col justify-between gap-4">
+                            <div className="space-y-2.5">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-start gap-3">
+                                  <GraduationCap className="w-6 h-6 text-primary-400 shrink-0 mt-0.5" />
+                                  <div>
+                                    <h4 className="text-white font-bold text-base leading-snug">{prog.name}</h4>
+                                    <p className="text-cyan-400 text-xs font-semibold mt-0.5">
+                                      {prog.degree} {prog.duration ? `• ${prog.duration}` : ""}
+                                    </p>
+                                    {prog.department && (
+                                      <p className="text-slate-500 text-[11px] mt-0.5">{prog.department}</p>
+                                    )}
+                                  </div>
+                                </div>
+                                {prog.scholarshipAvailability !== false && (
+                                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold shrink-0">
+                                    Scholarship
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-800/80">
+                                <div>
+                                  <span className="text-slate-500 block text-[10px] uppercase font-bold">Annual Tuition</span>
+                                  <span className="text-emerald-400 font-bold">{prog.tuitionFee || uni.costs?.tuition}</span>
+                                </div>
+                                <div>
+                                  <span className="text-slate-500 block text-[10px] uppercase font-bold">Application Fee</span>
+                                  <span className="text-white font-semibold">{prog.applicationFee || uni.applicationFee || "Standard"}</span>
+                                </div>
+                                <div>
+                                  <span className="text-slate-500 block text-[10px] uppercase font-bold">Min GPA</span>
+                                  <span className="text-slate-200">{prog.eligibility || uni.admissionReqs?.gpa}</span>
+                                </div>
+                                <div>
+                                  <span className="text-slate-500 block text-[10px] uppercase font-bold">English Test</span>
+                                  <span className="text-slate-200">{prog.englishRequirement || uni.admissionReqs?.englishProficiency}</span>
+                                </div>
+                              </div>
+
+                              {prog.deadline && (
+                                <p className="text-[11px] text-slate-400">
+                                  <strong className="text-slate-300">Deadline:</strong> {prog.deadline}
+                                </p>
+                              )}
+                              {prog.scholarshipName && (
+                                <p className="text-[11px] text-amber-300/90">
+                                  <strong className="text-amber-400">Eligible Aid:</strong> {prog.scholarshipName}
+                                </p>
+                              )}
                             </div>
+
+                            <button
+                              onClick={() =>
+                                navigate(
+                                  `/student/direct-applications?uni=${encodeURIComponent(uni.name)}&program=${encodeURIComponent(prog.name)}`
+                                )
+                              }
+                              className="w-full py-2.5 rounded-xl bg-primary-600/20 hover:bg-primary-600 text-primary-300 hover:text-white border border-primary-500/30 font-bold text-xs transition-all"
+                            >
+                              Apply for {prog.name}
+                            </button>
                           </div>
                         ))}
                       </div>

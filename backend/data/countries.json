@@ -1,0 +1,705 @@
+[
+  {
+    "_id": "674e1a0b1234567890cc0001",
+    "name": "United States",
+    "code": "US",
+    "flag": "🇺🇸",
+    "region": "North America",
+    "currency": "USD",
+    "symbol": "$",
+    "avgTuition": "৳3,000,000 - ৳7,400,000 / yr ($25,000 - $61,700)",
+    "avgLivingCost": "৳144,000 - ৳264,000 / mo ($1,200 - $2,200)",
+    "visaInfo": "F-1 Student Visa with 12-month OPT (36 months for STEM graduates).",
+    "englishRequirements": "TOEFL iBT 80-105 / IELTS 6.5-7.5 / Duolingo 115+",
+    "studyLevels": [
+      "Undergraduate",
+      "Master",
+      "MBA",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Computer Science & AI",
+      "Data Science",
+      "Business & MBA",
+      "Electrical Engineering"
+    ],
+    "description": "Home to top global research institutions and Silicon Valley innovation hubs with flexible interdisciplinary curricula.",
+    "costBenchmarks": {
+      "currency": "USD",
+      "symbol": "$",
+      "avgTuition": 38000,
+      "accommodation": 14000,
+      "living": 8000,
+      "insurance": 2200,
+      "visaAndTravel": 2500
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0002",
+    "name": "United Kingdom",
+    "code": "GB",
+    "flag": "🇬🇧",
+    "region": "Europe",
+    "currency": "GBP",
+    "symbol": "£",
+    "avgTuition": "৳2,496,000 - ৳6,200,000 / yr (£16,000 - £39,800)",
+    "avgLivingCost": "৳156,000 - ৳250,000 / mo (£1,000 - £1,600)",
+    "visaInfo": "UK Student Route Visa with 2-year Graduate Route post-study work permit.",
+    "englishRequirements": "IELTS 6.0-7.5 (min 5.5-6.5 per band) / PTE 59+",
+    "studyLevels": [
+      "Undergraduate (3 Yrs)",
+      "1-Year Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Computer Science",
+      "Finance & Management",
+      "Data Science",
+      "Biomedical Engineering"
+    ],
+    "description": "Globally respected Russell Group & modern universities featuring accelerated 1-year Master degrees.",
+    "costBenchmarks": {
+      "currency": "GBP",
+      "symbol": "£",
+      "avgTuition": 26000,
+      "accommodation": 11000,
+      "living": 7000,
+      "insurance": 1100,
+      "visaAndTravel": 2000
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0003",
+    "name": "Canada",
+    "code": "CA",
+    "flag": "🇨🇦",
+    "region": "North America",
+    "currency": "CAD",
+    "symbol": "CA$",
+    "avgTuition": "৳2,400,000 - ৳5,600,000 / yr (CAD 27,000 - 63,000)",
+    "avgLivingCost": "৳115,000 - ৳175,000 / mo (CAD 1,300 - 1,950)",
+    "visaInfo": "Canadian Study Permit with up to 3-year Post-Graduation Work Permit (PGWP) and PR pathways.",
+    "englishRequirements": "IELTS 6.5+ (no band below 6.0) / TOEFL iBT 88+",
+    "studyLevels": [
+      "Undergraduate",
+      "Master",
+      "MBA",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Computer Science",
+      "Applied Computing",
+      "Engineering",
+      "Management & Co-op"
+    ],
+    "description": "Top study destination combining co-op work placements, safe cities, and clear post-study work pathways.",
+    "costBenchmarks": {
+      "currency": "CAD",
+      "symbol": "CA$",
+      "avgTuition": 32000,
+      "accommodation": 12000,
+      "living": 6500,
+      "insurance": 1200,
+      "visaAndTravel": 2200
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0004",
+    "name": "Australia",
+    "code": "AU",
+    "flag": "🇦🇺",
+    "region": "Oceania",
+    "currency": "AUD",
+    "symbol": "A$",
+    "avgTuition": "৳2,600,000 - ৳4,400,000 / yr (AUD 33,000 - 55,000)",
+    "avgLivingCost": "৳140,000 - ৳210,000 / mo (AUD 1,750 - 2,600)",
+    "visaInfo": "Subclass 500 Student Visa with Temporary Graduate Visa (Subclass 485) work rights.",
+    "englishRequirements": "IELTS 6.5+ (min 6.0) / PTE Academic 58+",
+    "studyLevels": [
+      "Undergraduate",
+      "Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Information Technology",
+      "Data Science",
+      "Civil Engineering",
+      "Public Health"
+    ],
+    "description": "Group of Eight & career-focused universities regulated via the official CRICOS international framework.",
+    "costBenchmarks": {
+      "currency": "AUD",
+      "symbol": "A$",
+      "avgTuition": 36000,
+      "accommodation": 15000,
+      "living": 7500,
+      "insurance": 1400,
+      "visaAndTravel": 2400
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0005",
+    "name": "Germany",
+    "code": "DE",
+    "flag": "🇩🇪",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳0 - ৳936,000 / yr (€0 - €6,000 public; €9k+ private)",
+    "avgLivingCost": "৳120,000 / mo (€992 / mo Blocked Account benchmark)",
+    "visaInfo": "German National Student Visa (Section 16b) with 18-month Job Seeker residence permit.",
+    "englishRequirements": "IELTS 6.5+ / TOEFL 88+ (or TestDaF/DSH for German tracks)",
+    "studyLevels": [
+      "Bachelor",
+      "Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Informatics & AI",
+      "Automotive Engineering",
+      "Renewable Energy",
+      "Management & Tech"
+    ],
+    "description": "Europe’s engineering powerhouse offering tuition-free or low-fee public universities and DAAD funding.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 3000,
+      "accommodation": 6500,
+      "living": 5500,
+      "insurance": 1300,
+      "visaAndTravel": 1800
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0006",
+    "name": "France",
+    "code": "FR",
+    "flag": "🇫🇷",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳375,000 - ৳1,560,000 / yr (€2,895 - €12,000)",
+    "avgLivingCost": "৳115,000 - ৳165,000 / mo (€900 - €1,250)",
+    "visaInfo": "VLS-TS Long-Stay Student Visa with 1-2 year APS post-study residence authorization.",
+    "englishRequirements": "IELTS 6.0-6.5 / TOEFL 80+ (or DELF/DALF B2 for French)",
+    "studyLevels": [
+      "Licence (Bachelor)",
+      "Master",
+      "Grandes Écoles",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Computer Science & AI",
+      "Mathematics",
+      "Cybersecurity",
+      "Data Science"
+    ],
+    "description": "Public universities subsidized under Bienvenue en France alongside world-ranked Grandes Écoles.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 5500,
+      "accommodation": 6800,
+      "living": 5400,
+      "insurance": 700,
+      "visaAndTravel": 1700
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0007",
+    "name": "Netherlands",
+    "code": "NL",
+    "flag": "🇳🇱",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳1,950,000 - ৳2,730,000 / yr (€15,000 - €21,000)",
+    "avgLivingCost": "৳130,000 - ৳175,000 / mo (€1,000 - €1,350)",
+    "visaInfo": "MVV Student Residence Permit plus 1-year Orientation Year (Zoekjaar) graduate work visa.",
+    "englishRequirements": "IELTS 6.5-7.0 / TOEFL iBT 90-100",
+    "studyLevels": [
+      "Bachelor",
+      "Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Artificial Intelligence",
+      "Aerospace & Robotics",
+      "Data Science",
+      "Business Analytics"
+    ],
+    "description": "Continental Europe’s top English-taught academic hub featuring TU Delft, UvA, and NL Scholarships.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 19500,
+      "accommodation": 8400,
+      "living": 6200,
+      "insurance": 900,
+      "visaAndTravel": 1800
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0008",
+    "name": "Ireland",
+    "code": "IE",
+    "flag": "🇮🇪",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳2,340,000 - ৳3,510,000 / yr (€18,000 - €27,000)",
+    "avgLivingCost": "৳140,000 - ৳195,000 / mo (€1,100 - €1,500)",
+    "visaInfo": "Stamp 2 Student Permission with 2-year Third Level Graduate Scheme (Stamp 1G) post-study visa.",
+    "englishRequirements": "IELTS 6.5+ (min 6.0) / TOEFL 90+ / Duolingo 120+",
+    "studyLevels": [
+      "Bachelor",
+      "1-Year Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Computer Science",
+      "Cloud & FinTech",
+      "Biomedical Engineering",
+      "Business Analytics"
+    ],
+    "description": "European HQ for Google, Meta, Apple & Pfizer with 2-year Stay-Back visas for Master graduates.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 24000,
+      "accommodation": 9600,
+      "living": 6000,
+      "insurance": 800,
+      "visaAndTravel": 1800
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0009",
+    "name": "Sweden",
+    "code": "SE",
+    "flag": "🇸🇪",
+    "region": "Europe",
+    "currency": "SEK",
+    "symbol": "kr",
+    "avgTuition": "৳1,700,000 - ৳2,150,000 / yr (SEK 145,000 - 185,000)",
+    "avgLivingCost": "৳118,000 / mo (SEK 10,314 / mo Migration Agency benchmark)",
+    "visaInfo": "Swedish Residence Permit for Studies with 12-month post-graduation work seeker permit.",
+    "englishRequirements": "IELTS 6.5 (no band < 5.5) / TOEFL iBT 90+",
+    "studyLevels": [
+      "Bachelor",
+      "Master (2 Yrs)",
+      "PhD (Funded)"
+    ],
+    "popularPrograms": [
+      "Machine Learning",
+      "Sustainable Energy",
+      "Software Engineering",
+      "Industrial Management"
+    ],
+    "description": "Innovation-driven Nordic education with English-taught engineering programs and full PhD employment.",
+    "costBenchmarks": {
+      "currency": "SEK",
+      "symbol": "kr",
+      "avgTuition": 16500,
+      "accommodation": 6500,
+      "living": 5500,
+      "insurance": 600,
+      "visaAndTravel": 1800
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0010",
+    "name": "Finland",
+    "code": "FI",
+    "flag": "🇫🇮",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳1,560,000 - ৳2,210,000 / yr (€12,000 - €17,000)",
+    "avgLivingCost": "৳104,000 - ৳130,000 / mo (€800 - €1,000)",
+    "visaInfo": "Finnish Type A Continuous Student Residence Permit with 2-year post-graduation job search visa.",
+    "englishRequirements": "IELTS 6.5+ / TOEFL iBT 92+ / PTE 62+",
+    "studyLevels": [
+      "Bachelor",
+      "Master (2 Yrs)",
+      "PhD (Tuition-Free)"
+    ],
+    "popularPrograms": [
+      "Computer Science",
+      "Information Networks",
+      "Data Science",
+      "Sustainable Design"
+    ],
+    "description": "World-leading education quality, generous Aalto/Finland tuition waivers, and 2-year graduate stay-back.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 15500,
+      "accommodation": 5800,
+      "living": 4800,
+      "insurance": 600,
+      "visaAndTravel": 1700
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0011",
+    "name": "Norway",
+    "code": "NO",
+    "flag": "🇳🇴",
+    "region": "Europe",
+    "currency": "NOK",
+    "symbol": "kr",
+    "avgTuition": "৳1,450,000 - ৳2,050,000 / yr (NOK 130,000 - 180,000)",
+    "avgLivingCost": "৳138,000 / mo (NOK 12,500 / mo UDI living benchmark)",
+    "visaInfo": "UDI Study Permit allowing 20 hrs/week work and 1-year skilled graduate job-seeker permit.",
+    "englishRequirements": "IELTS 6.5+ / TOEFL iBT 90+",
+    "studyLevels": [
+      "Bachelor",
+      "Master",
+      "PhD (Paid Employee)"
+    ],
+    "popularPrograms": [
+      "Informatics",
+      "Marine & Energy Tech",
+      "Data Science",
+      "Climate & Sustainability"
+    ],
+    "description": "High-quality Nordic research universities in Oslo, Trondheim & Bergen with strong renewable tech ties.",
+    "costBenchmarks": {
+      "currency": "NOK",
+      "symbol": "kr",
+      "avgTuition": 15000,
+      "accommodation": 7200,
+      "living": 6800,
+      "insurance": 600,
+      "visaAndTravel": 1800
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0012",
+    "name": "Denmark",
+    "code": "DK",
+    "flag": "🇩🇰",
+    "region": "Europe",
+    "currency": "DKK",
+    "symbol": "kr",
+    "avgTuition": "৳1,560,000 - ৳2,210,000 / yr (€12,000 - €17,000)",
+    "avgLivingCost": "৳130,000 - ৳170,000 / mo (DKK 7,500 - 9,800)",
+    "visaInfo": "SIRI Residence Permit with automatic 3-year job-seeking Establishment Card after graduation.",
+    "englishRequirements": "IELTS 6.5+ (min 6.0) / TOEFL iBT 88+",
+    "studyLevels": [
+      "Bachelor",
+      "Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Computer Science",
+      "Wind & Clean Energy",
+      "Bioinformatics",
+      "Economics & Tech"
+    ],
+    "description": "Home to DTU, UCPH & Aarhus offering a generous 3-year post-study work permit for graduates.",
+    "costBenchmarks": {
+      "currency": "DKK",
+      "symbol": "kr",
+      "avgTuition": 16000,
+      "accommodation": 7200,
+      "living": 6200,
+      "insurance": 600,
+      "visaAndTravel": 1700
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0013",
+    "name": "Switzerland",
+    "code": "CH",
+    "flag": "🇨🇭",
+    "region": "Europe",
+    "currency": "CHF",
+    "symbol": "CHF",
+    "avgTuition": "৳198,000 - ৳480,000 / yr (CHF 1,460 - 3,600 public)",
+    "avgLivingCost": "৳200,000 - ৳260,000 / mo (CHF 1,500 - 2,000)",
+    "visaInfo": "Swiss Cantonal Type D Student Visa with 6-month post-graduation high-skilled job search.",
+    "englishRequirements": "IELTS 7.0+ / TOEFL iBT 100+ (or C1 German/French)",
+    "studyLevels": [
+      "Bachelor",
+      "Master",
+      "PhD (Salaried)"
+    ],
+    "popularPrograms": [
+      "Computer Science & Robotics",
+      "Quantum Engineering",
+      "Data Science",
+      "Quantitative Finance"
+    ],
+    "description": "Ultra-low public tuition at top-10 global universities ETH Zurich & EPFL with world-highest R&D output.",
+    "costBenchmarks": {
+      "currency": "CHF",
+      "symbol": "CHF",
+      "avgTuition": 2800,
+      "accommodation": 12000,
+      "living": 9500,
+      "insurance": 1400,
+      "visaAndTravel": 2000
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0014",
+    "name": "Italy",
+    "code": "IT",
+    "flag": "🇮🇹",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳117,000 - ৳507,000 / yr (€900 - €3,900 ISEE-scaled)",
+    "avgLivingCost": "৳95,000 - ৳140,000 / mo (€750 - €1,100)",
+    "visaInfo": "Italian Type D National Visa via Universitaly with 1-year post-study job permit.",
+    "englishRequirements": "IELTS 6.0-6.5 / TOEFL 78+ / MOI accepted at select universities",
+    "studyLevels": [
+      "Laurea (Bachelor)",
+      "Laurea Magistrale (Master)",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Computer Engineering",
+      "Architecture & Design",
+      "AI & Robotics",
+      "Economics & Finance"
+    ],
+    "description": "Extremely affordable public tuition with DSU regional full waivers + living stipends up to €7,200/yr.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 3200,
+      "accommodation": 5400,
+      "living": 4400,
+      "insurance": 500,
+      "visaAndTravel": 1500
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0015",
+    "name": "Spain",
+    "code": "ES",
+    "flag": "🇪🇸",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳364,000 - ৳680,000 / yr (€2,800 - €5,500 public)",
+    "avgLivingCost": "৳95,000 - ৳135,000 / mo (€750 - €1,050)",
+    "visaInfo": "Spanish Student Residence Card (TIE) with 12-month post-study job search & entrepreneur visa.",
+    "englishRequirements": "IELTS 6.0-6.5 / TOEFL 80+ (or DELE B2 for Spanish)",
+    "studyLevels": [
+      "Grado (Bachelor)",
+      "Máster Oficial",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Data Science",
+      "Telecommunications Eng.",
+      "International Business",
+      "Biotechnology"
+    ],
+    "description": "Affordable Mediterranean student hubs in Barcelona & Madrid with growing English-taught tech degrees.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 4500,
+      "accommodation": 5600,
+      "living": 4500,
+      "insurance": 600,
+      "visaAndTravel": 1600
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0016",
+    "name": "Belgium",
+    "code": "BE",
+    "flag": "🇧🇪",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳520,000 - ৳910,000 / yr (€4,000 - €7,000 public)",
+    "avgLivingCost": "৳110,000 - ৳145,000 / mo (€850 - €1,150)",
+    "visaInfo": "Belgian Type D Student Visa with 1-year Search Year residence permit after graduation.",
+    "englishRequirements": "IELTS 6.5-7.0 / TOEFL iBT 90-94",
+    "studyLevels": [
+      "Bachelor",
+      "Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Artificial Intelligence",
+      "Bioinformatics",
+      "EU & International Law",
+      "Nanotechnology"
+    ],
+    "description": "Heart of the European Union hosting KU Leuven & Ghent with affordable tuition and Master Mind grants.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 6200,
+      "accommodation": 6000,
+      "living": 4800,
+      "insurance": 700,
+      "visaAndTravel": 1600
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0017",
+    "name": "Austria",
+    "code": "AT",
+    "flag": "🇦🇹",
+    "region": "Europe",
+    "currency": "EUR",
+    "symbol": "€",
+    "avgTuition": "৳189,000 / yr (€726.72 / semester fixed public non-EU rate)",
+    "avgLivingCost": "৳115,000 - ৳150,000 / mo (€900 - €1,180)",
+    "visaInfo": "Austrian Residence Permit Student with Red-White-Red Card 12-month post-study job-seeker path.",
+    "englishRequirements": "IELTS 6.0-6.5 / TOEFL iBT 87+ (or German B2/C1)",
+    "studyLevels": [
+      "Bachelor",
+      "Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Informatics & Logic",
+      "Quantum Physics",
+      "Data Science",
+      "Quantitative Economics"
+    ],
+    "description": "Fixed ~€1,454/yr public tuition nationwide alongside Vienna’s world-leading quality of life.",
+    "costBenchmarks": {
+      "currency": "EUR",
+      "symbol": "€",
+      "avgTuition": 1600,
+      "accommodation": 6200,
+      "living": 5200,
+      "insurance": 800,
+      "visaAndTravel": 1600
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0018",
+    "name": "Japan",
+    "code": "JP",
+    "flag": "🇯🇵",
+    "region": "Asia",
+    "currency": "JPY",
+    "symbol": "¥",
+    "avgTuition": "৳430,000 - ৳1,360,000 / yr (¥535,800 national; ¥1.7M private)",
+    "avgLivingCost": "৳95,000 - ৳140,000 / mo (¥110,000 - ¥160,000)",
+    "visaInfo": "Japanese Student Visa (COE) with 28 hrs/week part-time rights & Designated Activities job-search visa.",
+    "englishRequirements": "IELTS 6.0-6.5 / TOEFL iBT 80-90 (or JLPT N2 for Japanese tracks)",
+    "studyLevels": [
+      "Undergraduate (G30/PEAK)",
+      "Master",
+      "PhD"
+    ],
+    "popularPrograms": [
+      "Robotics & Mechatronics",
+      "Computer Science",
+      "Materials Science",
+      "International Business"
+    ],
+    "description": "Ultra-low national tuition (¥535,800/yr) and fully funded MEXT scholarships across Tokyo & Kyoto.",
+    "costBenchmarks": {
+      "currency": "JPY",
+      "symbol": "¥",
+      "avgTuition": 4200,
+      "accommodation": 5400,
+      "living": 4800,
+      "insurance": 500,
+      "visaAndTravel": 1400
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0019",
+    "name": "South Korea",
+    "code": "KR",
+    "flag": "🇰🇷",
+    "region": "Asia",
+    "currency": "KRW",
+    "symbol": "₩",
+    "avgTuition": "৳0 - ৳960,000 / yr (KAIST 100% Scholarship; ₩7.2M-11M)",
+    "avgLivingCost": "৳85,000 - ৳125,000 / mo (₩950,000 - ₩1.4M)",
+    "visaInfo": "D-2 Student Visa with D-10 Job Seeking Visa after graduation (up to 2 years).",
+    "englishRequirements": "IELTS 6.0-6.5 / TOEFL iBT 80-85 (or TOPIK 3+)",
+    "studyLevels": [
+      "Undergraduate",
+      "Master",
+      "Integrated PhD"
+    ],
+    "popularPrograms": [
+      "AI & Semiconductors",
+      "Robotics",
+      "Global MBA",
+      "Computer Engineering"
+    ],
+    "description": "Asia’s high-tech R&D leader offering KAIST full-tuition scholarships and GKS government fellowships.",
+    "costBenchmarks": {
+      "currency": "KRW",
+      "symbol": "₩",
+      "avgTuition": 5800,
+      "accommodation": 4800,
+      "living": 4200,
+      "insurance": 600,
+      "visaAndTravel": 1300
+    },
+    "status": "active"
+  },
+  {
+    "_id": "674e1a0b1234567890cc0020",
+    "name": "New Zealand",
+    "code": "NZ",
+    "flag": "🇳🇿",
+    "region": "Oceania",
+    "currency": "NZD",
+    "symbol": "NZ$",
+    "avgTuition": "৳2,448,000 - ৳4,000,000 / yr (NZ$34,000 - $55,000; PhD ~$7.5k domestic rate)",
+    "avgLivingCost": "৳125,000 - ৳165,000 / mo (NZ$1,650 - $2,200)",
+    "visaInfo": "Fee Paying Student Visa with up to 3-year Post Study Work Visa (all PhDs pay domestic fee rate!).",
+    "englishRequirements": "IELTS 6.0 (Bachelor) / 6.5 (Master, min 6.0)",
+    "studyLevels": [
+      "Undergraduate",
+      "Master",
+      "PhD (Domestic Fee Rate)"
+    ],
+    "popularPrograms": [
+      "Data Science",
+      "Cybersecurity",
+      "Environmental & Marine Science",
+      "Software Engineering"
+    ],
+    "description": "All 8 universities ranked in global top 3%, international PhD domestic-fee parity, and 3-year work visas.",
+    "costBenchmarks": {
+      "currency": "NZD",
+      "symbol": "NZ$",
+      "avgTuition": 26000,
+      "accommodation": 11000,
+      "living": 6500,
+      "insurance": 800,
+      "visaAndTravel": 2200
+    },
+    "status": "active"
+  }
+]

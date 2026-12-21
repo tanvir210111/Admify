@@ -50,7 +50,11 @@ export default function AgentUniversities() {
   }, []);
 
   const countries = Array.from(
-    new Set(universities.map((u) => u.country).filter(Boolean))
+    new Set(
+      universities
+        .map((u) => (u.country || "").replace(/\b\w/g, (c) => c.toUpperCase()))
+        .filter(Boolean)
+    )
   ).sort();
 
   const filteredUnis = universities.filter((u) => {
@@ -183,26 +187,26 @@ export default function AgentUniversities() {
                       </div>
                     </div>
 
-                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-white/10">
-                      {uni.ranking ? `#${uni.ranking} Global` : "Accredited"}
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-white/10 shrink-0">
+                      {uni.rank || (uni.ranking ? `#${uni.ranking} Global` : "Accredited")}
                     </span>
                   </div>
 
                   <p className="text-xs text-slate-400 line-clamp-2">
-                    {uni.description || "Leading higher education institution offering global recognized undergraduate and postgraduate degrees."}
+                    {uni.about || uni.description || "Leading higher education institution offering global recognized undergraduate and postgraduate degrees."}
                   </p>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-white/5 space-y-2 text-xs">
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span className="text-[11px]">Tuition Range:</span>
-                    <span className="font-bold text-white">
-                      {uni.tuitionFee ? formatTuition(uni.tuitionFee) : "BDT 1,500,000 - 3,200,000"}
+                  <div className="flex justify-between items-center text-slate-400 gap-2">
+                    <span className="text-[11px] shrink-0">Tuition Range:</span>
+                    <span className="font-bold text-white truncate">
+                      {uni.costs?.tuition || (uni.tuitionFee ? formatTuition(uni.tuitionFee) : "BDT 1,500,000 - 3,200,000")}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-slate-400">
-                    <span className="text-[11px]">Acceptance:</span>
-                    <span className="text-emerald-400 font-semibold">{uni.acceptanceRate || "Competitive"}</span>
+                    <span className="text-[11px]">Majors &amp; Acceptance:</span>
+                    <span className="text-emerald-400 font-semibold">{uni.programs?.length || 0} Majors • {uni.acceptanceRate || "Competitive"}</span>
                   </div>
 
                   <button
@@ -258,10 +262,10 @@ export default function AgentUniversities() {
                   Tuition & Financial Benchmark
                 </div>
                 <div className="text-base font-black text-cyan-400">
-                  {selectedUni.tuitionFee ? formatTuition(selectedUni.tuitionFee) : "BDT 1,800,000 / Year (~$15,000 USD)"}
+                  {selectedUni.costs?.tuition || (selectedUni.tuitionFee ? formatTuition(selectedUni.tuitionFee) : "BDT 1,800,000 / Year (~$15,000 USD)")}
                 </div>
                 <div className="text-[11px] text-slate-400">
-                  Application Fee: <span className="text-white font-semibold">{selectedUni.applicationFee ? `BDT ${(selectedUni.applicationFee * 122).toLocaleString()} (~$${selectedUni.applicationFee} USD)` : "Waivers Available"}</span>
+                  Application Fee: <span className="text-white font-semibold">{typeof selectedUni.applicationFee === "string" ? selectedUni.applicationFee : (selectedUni.applicationFee ? `BDT ${(selectedUni.applicationFee * 120).toLocaleString()} (~$${selectedUni.applicationFee} USD)` : "Waivers Available")}</span>
                 </div>
               </div>
 
@@ -272,42 +276,70 @@ export default function AgentUniversities() {
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-slate-900/40 border border-white/5">
-                    <span className="text-[10px] text-slate-500 uppercase font-semibold">Undergraduate GPA</span>
-                    <div className="text-sm font-bold text-white mt-0.5">
-                      {selectedUni.minGpa || "3.00 / 4.00 or 60%"}
+                    <span className="text-[10px] text-slate-500 uppercase font-semibold">GPA / Academics</span>
+                    <div className="text-xs font-bold text-white mt-0.5">
+                      {selectedUni.admissionReqs?.gpa || selectedUni.minGpa || "3.00 / 4.00 or 60%"}
                     </div>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-900/40 border border-white/5">
-                    <span className="text-[10px] text-slate-500 uppercase font-semibold">IELTS Score</span>
-                    <div className="text-sm font-bold text-emerald-400 mt-0.5">
-                      {selectedUni.ieltsRequirement || "6.5 (No band < 6.0)"}
+                    <span className="text-[10px] text-slate-500 uppercase font-semibold">English Proficiency</span>
+                    <div className="text-xs font-bold text-emerald-400 mt-0.5">
+                      {selectedUni.admissionReqs?.englishProficiency || selectedUni.ieltsRequirement || "IELTS 6.5 (min 6.0)"}
                     </div>
                   </div>
                 </div>
               </div>
 
+              {/* Popular Majors with Fees */}
+              {Array.isArray(selectedUni.programs) && selectedUni.programs.length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    Popular Majors ({selectedUni.programs.length})
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    {selectedUni.programs.map((p, pi) => (
+                      <div key={pi} className="p-3 rounded-xl bg-slate-900/40 border border-white/5 space-y-1">
+                        <div className="flex justify-between items-start gap-2">
+                          <span className="font-bold text-white">{p.name}</span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 shrink-0">{p.degree}</span>
+                        </div>
+                        <div className="text-[11px] text-cyan-300 font-semibold">{p.tuitionFee || selectedUni.costs?.tuition}</div>
+                        <div className="text-[10px] text-slate-400">
+                          {p.duration ? `${p.duration} • ` : ""}{p.deadline || selectedUni.applicationDeadline}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Key Intakes & Deadlines */}
               <div className="space-y-2">
                 <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Upcoming Admissions Intakes
+                  Intakes &amp; Deadline
                 </h4>
-                <div className="space-y-2 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-900/40 border border-white/5 flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-white">Autumn / Fall Intake</div>
-                      <div className="text-[11px] text-slate-500">Major Admissions Window</div>
-                    </div>
-                    <span className="text-xs font-bold text-violet-400">Deadline: June 30</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-900/40 border border-white/5 flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-white">Spring / Winter Intake</div>
-                      <div className="text-[11px] text-slate-500">Secondary Intake</div>
-                    </div>
-                    <span className="text-xs font-bold text-cyan-400">Deadline: October 15</span>
-                  </div>
+                <div className="p-3 rounded-xl bg-slate-900/40 border border-white/5 text-xs space-y-1">
+                  <div className="font-bold text-white">{(selectedUni.intakeSeasons || ["Fall (September)", "Spring (February)"]).join(" / ")}</div>
+                  <div className="text-[11px] text-violet-300">Deadline: {selectedUni.applicationDeadline || "Rolling Admissions"}</div>
                 </div>
               </div>
+
+              {/* Scholarships */}
+              {Array.isArray(selectedUni.scholarshipsList) && selectedUni.scholarshipsList.length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    Available Scholarships
+                  </h4>
+                  <div className="space-y-2 text-xs">
+                    {selectedUni.scholarshipsList.map((sc, si) => (
+                      <div key={si} className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
+                        <div className="font-bold text-amber-300">{sc.name}</div>
+                        <div className="text-[11px] text-white mt-0.5">{sc.amount}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Counselor Note */}
               <div className="p-4 rounded-xl bg-violet-950/20 border border-violet-500/20 text-xs text-slate-300 space-y-1">

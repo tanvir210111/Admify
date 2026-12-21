@@ -266,7 +266,7 @@ export default function AdminUniversities() {
                             <div>
                               <p className="font-bold text-white text-xs">{uni.name}</p>
                               <span className="font-mono text-[10px] text-emerald-400">
-                                Global Rank #{uni.rank || "100+"}
+                                {String(uni.rank || "Top 100").includes("#") || String(uni.rank || "").toLowerCase().includes("rank") ? uni.rank : `Global Rank #${uni.rank || "100+"}`} • {uni.programs?.length || 0} Majors
                               </span>
                             </div>
                           </div>
@@ -276,7 +276,7 @@ export default function AdminUniversities() {
                           <p className="text-slate-500 text-[10px]">{uni.location || uni.city || "—"}</p>
                         </td>
                         <td className="px-4 py-3.5 text-slate-300">{uni.type || "Public"}</td>
-                        <td className="px-4 py-3.5 font-mono text-amber-300 font-semibold">{uni.tuition || "Varies"}</td>
+                        <td className="px-4 py-3.5 font-mono text-amber-300 font-semibold">{uni.tuition || uni.costs?.tuition || "Varies"}</td>
                         <td className="px-4 py-3.5">
                           <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${STATUS_MAP[uni.status]?.cls || STATUS_MAP.active.cls}`}>
                             {uni.status || "Active"}

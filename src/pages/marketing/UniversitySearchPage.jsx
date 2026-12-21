@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, SlidersHorizontal, MapPin, DollarSign, Award, CheckCircle, Sparkles, Filter, ChevronDown, Landmark } from "lucide-react";
+import { Search, SlidersHorizontal, MapPin, DollarSign, Award, Sparkles, Landmark, GraduationCap, BookOpen } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { COUNTRY_CATALOG, universityDatabase } from "../../data/universityDetails";
+import { api } from "../../lib/api";
 
 function UniversitySearchPage() {
   const navigate = useNavigate();
@@ -11,122 +13,120 @@ function UniversitySearchPage() {
   const [activeDegree, setActiveDegree] = useState("all");
   const [activeDiscipline, setActiveDiscipline] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
+  const [apiUniversities, setApiUniversities] = useState([]);
+
+  useEffect(() => {
+    api.get("/api/universities")
+      .then((res) => {
+        if (res?.data?.universities?.length) setApiUniversities(res.data.universities);
+      })
+      .catch(() => {});
+  }, []);
 
   const countries = [
-    { code: "all", name: "All Countries" },
-    { code: "usa", name: "United States" },
-    { code: "uk", name: "United Kingdom" },
-    { code: "canada", name: "Canada" },
-    { code: "australia", name: "Australia" },
-    { code: "germany", name: "Germany" }
+    { code: "all", name: `All 20 Countries` },
+    ...COUNTRY_CATALOG.map((c) => ({ code: c.name.toLowerCase(), name: `${c.flag} ${c.name}` })),
   ];
 
   const degrees = [
     { code: "all", name: "All Levels" },
     { code: "undergrad", name: "Bachelor's Degree" },
-    { code: "grad", name: "Master's Degree" },
-    { code: "phd", name: "Ph.D. / Doctorate" }
+    { code: "grad", name: "Master's / MBA" },
+    { code: "phd", name: "Ph.D. / Doctorate" },
   ];
 
   const disciplines = [
-    { code: "all", name: "All Fields" },
-    { code: "cs", name: "Computer Science & AI" },
+    { code: "all", name: "All Majors & Fields" },
+    { code: "computer", name: "Computer Science & AI" },
+    { code: "data", name: "Data Science & Analytics" },
     { code: "business", name: "MBA & Business" },
-    { code: "engineering", name: "Engineering" },
-    { code: "health", name: "Medicine & Health" }
+    { code: "engineering", name: "Engineering & Robotics" },
+    { code: "biomedical", name: "Medicine & Health" },
   ];
 
-  // Fictional High-Fidelity Universities Data
-  const universities = [
-    {
-      name: "Stanford University",
-      location: "Stanford, California (USA)",
-      country: "usa",
-      ranking: "QS World Rank #3",
-      degree: "grad",
-      discipline: "cs",
-      tuition: "$54,000 / year",
-      match: 98,
-      matchType: "Dream Match",
-      badgeStyle: "bg-purple-500/10 text-purple-400 border border-purple-500/25",
-      tags: ["STEM Certified", "Direct integration", "Top Research Lab"]
-    },
-    {
-      name: "University of Toronto",
-      location: "Toronto, Ontario (Canada)",
-      country: "canada",
-      ranking: "QS World Rank #21",
-      degree: "grad",
-      discipline: "cs",
-      tuition: "$42,000 / year",
-      match: 95,
-      matchType: "Target Match",
-      badgeStyle: "bg-blue-500/10 text-blue-400 border border-blue-500/25",
-      tags: ["STEM Certified", "3-Year PGWP Eligible", "Top Placement"]
-    },
-    {
-      name: "Oxford University",
-      location: "Oxford, Oxfordshire (UK)",
-      country: "uk",
-      ranking: "QS World Rank #2",
-      degree: "grad",
-      discipline: "business",
-      tuition: "$49,000 / year",
-      match: 94,
-      matchType: "Dream Match",
-      badgeStyle: "bg-purple-500/10 text-purple-400 border border-purple-500/25",
-      tags: ["Rhodes Scholars", "Historic Campus", "Executive Mentoring"]
-    },
-    {
-      name: "University of Melbourne",
-      location: "Melbourne, Victoria (Australia)",
-      country: "australia",
-      ranking: "QS World Rank #14",
-      degree: "undergrad",
-      discipline: "engineering",
-      tuition: "$38,000 / year",
-      match: 91,
-      matchType: "Target Match",
-      badgeStyle: "bg-blue-500/10 text-blue-400 border border-blue-500/25",
-      tags: ["2-Year PSW Eligible", "Industry Internship", "Sleek Living"]
-    },
-    {
-      name: "Technical University of Munich",
-      location: "Munich, Bavaria (Germany)",
-      country: "germany",
-      ranking: "QS World Rank #37",
-      degree: "grad",
-      discipline: "engineering",
-      tuition: "$0 (Tuition Free)",
-      match: 89,
-      matchType: "Safe Match",
-      badgeStyle: "bg-green-500/10 text-green-400 border border-green-500/25",
-      tags: ["No Tuition Fees", "German Language Opt.", "Automotive Hub"]
-    },
-    {
-      name: "Imperial College London",
-      location: "London, England (UK)",
-      country: "uk",
-      ranking: "QS World Rank #6",
-      degree: "grad",
-      discipline: "cs",
-      tuition: "$46,000 / year",
-      match: 93,
-      matchType: "Dream Match",
-      badgeStyle: "bg-purple-500/10 text-purple-400 border border-purple-500/25",
-      tags: ["STEM Certified", "Direct Partner", "London HQ Placement"]
-    }
-  ];
+  const universities = useMemo(() => {
+    const mergedMap = new Map();
+    Object.entries(universityDatabase).forEach(([slug, u]) => {
+      mergedMap.set(slug, {
+        slug,
+        name: u.name,
+        location: u.location,
+        country: (u.country || "").toLowerCase(),
+        countryDisplay: u.country,
+        ranking: u.rank || "QS Top Ranked",
+        programs: u.programs || [],
+        tuition: u.costs?.tuition || "Contact University",
+        acceptanceRate: u.acceptanceRate || "Competitive",
+        scholarshipsCount: u.scholarshipsList?.length || 1,
+        applicationFee: u.applicationFee || "Standard",
+        isZeroFee: Boolean(u.isZeroFee),
+        tags: [
+          u.type || "Public",
+          u.isZeroFee ? "0 App Fee" : "Global Aid",
+          `${(u.programs || []).length} Majors`,
+          ...(u.scholarshipsList?.length ? ["Scholarships"] : []),
+        ],
+      });
+    });
 
-  // Filtering Logic
+    apiUniversities.forEach((au) => {
+      const slug = (au.slug || au.name?.toLowerCase().replace(/[^a-z0-9]+/g, "-")) || "";
+      if (!mergedMap.has(slug) && !mergedMap.has(slug.replace("university-of-oxford", "oxford-university"))) {
+        mergedMap.set(slug, {
+          slug,
+          name: au.name,
+          location: au.location || au.country,
+          country: (au.country || "").toLowerCase(),
+          countryDisplay: au.country,
+          ranking: au.rank || "Accredited",
+          programs: au.programs || [],
+          tuition: au.costs?.tuition || "Competitive Tuition",
+          acceptanceRate: au.acceptanceRate || "Selective",
+          scholarshipsCount: au.scholarshipsList?.length || 1,
+          applicationFee: au.applicationFee || "Standard",
+          isZeroFee: Boolean(au.isZeroFee),
+          tags: [au.type || "Public", `${(au.programs || []).length || 3} Majors`],
+        });
+      }
+    });
+
+    return Array.from(mergedMap.values());
+  }, [apiUniversities]);
+
   const filteredUniversities = universities.filter((uni) => {
-    const matchesSearch = uni.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      uni.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      uni.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      !q ||
+      uni.name.toLowerCase().includes(q) ||
+      (uni.location || "").toLowerCase().includes(q) ||
+      (uni.countryDisplay || "").toLowerCase().includes(q) ||
+      uni.programs.some((p) => (p.name || "").toLowerCase().includes(q) || (p.subject || "").toLowerCase().includes(q)) ||
+      uni.tags.some((tag) => tag.toLowerCase().includes(q));
 
-    const matchesCountry = activeCountry === "all" || uni.country === activeCountry;
-    const matchesDegree = activeDegree === "all" || uni.degree === activeDegree;
-    const matchesDiscipline = activeDiscipline === "all" || uni.discipline === activeDiscipline;
+    const matchesCountry =
+      activeCountry === "all" ||
+      uni.country === activeCountry ||
+      (activeCountry === "united states" && uni.country === "usa") ||
+      (activeCountry === "united kingdom" && uni.country === "uk");
+
+    const matchesDegree =
+      activeDegree === "all" ||
+      uni.programs.some((p) => {
+        const deg = (p.degree || "").toLowerCase();
+        if (activeDegree === "undergrad") return deg.includes("b.") || deg.includes("bachelor");
+        if (activeDegree === "grad") return deg.includes("m.") || deg.includes("master") || deg.includes("mba");
+        if (activeDegree === "phd") return deg.includes("ph.d") || deg.includes("phd");
+        return true;
+      });
+
+    const matchesDiscipline =
+      activeDiscipline === "all" ||
+      uni.programs.some(
+        (p) =>
+          (p.name || "").toLowerCase().includes(activeDiscipline) ||
+          (p.subject || "").toLowerCase().includes(activeDiscipline) ||
+          (p.department || "").toLowerCase().includes(activeDiscipline)
+      );
 
     return matchesSearch && matchesCountry && matchesDegree && matchesDiscipline;
   });
@@ -298,6 +298,9 @@ function UniversitySearchPage() {
                   <div>
                     <div className="flex justify-between items-start gap-4 mb-4">
                       <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                          {uni.countryDisplay}
+                        </span>
                         <h3 className="text-white font-extrabold text-lg md:text-xl tracking-tight leading-snug">
                           {uni.name}
                         </h3>
@@ -306,42 +309,57 @@ function UniversitySearchPage() {
                         </p>
                       </div>
 
-                      {/* AI Match Badge */}
+                      {/* Rank & Scholarship Badge */}
                       <div className="shrink-0 text-right">
-                        <div className={`px-3 py-1 rounded-full text-xs font-bold ${uni.badgeStyle} flex items-center gap-1`}>
-                          <Sparkles className="w-3 h-3 text-current animate-pulse" />
-                          {uni.match}% Match
+                        <div className="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30 flex items-center gap-1">
+                          <Award className="w-3 h-3 text-amber-400" />
+                          {uni.ranking}
                         </div>
-                        <span className="text-[10px] text-slate-500 font-bold block mt-1 uppercase tracking-wide">
-                          {uni.matchType}
+                        <span className="text-[10px] text-emerald-400 font-bold block mt-1 uppercase tracking-wide">
+                          {uni.scholarshipsCount} Scholarship{uni.scholarshipsCount > 1 ? "s" : ""}
                         </span>
                       </div>
                     </div>
 
                     {/* Rankings & Cost stats */}
-                    <div className="grid grid-cols-3 gap-3 bg-slate-950/60 rounded-xl p-3.5 border border-slate-850 mb-6">
+                    <div className="grid grid-cols-3 gap-3 bg-slate-950/60 rounded-xl p-3.5 border border-slate-850 mb-4">
                       <div>
-                        <p className="text-slate-500 text-[10px] uppercase font-bold">Rank</p>
+                        <p className="text-slate-500 text-[10px] uppercase font-bold">Acceptance</p>
                         <p className="text-white text-xs font-bold mt-0.5 flex items-center gap-1">
-                          <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" /> QS {uni.ranking.split("#")[1]}
+                          <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> {uni.acceptanceRate}
                         </p>
                       </div>
                       <div>
-                        <p className="text-slate-500 text-[10px] uppercase font-bold">Degree</p>
-                        <p className="text-white text-xs font-bold mt-0.5">
-                          {uni.degree === "grad" ? "Master's" : uni.degree === "undergrad" ? "Bachelor's" : "Ph.D."}
+                        <p className="text-slate-500 text-[10px] uppercase font-bold">App Fee</p>
+                        <p className={`text-xs font-bold mt-0.5 ${uni.isZeroFee ? "text-emerald-400" : "text-amber-300"}`}>
+                          {uni.isZeroFee ? "$0 / Free" : uni.applicationFee.split(" ")[0]}
                         </p>
                       </div>
                       <div>
-                        <p className="text-slate-500 text-[10px] uppercase font-bold">Tuition Est.</p>
-                        <p className="text-white text-xs font-bold mt-0.5 flex items-center gap-0.5">
-                          <DollarSign className="w-3 h-3 text-emerald-400 shrink-0" /> {uni.tuition.split(" ")[0]}
+                        <p className="text-slate-500 text-[10px] uppercase font-bold">Annual Tuition</p>
+                        <p className="text-white text-xs font-bold mt-0.5 truncate" title={uni.tuition}>
+                          {uni.tuition.split("(")[0].trim()}
                         </p>
                       </div>
                     </div>
 
+                    {/* Popular Majors Preview */}
+                    {uni.programs.length > 0 && (
+                      <div className="mb-4 space-y-1.5">
+                        <p className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Popular Majors ({uni.programs.length})</p>
+                        <div className="space-y-1">
+                          {uni.programs.slice(0, 3).map((p, pi) => (
+                            <div key={pi} className="flex items-center justify-between text-xs bg-slate-900/50 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+                              <span className="text-slate-200 font-medium truncate pr-2">{p.name}</span>
+                              <span className="text-cyan-400 font-semibold shrink-0 text-[11px]">{p.degree}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Highlights tags */}
-                    <div className="flex flex-wrap gap-2 mb-6">
+                    <div className="flex flex-wrap gap-2 mb-5">
                       {uni.tags.map((tag) => (
                         <span key={tag} className="bg-slate-900 border border-slate-800 text-slate-400 px-2.5 py-1 rounded-md text-[10px] font-bold">
                           {tag}
@@ -352,20 +370,17 @@ function UniversitySearchPage() {
 
                   {/* Card Actions */}
                   <div className="flex gap-3 border-t border-slate-850 pt-5">
-                    <button 
-                      onClick={() => {
-                        toast.success(`Checking eligibility for ${uni.name}...`);
-                        setTimeout(() => navigate('/register'), 1500);
-                      }}
+                    <button
+                      onClick={() => navigate(`/student/direct-applications?uni=${encodeURIComponent(uni.name)}`)}
                       className="flex-grow py-3 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl text-xs md:text-sm transition-all border border-primary-500/50 shadow-[0_0_12px_rgba(124,58,237,0.2)]"
                     >
-                      Check AI Eligibility
+                      Apply / Check Eligibility
                     </button>
-                    <button 
-                      onClick={() => navigate('/university/' + uni.name.toLowerCase().replace(/ /g, '-'))}
+                    <button
+                      onClick={() => navigate(`/university/${uni.slug}`)}
                       className="px-4 py-3 bg-slate-900 border border-slate-850 hover:border-slate-700 text-slate-300 font-bold rounded-xl text-xs md:text-sm transition-all"
                     >
-                      Details
+                      Full Details
                     </button>
                   </div>
 
@@ -376,46 +391,54 @@ function UniversitySearchPage() {
                 <Search className="w-12 h-12 text-slate-600 mx-auto mb-4" />
                 <h3 className="text-white font-bold text-lg">No Universities Found</h3>
                 <p className="text-slate-400 text-sm mt-1 max-w-sm mx-auto font-light leading-relaxed">
-                  We couldn't find matching institutions. Try broadening your query or choosing "All Countries".
+                  We couldn't find matching institutions. Try broadening your query or choosing "All 20 Countries".
                 </p>
               </div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Global Country Showcase Segment */}
+        {/* All 20 Study Destinations Showcase Segment */}
         <div className="max-w-5xl mx-auto">
-          <h2 className="text-white font-extrabold text-2xl md:text-3xl text-center mb-12">
-            Top Study Destinations
+          <h2 className="text-white font-extrabold text-2xl md:text-3xl text-center mb-10">
+            Explore All 20 Global Study Destinations
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { country: "United States", code: "usa", stats: "1,200+ Courses", desc: "World leaders in research & innovation.", color: "from-blue-600/20 to-indigo-600/20 border-blue-500/20" },
-              { country: "Canada", code: "canada", stats: "800+ Courses", desc: "Easy PGWP, high quality of living.", color: "from-red-600/20 to-rose-600/20 border-red-500/20" },
-              { country: "United Kingdom", code: "uk", stats: "950+ Courses", desc: "Fast 1-year master's degrees.", color: "from-purple-600/20 to-pink-600/20 border-purple-500/20" },
-              { country: "Australia", code: "australia", stats: "600+ Courses", desc: "Great post-study work opportunities.", color: "from-amber-600/20 to-orange-600/20 border-amber-500/20" }
-            ].map((item, idx) => (
-              <div 
-                key={idx} 
-                onClick={() => {
-                  setActiveCountry(item.code);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                  toast.success(`Filtering for ${item.country}`);
-                }}
-                className={`cursor-pointer glass bg-gradient-to-br ${item.color} p-6 rounded-2xl border flex flex-col justify-between h-48 shadow-lg hover:shadow-xl transition-all hover:scale-[1.02]`}
-              >
-                <div>
-                  <h4 className="text-white font-extrabold text-lg">{item.country}</h4>
-                  <span className="text-[10px] font-black uppercase text-primary-400 tracking-wide mt-1.5 inline-block">
-                    {item.stats}
-                  </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {COUNTRY_CATALOG.map((item) => {
+              const uniCount = universities.filter(
+                (u) => u.country === item.name.toLowerCase()
+              ).length;
+              return (
+                <div
+                  key={item.code}
+                  onClick={() => {
+                    setActiveCountry(item.name.toLowerCase());
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    toast.success(`Filtering for ${item.name} (${uniCount} universities)`);
+                  }}
+                  className="cursor-pointer glass bg-slate-900/60 hover:bg-slate-900/90 p-5 rounded-2xl border border-slate-800 hover:border-cyan-500/40 flex flex-col justify-between gap-2 shadow-lg transition-all hover:scale-[1.02]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-white font-extrabold text-base flex items-center gap-2">
+                        <span>{item.flag}</span>
+                        <span>{item.name}</span>
+                      </h4>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                        {uniCount} Unis
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-emerald-400 font-semibold mt-1.5">
+                      {item.avgTuition.split("(")[0].trim()}
+                    </p>
+                  </div>
+                  <p className="text-slate-400 text-xs font-light line-clamp-2">
+                    {item.description}
+                  </p>
                 </div>
-                <p className="text-slate-400 text-xs font-light leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

@@ -365,16 +365,41 @@ function UniversityDiscoveryPage() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">Programs Offered</h4>
-              <div className="flex flex-wrap gap-2">
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                Popular Majors &amp; Program Requirements ({selectedUniModal.programs?.length || 0})
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1">
                 {selectedUniModal.programs?.map((prog, i) => (
-                  <span
+                  <div
                     key={i}
-                    className="px-3 py-1.5 rounded-xl bg-[#0B1228] border border-slate-800 text-xs text-slate-300"
+                    className="p-3 rounded-xl bg-[#0B1228] border border-slate-800 space-y-1.5 text-xs"
                   >
-                    {prog.name} ({prog.degree})
-                  </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold text-white leading-tight">{prog.name}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-bold shrink-0">
+                        {prog.degree}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-emerald-400 font-semibold">
+                      {prog.tuitionFee || convertTextToDual(selectedUniModal.tuition)}
+                    </div>
+                    <div className="text-[10px] text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5">
+                      {prog.duration && <span>Duration: {prog.duration}</span>}
+                      {prog.englishRequirement && <span>Test: {prog.englishRequirement}</span>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetUni = selectedUniModal.name;
+                        setSelectedUniModal(null);
+                        navigate(`/student/direct-applications?uni=${encodeURIComponent(targetUni)}&program=${encodeURIComponent(prog.name)}`);
+                      }}
+                      className="w-full mt-1 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-[10px] transition-all"
+                    >
+                      Apply for this Major →
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>

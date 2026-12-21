@@ -33,7 +33,7 @@ const scholarshipSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['merit', 'need', 'subject', 'general'],
+      enum: ['merit', 'need', 'subject', 'general', 'government'],
       default: 'merit',
     },
     status: {

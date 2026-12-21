@@ -93,13 +93,13 @@ export default function AdminCountries() {
       flag: c.flag || "🌍",
       region: c.region || "Europe",
       currency: c.currency || "USD",
-      averageTuition: c.averageTuition || "",
-      livingCost: c.livingCost || "",
-      visaRequirements: c.visaRequirements || "",
+      averageTuition: c.averageTuition || c.avgTuition || "",
+      livingCost: c.livingCost || c.avgLivingCost || "",
+      visaRequirements: c.visaRequirements || c.visaInfo || "",
       englishRequirements: c.englishRequirements || "",
       studyLevels: Array.isArray(c.studyLevels) ? c.studyLevels.join(", ") : (c.studyLevels || ""),
       description: c.description || "",
-      isActive: c.isActive !== false,
+      isActive: c.status ? c.status === "active" : c.isActive !== false,
     });
     setModalOpen(true);
   };
@@ -270,11 +270,11 @@ export default function AdminCountries() {
                 <div className="mt-4 pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
                   <div>
                     <span className="text-slate-500 block text-[10px] uppercase font-bold">Avg. Tuition</span>
-                    <span className="text-slate-200 font-semibold">{country.averageTuition || "N/A"}</span>
+                    <span className="text-slate-200 font-semibold">{country.averageTuition || country.avgTuition || "N/A"}</span>
                   </div>
                   <div>
                     <span className="text-slate-500 block text-[10px] uppercase font-bold">Living Cost</span>
-                    <span className="text-slate-200 font-semibold">{country.livingCost || "N/A"}</span>
+                    <span className="text-slate-200 font-semibold">{country.livingCost || country.avgLivingCost || "N/A"}</span>
                   </div>
                   <div className="col-span-2 mt-1">
                     <span className="text-slate-500 block text-[10px] uppercase font-bold">English Requirement</span>

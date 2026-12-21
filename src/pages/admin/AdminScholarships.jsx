@@ -72,8 +72,8 @@ export default function AdminScholarships() {
 
   const openEditModal = (s) => {
     setForm({
-      name: s.name || "",
-      university: s.university || "",
+      name: s.title || s.name || "",
+      university: s.sponsor || s.university || s.provider || "",
       country: s.country || "Global",
       amount: s.amount || "",
       deadline: s.deadline || "",
@@ -222,12 +222,12 @@ export default function AdminScholarships() {
                         <div className="flex items-center gap-2.5">
                           <Award className="w-4 h-4 text-violet-400 flex-shrink-0" />
                           <div>
-                            <p className="font-bold text-white text-xs">{s.name}</p>
+                            <p className="font-bold text-white text-xs">{s.title || s.name}</p>
                             <p className="text-[10px] text-slate-400">{s.studyLevel || "Undergraduate / Graduate"}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-slate-200 font-medium">{s.university || s.provider || "Global"}</td>
+                      <td className="px-4 py-3.5 text-slate-200 font-medium">{s.sponsor || s.university || s.provider || "Global"}</td>
                       <td className="px-4 py-3.5">
                         <span className="font-mono text-emerald-400 font-bold">{s.amount}</span>
                       </td>

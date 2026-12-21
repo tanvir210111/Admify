@@ -14,55 +14,12 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { USD_TO_BDT_RATE } from "../../utils/currency";
+import { COUNTRY_CATALOG } from "../../data/universityDetails";
 
-// Country benchmark figures in USD
-const COUNTRY_BENCHMARKS = {
-  "United States": {
-    currency: "USD",
-    symbol: "$",
-    avgTuition: 38000,
-    accommodation: 14000,
-    living: 8000,
-    insurance: 2200,
-    visaAndTravel: 2500,
-  },
-  "United Kingdom": {
-    currency: "GBP",
-    symbol: "£",
-    avgTuition: 26000,
-    accommodation: 11000,
-    living: 7000,
-    insurance: 1100,
-    visaAndTravel: 2000,
-  },
-  "Canada": {
-    currency: "CAD",
-    symbol: "CA$",
-    avgTuition: 32000,
-    accommodation: 12000,
-    living: 6500,
-    insurance: 1200,
-    visaAndTravel: 2200,
-  },
-  "Australia": {
-    currency: "AUD",
-    symbol: "A$",
-    avgTuition: 36000,
-    accommodation: 15000,
-    living: 7500,
-    insurance: 1400,
-    visaAndTravel: 2400,
-  },
-  "Germany": {
-    currency: "EUR",
-    symbol: "€",
-    avgTuition: 3000,
-    accommodation: 6500,
-    living: 5500,
-    insurance: 1300,
-    visaAndTravel: 1800,
-  },
-};
+// Benchmark figures across all 20 Admify global study destinations (in USD + local currency label)
+const COUNTRY_BENCHMARKS = Object.fromEntries(
+  COUNTRY_CATALOG.map((c) => [c.name, c.costBenchmarks])
+);
 
 function CostEstimatorPage() {
   const [selectedCountry, setSelectedCountry] = useState("United States");
