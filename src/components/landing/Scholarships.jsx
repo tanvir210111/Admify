@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Award, GraduationCap, ArrowRight, Sparkles, Calendar } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import CountryFlag from "../ui/CountryFlag";
 
 const scholarships = [
   {
@@ -124,7 +125,7 @@ function Scholarships() {
                   <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${
                     isLight ? "bg-emerald-50 border-emerald-200" : "bg-emerald-500/10 border-emerald-500/20"
                   }`}>
-                    <span className="text-xl">{s.flag}</span>
+                    <CountryFlag flag={s.flag} size={24} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 mb-1">

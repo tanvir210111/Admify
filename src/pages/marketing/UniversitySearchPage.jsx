@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { COUNTRY_CATALOG, universityDatabase } from "../../data/universityDetails";
 import { api } from "../../lib/api";
+import CountryFlag from "../../components/ui/CountryFlag";
 
 function UniversitySearchPage() {
   const navigate = useNavigate();
@@ -24,8 +25,8 @@ function UniversitySearchPage() {
   }, []);
 
   const countries = [
-    { code: "all", name: `All 20 Countries` },
-    ...COUNTRY_CATALOG.map((c) => ({ code: c.name.toLowerCase(), name: `${c.flag} ${c.name}` })),
+    { code: "all", name: "All 20 Countries", flagCode: "GLOBAL" },
+    ...COUNTRY_CATALOG.map((c) => ({ code: c.name.toLowerCase(), name: c.name, flagCode: c.code })),
   ];
 
   const degrees = [
@@ -189,13 +190,14 @@ function UniversitySearchPage() {
               <button
                 key={c.code}
                 onClick={() => setActiveCountry(c.code)}
-                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all shrink-0 border ${
+                className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all shrink-0 border flex items-center gap-2 ${
                   activeCountry === c.code 
                     ? "bg-slate-800 border-slate-700 text-white shadow-lg shadow-black/20" 
                     : "bg-slate-900/30 border-slate-900 text-slate-400 hover:text-white"
                 }`}
               >
-                {c.name}
+                <CountryFlag code={c.flagCode} size={16} />
+                <span>{c.name}</span>
               </button>
             ))}
           </div>
@@ -298,8 +300,9 @@ function UniversitySearchPage() {
                   <div>
                     <div className="flex justify-between items-start gap-4 mb-4">
                       <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
-                          {uni.countryDisplay}
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-0.5">
+                          <CountryFlag country={uni.countryDisplay} size={15} />
+                          <span>{uni.countryDisplay}</span>
                         </span>
                         <h3 className="text-white font-extrabold text-lg md:text-xl tracking-tight leading-snug">
                           {uni.name}
@@ -422,7 +425,7 @@ function UniversitySearchPage() {
                   <div>
                     <div className="flex items-center justify-between">
                       <h4 className="text-white font-extrabold text-base flex items-center gap-2">
-                        <span>{item.flag}</span>
+                        <CountryFlag code={item.code} flag={item.flag} size={20} />
                         <span>{item.name}</span>
                       </h4>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">

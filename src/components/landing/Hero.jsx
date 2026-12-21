@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import AnimatedCounter from "../ui/AnimatedCounter";
 import { useTheme } from "../../context/ThemeContext";
+import CountryFlag from "../ui/CountryFlag";
 
 const TRUST_UNIVERSITIES = [
   { code: "US", name: "Stanford University", style: "font-serif font-bold tracking-wide" },
@@ -257,8 +258,8 @@ function Hero() {
                   </span>
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🇬🇧</span>
+                      <div className="flex items-center gap-2.5">
+                        <CountryFlag code="GB" size={22} title="United Kingdom" />
                         <div>
                           <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>United Kingdom</p>
                           <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>University of Manchester • MSc AI</p>
@@ -268,8 +269,8 @@ function Hero() {
                     </div>
 
                     <div className={`flex items-center justify-between text-xs pt-2 border-t ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🇩🇪</span>
+                      <div className="flex items-center gap-2.5">
+                        <CountryFlag code="DE" size={22} title="Germany" />
                         <div>
                           <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Germany</p>
                           <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>TU Munich • Informatics (Tuition-free)</p>
@@ -279,8 +280,8 @@ function Hero() {
                     </div>
 
                     <div className={`flex items-center justify-between text-xs pt-2 border-t ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🇨🇦</span>
+                      <div className="flex items-center gap-2.5">
+                        <CountryFlag code="CA" size={22} title="Canada" />
                         <div>
                           <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Canada</p>
                           <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>University of Waterloo • Co-op CS</p>
@@ -343,15 +344,7 @@ function Hero() {
                       isLight ? "hover:text-slate-950" : "hover:text-white"
                     }`}
                   >
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-sans font-extrabold tracking-wider border ${
-                        isLight
-                          ? "bg-[#D1DFEF] border-slate-300 text-blue-800"
-                          : "bg-cyan-500/15 border-cyan-500/30 text-cyan-300"
-                      }`}
-                    >
-                      {uni.code}
-                    </span>
+                    <CountryFlag code={uni.code} size={22} />
                     <span>{uni.name}</span>
                   </div>
                 ))}

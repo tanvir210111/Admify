@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Star, Quote, Award } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import CountryFlag from "../ui/CountryFlag";
 
 const testimonials = [
   {
@@ -99,8 +100,8 @@ function Testimonials() {
                       <Star key={star} className="w-4 h-4 text-amber-400 fill-amber-400" />
                     ))}
                   </div>
-                  <span className={`text-xs flex items-center gap-1 font-semibold ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-                    <span>{t.flag}</span>
+                  <span className={`text-xs flex items-center gap-1.5 font-semibold ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+                    <CountryFlag flag={t.flag} size={18} />
                     <span>{t.dest}</span>
                   </span>
                 </div>

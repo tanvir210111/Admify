@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "../../lib/api";
 import toast from "react-hot-toast";
+import CountryFlag from "../../components/ui/CountryFlag";
 
 const fade = {
   hidden: { opacity: 0, y: 12 },
@@ -237,8 +238,8 @@ export default function AdminCountries() {
               <div>
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl p-1 bg-slate-800 rounded-xl border border-slate-700">
-                      {country.flag || "🌍"}
+                    <span className="p-2 bg-slate-800 rounded-xl border border-slate-700 flex items-center justify-center">
+                      <CountryFlag code={country.code} flag={country.flag} country={country.name} size={28} />
                     </span>
                     <div>
                       <h3 className="font-extrabold text-white text-base flex items-center gap-2">

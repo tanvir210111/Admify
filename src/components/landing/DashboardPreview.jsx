@@ -11,6 +11,7 @@ import {
   Plane,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import CountryFlag from "../ui/CountryFlag";
 
 function DashboardPreview() {
   const { isLight } = useTheme();
@@ -209,7 +210,7 @@ function DashboardPreview() {
                     {/* App 1 */}
                     <div className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${isLight ? "bg-white border-slate-200" : "bg-[#0B1228] border-slate-800"}`}>
                       <div className="flex items-center gap-3">
-                        <span className="text-base">🇺🇸</span>
+                        <CountryFlag code="US" size={22} title="United States" />
                         <div>
                           <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Stanford University</p>
                           <p className={`text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>M.S. Computer Science • Fall 2027</p>
@@ -228,7 +229,7 @@ function DashboardPreview() {
                     {/* App 2 */}
                     <div className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${isLight ? "bg-white border-slate-200" : "bg-[#0B1228] border-slate-800"}`}>
                       <div className="flex items-center gap-3">
-                        <span className="text-base">🇬🇧</span>
+                        <CountryFlag code="GB" size={22} title="United Kingdom" />
                         <div>
                           <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>University of Oxford</p>
                           <p className={`text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>MSc Advanced CS • Fall 2027</p>
@@ -247,7 +248,7 @@ function DashboardPreview() {
                     {/* App 3 */}
                     <div className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${isLight ? "bg-white border-slate-200" : "bg-[#0B1228] border-slate-800"}`}>
                       <div className="flex items-center gap-3">
-                        <span className="text-base">🇨🇦</span>
+                        <CountryFlag code="CA" size={22} title="Canada" />
                         <div>
                           <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>University of Toronto</p>
                           <p className={`text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>Master of Applied Computing • Fall 2027</p>

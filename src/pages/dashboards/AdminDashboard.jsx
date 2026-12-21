@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
+import CountryFlag from "../../components/ui/CountryFlag";
+import { stripLeadingFlagEmoji } from "../../utils/countryFlag";
 import {
   LayoutDashboard, Users, UserCheck, Building2, Award, FileCheck,
   Sparkles, FileText, Wallet, CreditCard, Bell, BarChart3, Settings,
@@ -468,7 +470,12 @@ export default function AdminDashboard() {
                           <span className="text-slate-200 font-semibold text-sm group-hover:text-white transition-colors">{s.name}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 text-slate-400 text-sm">{s.country}</td>
+                      <td className="py-3.5 text-slate-400 text-sm">
+                        <span className="inline-flex items-center gap-2">
+                          <CountryFlag flag={s.country} country={s.country} size={18} />
+                          <span>{stripLeadingFlagEmoji(s.country)}</span>
+                        </span>
+                      </td>
                       <td className="py-3.5">
                         <span className={`text-sm font-bold ${parseFloat(s.gpa) >= 3.7 ? "text-emerald-400" : parseFloat(s.gpa) >= 3.4 ? "text-yellow-400" : "text-slate-300"}`}>{s.gpa}</span>
                       </td>
@@ -571,7 +578,12 @@ export default function AdminDashboard() {
                           <span className="text-slate-200 font-semibold text-sm group-hover:text-white transition-colors">{u.name}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 text-slate-400 text-sm">{u.country}</td>
+                      <td className="py-3.5 text-slate-400 text-sm">
+                        <span className="inline-flex items-center gap-2">
+                          <CountryFlag flag={u.country} country={u.country} size={18} />
+                          <span>{stripLeadingFlagEmoji(u.country)}</span>
+                        </span>
+                      </td>
                       <td className="py-3.5"><span className="text-violet-400 font-bold text-sm">{u.rank}</span></td>
                       <td className="py-3.5 text-slate-300 font-mono text-sm">{u.fee}</td>
                       <td className="py-3.5">

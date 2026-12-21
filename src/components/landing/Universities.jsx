@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { MapPin, ArrowRight, Award, BookOpen, GraduationCap } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import CountryFlag from "../ui/CountryFlag";
 
 const universities = [
   {
@@ -159,8 +160,8 @@ function Universities() {
 
                 {/* Info Container */}
                 <div className="p-5 sm:p-6">
-                  <div className={`flex items-center gap-1.5 text-xs mb-1.5 ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-                    <span>{uni.flag}</span>
+                  <div className={`flex items-center gap-2 text-xs mb-1.5 ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+                    <CountryFlag code={uni.country} flag={uni.flag} size={18} />
                     <span>{uni.country}</span>
                   </div>
 

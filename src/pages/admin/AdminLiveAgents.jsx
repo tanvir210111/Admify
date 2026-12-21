@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Headphones, Send, Paperclip, Circle, AlertTriangle, CheckCircle2, Clock, Users, MessageSquare, Star, ChevronRight } from "lucide-react";
+import CountryFlag from "../../components/ui/CountryFlag";
 
 const fade = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 280, damping: 24 } } };
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
@@ -162,7 +163,13 @@ export default function AdminLiveAgents() {
             <div className="p-3 rounded-xl border border-white/6 bg-white/2 space-y-2">
               {[
                 ["Agency", selectedAgent.agency], ["Status", selectedAgent.status], ["Assigned Students", selectedAgent.students],
-                ["Avg Response", selectedAgent.responseTime], ["Country", selectedAgent.name === "James Thornton" ? "🇬🇧 UK" : "🌍 International"],
+                ["Avg Response", selectedAgent.responseTime],
+                ["Country", (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CountryFlag code={selectedAgent.name === "James Thornton" ? "GB" : "GLOBAL"} size={16} />
+                    <span>{selectedAgent.name === "James Thornton" ? "UK" : "International"}</span>
+                  </span>
+                )],
               ].map(([k, v], i) => (
                 <div key={i} className="flex justify-between text-sm">
                   <span className="text-slate-500">{k}</span>

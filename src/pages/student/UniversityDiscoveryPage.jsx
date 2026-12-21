@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { studentService } from "../../services/studentService";
 import { convertTextToDual } from "../../utils/currency";
+import CountryFlag from "../../components/ui/CountryFlag";
 import {
   Building2,
   Search,
@@ -231,7 +232,10 @@ function UniversityDiscoveryPage() {
                 </div>
 
                 <div className="absolute bottom-3 left-4 right-4">
-                  <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">{uni.country}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-cyan-400 uppercase tracking-wider mb-0.5">
+                    <CountryFlag country={uni.country} size={14} />
+                    <span>{uni.country}</span>
+                  </span>
                   <h3 className="text-base font-extrabold text-white leading-tight truncate">{uni.name}</h3>
                 </div>
               </div>
