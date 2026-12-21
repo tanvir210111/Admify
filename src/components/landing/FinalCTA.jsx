@@ -8,7 +8,7 @@ export default function FinalCTA() {
   return (
     <section className={`py-24 md:py-32 relative z-10 overflow-hidden border-t ${
       isLight
-        ? "bg-white border-slate-200"
+        ? "bg-[#EBF2FA] border-slate-300/80"
         : "bg-[#050B1F] border-slate-800/80"
     }`}>
       {/* Background Horizon Wash (zero heavy Gaussian blur) */}

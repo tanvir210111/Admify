@@ -5,7 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 function Footer() {
   const { isLight } = useTheme();
   return (
-    <footer className={`relative z-10 border-t pt-20 pb-12 ${isLight ? "border-slate-200 bg-white" : "border-slate-700/50 bg-slate-950"}`}>
+    <footer className={`relative z-10 border-t pt-20 pb-12 ${isLight ? "border-slate-300/80 bg-[#E0E9F5]" : "border-slate-700/50 bg-slate-950"}`}>
       {" "}
       <div className="container mx-auto px-6">
         {" "}

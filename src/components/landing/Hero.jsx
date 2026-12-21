@@ -28,7 +28,7 @@ function Hero() {
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border mb-6 text-xs sm:text-sm font-bold ${
                   isLight
-                    ? "bg-white border-sky-200 shadow-sm"
+                    ? "bg-blue-50/95 border-blue-200 shadow-xs"
                     : "bg-[#0B1228] border-cyan-400/35 shadow-[0_0_20px_rgba(6,182,212,0.18)]"
                 }`}
               >
@@ -88,7 +88,7 @@ function Hero() {
                 <Link to="/university-search" className="w-full sm:w-auto">
                   <button className={`w-full sm:w-auto flex justify-center items-center gap-2 px-8 py-4 rounded-xl border font-semibold text-base md:text-lg transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 cursor-pointer ${
                     isLight
-                      ? "bg-white border-slate-300 hover:border-blue-400 text-slate-800 hover:bg-slate-50 shadow-sm"
+                      ? "bg-[#F3F7FC] border-slate-300 hover:border-blue-500 text-slate-800 hover:bg-blue-50 shadow-sm"
                       : "bg-[#0B1228] border-slate-700/70 hover:border-cyan-400/40 text-white hover:bg-slate-800/60"
                   }`}>
                     <Compass className={`w-5 h-5 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />
@@ -117,10 +117,10 @@ function Hero() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.4 }}
-                className={`pt-8 border-t flex flex-wrap gap-6 sm:gap-10 md:gap-12 justify-center lg:justify-start ${isLight ? "border-slate-200/90" : "border-slate-800/80"}`}
+                className={`pt-8 border-t flex flex-wrap gap-6 sm:gap-10 md:gap-12 justify-center lg:justify-start ${isLight ? "border-slate-300/80" : "border-slate-800/80"}`}
               >
                 <div className="flex items-center gap-3.5 group cursor-default">
-                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-white border-slate-200 shadow-sm group-hover:border-blue-300" : "bg-[#0B1228] border-cyan-500/25 group-hover:border-cyan-400/60 shadow-lg"}`}>
+                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-blue-50 border-blue-200 shadow-xs group-hover:border-blue-400" : "bg-[#0B1228] border-cyan-500/25 group-hover:border-cyan-400/60 shadow-lg"}`}>
                     <GraduationCap className={`w-6 h-6 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />
                   </div>
                   <div>
@@ -132,7 +132,7 @@ function Hero() {
                 </div>
 
                 <div className="flex items-center gap-3.5 group cursor-default">
-                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-white border-slate-200 shadow-sm group-hover:border-sky-300" : "bg-[#0B1228] border-blue-500/25 group-hover:border-blue-400/60 shadow-lg"}`}>
+                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-sky-50 border-sky-200 shadow-xs group-hover:border-sky-400" : "bg-[#0B1228] border-blue-500/25 group-hover:border-blue-400/60 shadow-lg"}`}>
                     <Building2 className={`w-6 h-6 ${isLight ? "text-sky-600" : "text-blue-400"}`} />
                   </div>
                   <div>
@@ -144,7 +144,7 @@ function Hero() {
                 </div>
 
                 <div className="flex items-center gap-3.5 group cursor-default">
-                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-white border-slate-200 shadow-sm group-hover:border-indigo-300" : "bg-[#0B1228] border-purple-500/25 group-hover:border-purple-400/60 shadow-lg"}`}>
+                  <div className={`p-3 rounded-xl border transition-colors ${isLight ? "bg-indigo-50 border-indigo-200 shadow-xs group-hover:border-indigo-400" : "bg-[#0B1228] border-purple-500/25 group-hover:border-purple-400/60 shadow-lg"}`}>
                     <Globe2 className={`w-6 h-6 ${isLight ? "text-indigo-600" : "text-purple-400"}`} />
                   </div>
                   <div>
@@ -167,7 +167,7 @@ function Hero() {
               {/* Card Container */}
               <div className={`relative rounded-3xl p-6 sm:p-7 border ${
                 isLight
-                  ? "bg-white border-slate-200/90 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)]"
+                  ? "bg-[#F9FBFE] border-slate-300/80 shadow-[0_24px_60px_-15px_rgba(30,58,138,0.16)]"
                   : "bg-[#0B1228] border-cyan-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
               }`}>
                 {/* Header: AI Study Match & Live Pulse */}
@@ -219,19 +219,19 @@ function Hero() {
                     <span className={`text-[11px] font-semibold ${isLight ? "text-blue-600" : "text-cyan-400"}`}>Verified Parameters</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-[#EEF4FB] border-blue-200/70" : "bg-[#070e22] border-slate-800"}`}>
                       <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Target Field</span>
                       <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Comp Science</span>
                     </div>
-                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-[#EEF4FB] border-blue-200/70" : "bg-[#070e22] border-slate-800"}`}>
                       <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>CGPA Score</span>
                       <span className={`font-bold ${isLight ? "text-blue-700" : "text-cyan-300"}`}>3.42 / 4.0</span>
                     </div>
-                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-[#EEF4FB] border-blue-200/70" : "bg-[#070e22] border-slate-800"}`}>
                       <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>IELTS Band</span>
                       <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>7.0 Overall</span>
                     </div>
-                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-[#EEF4FB] border-blue-200/70" : "bg-[#070e22] border-slate-800"}`}>
                       <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Max Budget</span>
                       <span className={`font-bold ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>$25,000 / yr</span>
                     </div>
@@ -239,7 +239,7 @@ function Hero() {
                 </div>
 
                 {/* Recommended Destinations */}
-                <div className={`mb-5 p-4 rounded-2xl border ${isLight ? "bg-slate-50/90 border-slate-200" : "bg-[#070e22] border-cyan-500/20"}`}>
+                <div className={`mb-5 p-4 rounded-2xl border ${isLight ? "bg-[#EDF3FC] border-blue-200/80" : "bg-[#070e22] border-cyan-500/20"}`}>
                   <span className={`text-[11px] font-bold uppercase tracking-wider block mb-2.5 ${isLight ? "text-slate-500" : "text-slate-400"}`}>
                     Recommended Destinations & Programs
                   </span>
@@ -301,7 +301,7 @@ function Hero() {
       </section>
 
       {/* ── Trust / University Discovery Strip ── */}
-      <section className={`py-10 border-y relative z-10 ${isLight ? "border-slate-200 bg-white" : "border-slate-800/70 bg-[#07142D]"}`}>
+      <section className={`py-10 border-y relative z-10 ${isLight ? "border-slate-300/80 bg-[#F1F6FC]" : "border-slate-800/70 bg-[#07142D]"}`}>
         <div className="container mx-auto px-6 text-center">
           <p className={`text-xs font-extrabold mb-8 uppercase tracking-[0.25em] ${isLight ? "text-blue-600" : "text-cyan-400/90"}`}>
             Explore Universities Around the World

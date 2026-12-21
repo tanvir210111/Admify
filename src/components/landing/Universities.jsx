@@ -57,7 +57,7 @@ const universities = [
 function Universities() {
   const { isLight } = useTheme();
   return (
-    <section id="universities" className={`py-24 md:py-32 relative z-10 ${isLight ? "bg-[#F4F7FB]" : "bg-[#050B1F]"}`}>
+    <section id="universities" className={`py-24 md:py-32 relative z-10 ${isLight ? "bg-[#E6EEF8]" : "bg-[#050B1F]"}`}>
       <div className="container mx-auto px-6 relative z-10">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-6">
           <div className="max-w-2xl">

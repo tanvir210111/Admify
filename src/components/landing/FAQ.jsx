@@ -36,7 +36,7 @@ function FAQ() {
 
   return (
     <section className={`py-24 md:py-32 relative z-10 border-t ${
-      isLight ? "bg-[#F4F7FB] border-slate-200" : "bg-[#07142D] border-slate-800/80"
+      isLight ? "bg-[#F1F6FC] border-slate-300/80" : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">

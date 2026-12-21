@@ -34,7 +34,7 @@ function HowItWorks() {
   return (
     <section className={`py-24 md:py-32 relative z-10 border-y ${
       isLight
-        ? "bg-white border-slate-200"
+        ? "bg-[#F1F6FC] border-slate-300/80"
         : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6">
@@ -98,7 +98,7 @@ function HowItWorks() {
               {/* Node Badge with Step number */}
               <div className={`w-24 h-24 rounded-3xl border-2 flex flex-col items-center justify-center mb-6 relative transition-[border-color,background-color,box-shadow] duration-200 ease-out ${
                 isLight
-                  ? "bg-[#F8FAFC] border-slate-200 shadow-sm group-hover:border-blue-500 group-hover:bg-white group-hover:shadow-[0_12px_28px_-6px_rgba(37,99,235,0.2)]"
+                  ? "bg-white border-blue-200 shadow-sm group-hover:border-blue-500 group-hover:bg-blue-50/70 group-hover:shadow-[0_12px_28px_-6px_rgba(37,99,235,0.2)]"
                   : "bg-[#0B1228] border-slate-700/80 shadow-xl group-hover:border-cyan-400/70 group-hover:shadow-[0_0_25px_rgba(34,211,238,0.3)]"
               }`}>
                 <item.icon className={`w-6 h-6 mb-1 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />

@@ -31,29 +31,29 @@ function GlobalEducationBackground() {
   if (isLight) {
     return (
       <div
-        className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-[#F4F7FB]"
+        className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-[#E6EEF8]"
         style={{ contain: "strict", transform: "translateZ(0)" }}
       >
-        {/* Fast Radial Ambient Washes (zero Gaussian blur cost) */}
+        {/* Rich Daylight Sky & Indigo Washes (balanced depth, never stark white) */}
         <div
           className="absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(60% 45% at 12% 10%, rgba(186, 230, 253, 0.45) 0%, transparent 70%), radial-gradient(50% 45% at 88% 25%, rgba(199, 210, 254, 0.32) 0%, transparent 70%), radial-gradient(55% 40% at 45% 92%, rgba(221, 214, 254, 0.35) 0%, transparent 70%)",
+              "radial-gradient(65% 50% at 15% 12%, rgba(147, 197, 253, 0.36) 0%, transparent 72%), radial-gradient(55% 50% at 88% 24%, rgba(165, 180, 252, 0.30) 0%, transparent 70%), radial-gradient(60% 45% at 45% 92%, rgba(196, 181, 253, 0.25) 0%, transparent 72%)",
           }}
         />
 
         {/* Crisp Architectural Dot Matrix */}
         <div
-          className="absolute inset-0 opacity-50"
+          className="absolute inset-0 opacity-65"
           style={{
-            backgroundImage: "radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(rgba(30, 58, 138, 0.085) 1px, transparent 1px)",
             backgroundSize: "28px 28px",
           }}
         />
 
-        {/* Clean Vector World Map + Flight Network (softly faded so Hero typography stays ultra crisp) */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-50 select-none">
+        {/* Rich Cool-Slate Vector World Map + Flight Network */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-70 select-none">
           <svg
             viewBox="0 0 1000 500"
             className="w-full h-full object-cover max-w-none"
@@ -61,18 +61,18 @@ function GlobalEducationBackground() {
           >
             <defs>
               <linearGradient id="light-route-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#0284C7" stopOpacity="0.6" />
-                <stop offset="50%" stopColor="#2563EB" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#6D28D9" stopOpacity="0.6" />
+                <stop offset="0%" stopColor="#0284C7" stopOpacity="0.7" />
+                <stop offset="50%" stopColor="#2563EB" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#6D28D9" stopOpacity="0.7" />
               </linearGradient>
             </defs>
 
             <path
               d={WORLD_LAND_PATH}
-              fill="#E2E8F0"
-              stroke="#CBD5E1"
-              strokeWidth="0.6"
-              opacity="0.7"
+              fill="#CFDCEB"
+              stroke="#94A3B8"
+              strokeWidth="0.65"
+              opacity="0.72"
             />
 
             {ROUTES.map((curve, i) => (
