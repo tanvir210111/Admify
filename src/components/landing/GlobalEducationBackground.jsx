@@ -70,6 +70,7 @@ export default function GlobalEducationBackground() {
             height="600"
             preserveAspectRatio="xMidYMid slice"
             opacity="0.55"
+            className="sat-world-img"
           />
 
           {/* Delicate Flight Routes */}

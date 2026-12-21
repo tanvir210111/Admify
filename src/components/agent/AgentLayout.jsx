@@ -3,6 +3,7 @@ import { Outlet, NavLink, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
+import ThemeToggle from "../ui/ThemeToggle";
 import { AgentBadgeProvider, useAgentBadges, formatBadgeCount } from "../../context/AgentBadgeContext";
 import {
   LayoutDashboard,
@@ -216,6 +217,7 @@ function AgentLayoutContent() {
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Active Counselor</span>

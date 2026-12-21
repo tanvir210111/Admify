@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, useScroll } from "framer-motion";
+import ThemeToggle from "../ui/ThemeToggle";
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
@@ -54,8 +55,8 @@ function Navbar() {
             Pricing
           </Link>{" "}
         </div>{" "}
-        <div className="flex gap-4 items-center">
-          {" "}
+        <div className="flex gap-3 sm:gap-4 items-center">
+          <ThemeToggle />
           <Link to="/login">
             {" "}
             <motion.button

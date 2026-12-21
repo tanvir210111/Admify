@@ -21,7 +21,7 @@ import AuditLog from '../models/AuditLog.js';
 import PlatformSetting from '../models/PlatformSetting.js';
 import ChatMessage from '../models/ChatMessage.js';
 import Task from '../models/Task.js';
-import devStore from '../utils/devStore.js';
+import devStore, { getDefaultPlatformSettings } from '../utils/devStore.js';
 import emailService from '../services/emailService.js';
 import { getActiveCreditsBreakdown } from './walletController.js';
 import {
@@ -239,10 +239,13 @@ export const getAdminStats = async (req, res, next) => {
 
     const sortedPayments = [...paymentOrders].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 3);
     sortedPayments.forEach((p) => {
+      const isAppFee = p.orderType === 'UNIVERSITY_APP_FEE' || p.packageId === 'university_app_fee';
       recentActivities.push({
         type: 'PAYMENT_ORDER',
         title: `Payment ${p.status}: ${p.orderId}`,
-        desc: `৳${(p.finalAmount || 0).toLocaleString('en-BD')} for ${p.packageName} (${p.credits} CR).`,
+        desc: isAppFee
+          ? `৳${(p.finalAmount || 0).toLocaleString('en-BD')} University Fee for ${p.universityName || p.packageName}.`
+          : `৳${(p.finalAmount || 0).toLocaleString('en-BD')} for ${p.packageName} (${p.credits} CR).`,
         createdAt: p.createdAt,
         time: getTimeAgo(p.createdAt),
       });
@@ -3853,13 +3856,14 @@ export const getAdminAuditLogs = async (req, res, next) => {
 // @access  Private (Admin)
 export const getAdminPlatformSettings = async (req, res, next) => {
   try {
-    const defaultSettings = await devStore.getPlatformSettings();
-    let settings = { ...defaultSettings };
+    let settings = getDefaultPlatformSettings();
     if (mongoose.connection.readyState === 1) {
       const allSettings = await PlatformSetting.find({});
       allSettings.forEach((s) => {
         settings[s.category] = { ...(settings[s.category] || {}), [s.key]: s.value };
       });
+    } else {
+      settings = await devStore.getPlatformSettings();
     }
 
     return res.status(200).json({
@@ -3892,8 +3896,8 @@ export const updateAdminPlatformSettings = async (req, res, next) => {
     }
 
     let updated = null;
-    for (const [category, values] of Object.entries(categoriesToUpdate)) {
-      if (mongoose.connection.readyState === 1) {
+    if (mongoose.connection.readyState === 1) {
+      for (const [category, values] of Object.entries(categoriesToUpdate)) {
         for (const [key, val] of Object.entries(values)) {
           await PlatformSetting.findOneAndUpdate(
             { key, category },
@@ -3902,7 +3906,10 @@ export const updateAdminPlatformSettings = async (req, res, next) => {
           );
         }
       }
-      updated = await devStore.updatePlatformSettingCategory(category, values, req.user._id);
+    } else {
+      for (const [category, values] of Object.entries(categoriesToUpdate)) {
+        updated = await devStore.updatePlatformSettingCategory(category, values, req.user._id);
+      }
     }
 
     await recordAuditLog({
@@ -3915,15 +3922,14 @@ export const updateAdminPlatformSettings = async (req, res, next) => {
       newValue: categoriesToUpdate,
     });
 
-    const defaultSettings = await devStore.getPlatformSettings();
-    let finalSettings = { ...defaultSettings };
+    let finalSettings = getDefaultPlatformSettings();
     if (mongoose.connection.readyState === 1) {
       const allSettings = await PlatformSetting.find({});
       allSettings.forEach((s) => {
         finalSettings[s.category] = { ...(finalSettings[s.category] || {}), [s.key]: s.value };
       });
     } else {
-      finalSettings = updated || defaultSettings;
+      finalSettings = updated || (await devStore.getPlatformSettings());
     }
 
     return res.status(200).json({
@@ -4036,6 +4042,8 @@ export const getAllPaymentOrders = async (req, res, next) => {
         query.$or = [
           { orderId: { $regex: search, $options: 'i' } },
           { transactionId: { $regex: search, $options: 'i' } },
+          { universityName: { $regex: search, $options: 'i' } },
+          { packageName: { $regex: search, $options: 'i' } },
         ];
       }
       const seenItems = await AdminSeenItem.find({ entityType: 'payment' }).lean();
@@ -4100,42 +4108,60 @@ export const approvePaymentOrder = async (req, res, next) => {
       user = await User.findById(payment.user);
       if (!user) return res.status(404).json({ success: false, message: 'Associated student not found' });
 
-      const breakdownBefore = getActiveCreditsBreakdown(user);
-      const balanceBefore = breakdownBefore.availableCredits;
+      const isAppFee = payment.orderType === 'UNIVERSITY_APP_FEE' || payment.packageId === 'university_app_fee';
+      if (isAppFee) {
+        const receiptNumber = payment.receiptNumber || `ADM-REC-${String(payment.orderId || Date.now()).slice(-6)}`;
+        payment.status = 'APPROVED';
+        payment.verifiedDate = new Date();
+        payment.verifiedBy = req.user._id;
+        payment.receiptNumber = receiptNumber;
+        await payment.save();
 
-      user.paidCredits = (user.paidCredits ?? 0) + payment.credits;
-      user.totalPurchasedCredits = (user.totalPurchasedCredits ?? 0) + payment.credits;
-      user.freeCreditsForfeited = true;
-      user.freeCredits = 0;
-      user.walletCredits = user.paidCredits;
-      await user.save();
+        await Notification.create({
+          user: user._id,
+          title: 'University Application Fee Approved',
+          message: `Your application fee payment ${payment.orderId} (Receipt: ${receiptNumber}) for ${payment.universityName} has been approved! You can now submit your direct application.`,
+          type: 'success',
+          link: `/student/direct-applications?uni=${encodeURIComponent(payment.universityName || '')}`,
+        });
+      } else {
+        const breakdownBefore = getActiveCreditsBreakdown(user);
+        const balanceBefore = breakdownBefore.availableCredits;
 
-      payment.status = 'APPROVED';
-      payment.verifiedDate = new Date();
-      payment.verifiedBy = req.user._id;
-      await payment.save();
+        user.paidCredits = (user.paidCredits ?? 0) + payment.credits;
+        user.totalPurchasedCredits = (user.totalPurchasedCredits ?? 0) + payment.credits;
+        user.freeCreditsForfeited = true;
+        user.freeCredits = 0;
+        user.walletCredits = user.paidCredits;
+        await user.save();
 
-      const transactionId = `CTX-PUR-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      ledgerTx = await CreditTransaction.create({
-        transactionId,
-        user: user._id,
-        type: 'PURCHASE',
-        credits: payment.credits,
-        balanceBefore,
-        balanceAfter: user.paidCredits,
-        referenceType: 'PAYMENT',
-        referenceId: payment.orderId,
-        desc: `Credit Package Purchase: ${payment.packageName} (+${payment.credits} CR)`,
-        status: 'COMPLETED',
-      });
+        payment.status = 'APPROVED';
+        payment.verifiedDate = new Date();
+        payment.verifiedBy = req.user._id;
+        await payment.save();
 
-      await Notification.create({
-        user: user._id,
-        title: 'Payment Approved: Credits Deposited',
-        message: `Your payment order ${payment.orderId} (৳${payment.finalAmount.toLocaleString('en-BD')}) has been approved! ${payment.credits} Paid Credits are now active in your wallet.`,
-        type: 'success',
-        link: '/student/wallet',
-      });
+        const transactionId = `CTX-PUR-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        ledgerTx = await CreditTransaction.create({
+          transactionId,
+          user: user._id,
+          type: 'PURCHASE',
+          credits: payment.credits,
+          balanceBefore,
+          balanceAfter: user.paidCredits,
+          referenceType: 'PAYMENT',
+          referenceId: payment.orderId,
+          desc: `Credit Package Purchase: ${payment.packageName} (+${payment.credits} CR)`,
+          status: 'COMPLETED',
+        });
+
+        await Notification.create({
+          user: user._id,
+          title: 'Payment Approved: Credits Deposited',
+          message: `Your payment order ${payment.orderId} (৳${payment.finalAmount.toLocaleString('en-BD')}) has been approved! ${payment.credits} Paid Credits are now active in your wallet.`,
+          type: 'success',
+          link: '/student/wallet',
+        });
+      }
     } else {
       payment = await devStore.findPaymentOrderById(id);
       if (!payment) return res.status(404).json({ success: false, message: 'Payment order not found' });
@@ -4160,46 +4186,66 @@ export const approvePaymentOrder = async (req, res, next) => {
       user = await devStore.findUserById(uid);
       if (!user) return res.status(404).json({ success: false, message: 'Associated student not found' });
 
-      const balanceBefore = (user.paidCredits || 0) + (user.freeCredits || 0);
-      const newPaidCredits = (user.paidCredits || 0) + payment.credits;
+      const isAppFee = payment.orderType === 'UNIVERSITY_APP_FEE' || payment.packageId === 'university_app_fee';
+      if (isAppFee) {
+        const receiptNumber = payment.receiptNumber || `ADM-REC-${String(payment.orderId || Date.now()).slice(-6)}`;
+        payment = await devStore.updatePaymentOrder(id, {
+          status: 'APPROVED',
+          verifiedDate: new Date().toISOString(),
+          verifiedBy: req.user._id,
+          receiptNumber,
+        });
 
-      await devStore.updateUser(uid, {
-        paidCredits: newPaidCredits,
-        totalPurchasedCredits: (user.totalPurchasedCredits || 0) + payment.credits,
-        freeCreditsForfeited: true,
-        freeCredits: 0,
-        walletCredits: newPaidCredits,
-      });
+        await devStore.createNotification({
+          user: uid,
+          title: 'University Application Fee Approved',
+          message: `Your application fee payment ${payment.orderId} (Receipt: ${receiptNumber}) for ${payment.universityName} has been approved! You can now submit your direct application.`,
+          type: 'success',
+          link: `/student/direct-applications?uni=${encodeURIComponent(payment.universityName || '')}`,
+        });
+      } else {
+        const balanceBefore = (user.paidCredits || 0) + (user.freeCredits || 0);
+        const newPaidCredits = (user.paidCredits || 0) + payment.credits;
 
-      payment = await devStore.updatePaymentOrder(id, {
-        status: 'APPROVED',
-        verifiedDate: new Date().toISOString(),
-        verifiedBy: req.user._id,
-      });
+        await devStore.updateUser(uid, {
+          paidCredits: newPaidCredits,
+          totalPurchasedCredits: (user.totalPurchasedCredits || 0) + payment.credits,
+          freeCreditsForfeited: true,
+          freeCredits: 0,
+          walletCredits: newPaidCredits,
+        });
 
-      const transactionId = `CTX-PUR-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      ledgerTx = await devStore.createCreditTransaction({
-        transactionId,
-        user: uid,
-        type: 'PURCHASE',
-        credits: payment.credits,
-        balanceBefore,
-        balanceAfter: newPaidCredits,
-        referenceType: 'PAYMENT',
-        referenceId: payment.orderId,
-        desc: `Credit Package Purchase: ${payment.packageName} (+${payment.credits} CR)`,
-        status: 'COMPLETED',
-      });
+        payment = await devStore.updatePaymentOrder(id, {
+          status: 'APPROVED',
+          verifiedDate: new Date().toISOString(),
+          verifiedBy: req.user._id,
+        });
 
-      await devStore.createNotification({
-        user: uid,
-        title: 'Payment Approved: Credits Deposited',
-        message: `Your payment order ${payment.orderId} (৳${payment.finalAmount.toLocaleString('en-BD')}) has been approved! ${payment.credits} Paid Credits are now active in your wallet.`,
-        type: 'success',
-        link: '/student/wallet',
-      });
+        const transactionId = `CTX-PUR-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+        ledgerTx = await devStore.createCreditTransaction({
+          transactionId,
+          user: uid,
+          type: 'PURCHASE',
+          credits: payment.credits,
+          balanceBefore,
+          balanceAfter: newPaidCredits,
+          referenceType: 'PAYMENT',
+          referenceId: payment.orderId,
+          desc: `Credit Package Purchase: ${payment.packageName} (+${payment.credits} CR)`,
+          status: 'COMPLETED',
+        });
+
+        await devStore.createNotification({
+          user: uid,
+          title: 'Payment Approved: Credits Deposited',
+          message: `Your payment order ${payment.orderId} (৳${payment.finalAmount.toLocaleString('en-BD')}) has been approved! ${payment.credits} Paid Credits are now active in your wallet.`,
+          type: 'success',
+          link: '/student/wallet',
+        });
+      }
     }
 
+    const isAppFeeApproved = payment.orderType === 'UNIVERSITY_APP_FEE' || payment.packageId === 'university_app_fee';
     await recordAuditLog({
       req,
       action: 'APPROVED_PAYMENT',
@@ -4207,15 +4253,21 @@ export const approvePaymentOrder = async (req, res, next) => {
       targetType: 'PaymentOrder',
       targetId: id,
       targetName: payment.orderId,
-      newValue: { status: 'APPROVED', credits: payment.credits, finalAmount: payment.finalAmount },
+      newValue: isAppFeeApproved
+        ? { status: 'APPROVED', orderType: 'UNIVERSITY_APP_FEE', universityName: payment.universityName, receiptNumber: payment.receiptNumber }
+        : { status: 'APPROVED', credits: payment.credits, finalAmount: payment.finalAmount },
     });
 
     return res.status(200).json({
       success: true,
-      message: `Payment order ${payment.orderId} approved successfully. ${payment.credits} credits added to student.`,
+      message: isAppFeeApproved
+        ? `Application fee ${payment.orderId} for ${payment.universityName} approved! Student can now apply.`
+        : `Payment order ${payment.orderId} approved successfully. ${payment.credits} credits added to student.`,
       data: {
         payment,
         ledgerTx,
+        creditsAdded: isAppFeeApproved ? 0 : payment.credits,
+        receiptNumber: payment.receiptNumber || null,
         newBalance: user.paidCredits,
       },
     });
@@ -4244,12 +4296,15 @@ export const rejectPaymentOrder = async (req, res, next) => {
       payment.verifiedBy = req.user._id;
       await payment.save();
 
+      const isAppFee = payment.orderType === 'UNIVERSITY_APP_FEE' || payment.packageId === 'university_app_fee';
       await Notification.create({
         user: payment.user,
-        title: 'Payment Verification Unsuccessful',
+        title: isAppFee ? 'University Application Fee Rejected' : 'Payment Verification Unsuccessful',
         message: `Your payment order ${payment.orderId} was rejected. Reason: ${reason}.`,
         type: 'alert',
-        link: '/student/wallet',
+        link: isAppFee
+          ? `/student/direct-applications?uni=${encodeURIComponent(payment.universityName || '')}`
+          : '/student/wallet',
       });
     } else {
       payment = await devStore.findPaymentOrderById(id);
@@ -4266,12 +4321,15 @@ export const rejectPaymentOrder = async (req, res, next) => {
       });
 
       const uid = payment.user?._id || payment.user;
+      const isAppFee = payment.orderType === 'UNIVERSITY_APP_FEE' || payment.packageId === 'university_app_fee';
       await devStore.createNotification({
         user: uid,
-        title: 'Payment Verification Unsuccessful',
+        title: isAppFee ? 'University Application Fee Rejected' : 'Payment Verification Unsuccessful',
         message: `Your payment order ${payment.orderId} was rejected. Reason: ${reason}.`,
         type: 'alert',
-        link: '/student/wallet',
+        link: isAppFee
+          ? `/student/direct-applications?uni=${encodeURIComponent(payment.universityName || '')}`
+          : '/student/wallet',
       });
     }
 

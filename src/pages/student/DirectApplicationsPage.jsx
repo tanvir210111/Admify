@@ -51,7 +51,7 @@ const POPULAR_UNIVERSITIES = [
 ];
 
 function DirectApplicationsPage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const { markEntityAsSeen } = useStudentBadges();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -90,26 +90,50 @@ function DirectApplicationsPage() {
   const [paymentMethod, setPaymentMethod] = useState("bKash Merchant");
   const [confirmingDeposit, setConfirmingDeposit] = useState(false);
 
-  // Sync fee info whenever university changes
+  // Sync fee info & backend clearance status whenever university or modal changes
+  const refreshClearanceStatus = async (targetUni = university) => {
+    await studentService.syncFeeClearances();
+    if (targetUni) {
+      setFeeInfo(studentService.getUniversityAppFee(targetUni));
+      setFeeClearance(studentService.getFeeClearance(targetUni));
+    }
+  };
+
   useEffect(() => {
     if (university) {
       const info = studentService.getUniversityAppFee(university);
       const clearance = studentService.getFeeClearance(university);
       setFeeInfo(info);
       setFeeClearance(clearance);
+      refreshClearanceStatus(university);
     }
-  }, [university]);
+  }, [university, showApplyModal]);
+
+  // Auto-poll every 5s while waiting for Admin payment approval so UI unlocks immediately
+  useEffect(() => {
+    if (!showApplyModal || feeClearance?.status !== "pending_agent_verification") return;
+    const timer = setInterval(() => {
+      refreshClearanceStatus(university);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [showApplyModal, feeClearance?.status, university]);
 
   useEffect(() => {
     let isMounted = true;
     async function load() {
       try {
         setLoading(true);
-        const apps = await studentService.getMyApplications();
+        const [apps] = await Promise.all([
+          studentService.getMyApplications(),
+          studentService.syncFeeClearances(),
+        ]);
         const status = studentService.getFreeApplicationStatus();
         if (isMounted) {
           setApplications(apps.filter((a) => a.applicationType === "direct" || !a.applicationType));
           setFreeAppStatus(status);
+          if (university) {
+            setFeeClearance(studentService.getFeeClearance(university));
+          }
         }
       } catch (err) {
         console.warn(err);
@@ -124,12 +148,13 @@ function DirectApplicationsPage() {
   }, []);
 
   const handleOpenModal = () => {
-    if (!freeAppStatus.freeAvailable) {
+    const credits = user?.walletCredits ?? 0;
+    if (!freeAppStatus.freeAvailable && credits < 20) {
       toast(
         (t) => (
           <div className="flex flex-col gap-2">
-            <span className="font-bold text-white text-xs">You have used your 1 free direct application.</span>
-            <span className="text-[11px] text-slate-300">Purchase application credits or upgrade to submit additional applications.</span>
+            <span className="font-bold text-white text-xs">You have used your 1 free direct application &amp; need credits.</span>
+            <span className="text-[11px] text-slate-300">Purchase application credits (20 CR for $0 fee unis, 40 CR for paid unis) to submit additional applications.</span>
             <button
               onClick={() => {
                 toast.dismiss(t.id);
@@ -163,29 +188,37 @@ function DirectApplicationsPage() {
       setFeeClearance(clearance);
       setRequestingAgent(false);
       toast.success(
-        `Admin Panel assigned Fee Agent ${clearance.assignedAgent?.name}! Deposit Ref: ${clearance.assignedAgent?.depositRef}`
+        `Fee Collection Desk assigned (${clearance.assignedAgent?.name})! Deposit Ref: ${clearance.assignedAgent?.depositRef}`
       );
-    }, 450);
+    }, 300);
   };
 
-  // Confirm deposit with agent
-  const handleConfirmDeposit = (e) => {
-    e.preventDefault();
+  // Submit deposit to backend PaymentOrder -> appears in Admin Panel (/admin/payments)
+  const handleConfirmDeposit = async (e) => {
+    e?.preventDefault?.();
     if (!trxInput.trim()) {
       toast.error("Please enter your deposit Transaction ID (TrxID) or Reference");
       return;
     }
 
     setConfirmingDeposit(true);
-    setTimeout(() => {
-      const recorded = studentService.confirmFeeDeposit(university, {
-        trxId: trxInput,
+    try {
+      const recorded = await studentService.confirmFeeDeposit(university, {
+        trxId: trxInput.trim(),
         paymentMethod,
+        program,
       });
       setFeeClearance(recorded);
+      setTrxInput("");
+      toast.success(
+        `Deposit ${recorded.orderId || ""} submitted to Admin Panel! Admin can now approve it in Payments.`,
+        { duration: 5000 }
+      );
+    } catch (err) {
+      toast.error(err.message || "Failed to submit deposit to Admin Panel");
+    } finally {
       setConfirmingDeposit(false);
-      toast.success(`Deposit details submitted. Admin Fee Agent ${recorded.assignedAgent?.name || 'Tanvir Ahmed'} is verifying payment records.`);
-    }, 400);
+    }
   };
 
   const handleSubmitApplication = async (e) => {
@@ -239,6 +272,7 @@ function DirectApplicationsPage() {
 
       setApplications((prev) => [created, ...prev]);
       setFreeAppStatus(studentService.getFreeApplicationStatus());
+      await refreshClearanceStatus(university);
       setShowApplyModal(false);
       toast.success(`Application submitted to ${university}! (${requiredCredits} CR deducted)`);
     } catch (err) {
@@ -619,8 +653,19 @@ function DirectApplicationsPage() {
                     </div>
                   )}
 
-                  {feeClearance.status === "agent_assigned" && (
+                  {(feeClearance.status === "agent_assigned" || feeClearance.status === "rejected") && (
                     <div className="p-4 rounded-xl bg-[#07142D] border border-cyan-500/40 space-y-3.5">
+                      {feeClearance.status === "rejected" && (
+                        <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 space-y-1">
+                          <p className="font-bold text-xs flex items-center gap-1.5">
+                            <AlertCircle className="w-4 h-4 shrink-0" />
+                            Previous Payment Rejected by Admin ({feeClearance.orderId})
+                          </p>
+                          <p className="text-[11px]">
+                            Reason: {feeClearance.rejectionReason || "Verification failed"}. Please submit a valid Transaction ID below.
+                          </p>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-bold text-xs">
@@ -708,19 +753,28 @@ function DirectApplicationsPage() {
                   )}
 
                   {feeClearance.status === "pending_agent_verification" && (
-                    <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2">
-                      <div className="flex items-center gap-2 text-amber-400 font-bold">
-                        <Clock className="w-4 h-4 shrink-0" />
-                        <span>Deposit Submitted — Verification Pending</span>
+                    <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-amber-400 font-bold">
+                          <Clock className="w-4 h-4 shrink-0" />
+                          <span>Deposit Submitted — Pending Admin Approval</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => refreshClearanceStatus(university)}
+                          className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[10px] font-bold text-amber-200 transition-all"
+                        >
+                          Check Approval Status
+                        </button>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
-                        <div>Assigned Agent: <strong className="text-white">{feeClearance.assignedAgent?.name || "Tanvir Ahmed"}</strong></div>
+                        <div>Order ID: <strong className="font-mono text-white">{feeClearance.orderId || "Submitted"}</strong></div>
                         <div>Payment Method: <strong className="text-white">{feeClearance.paymentMethod}</strong></div>
                         <div>Submitted TrxID: <strong className="font-mono text-cyan-300">{feeClearance.trxId}</strong></div>
                         <div>Amount: <strong className="text-white">{feeInfo.feeDisplay}</strong></div>
                       </div>
                       <p className="text-[10px] text-amber-300/90 pt-1">
-                        Your deposit transaction has been submitted to the Admin Fee Collection Desk. Once the agent confirms the bank record with {university}, this application will be unlocked for direct submission.
+                        Your deposit is now visible in the Admin Panel (Payments). Once Admin clicks Approve, this form automatically unlocks for direct university submission.
                       </p>
                     </div>
                   )}

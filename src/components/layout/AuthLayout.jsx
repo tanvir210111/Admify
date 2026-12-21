@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import ThemeToggle from "../ui/ThemeToggle";
 function AuthLayout({ children, title, subtitle }) {
   const particles = useMemo(() => {
     return Array.from({ length: 15 }).map((_, i) => ({
@@ -20,6 +21,9 @@ function AuthLayout({ children, title, subtitle }) {
   }, []);
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 md:p-6 relative overflow-hidden font-sans">
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
       {" "}
       {/* Animated Background */}{" "}
       <div className="absolute inset-0 z-0 overflow-hidden">

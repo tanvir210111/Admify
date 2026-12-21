@@ -12,6 +12,7 @@ import AdminLogin from "./pages/AdminLogin";
 
 import DashboardLayout from "./components/layout/DashboardLayout";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 import StudentDashboard from "./pages/dashboards/StudentDashboard";
@@ -142,9 +143,10 @@ import ContactPage from "./pages/marketing/ContactPage";
 
 function App() {
   return (
-    <AuthProvider>
-      <Toaster position="top-right" />
-      <Router>
+    <ThemeProvider>
+      <AuthProvider>
+        <Toaster position="top-right" />
+        <Router>
         <Routes>
         <Route path="/" element={<LandingPage />} />
 
@@ -329,7 +331,8 @@ function App() {
         {/* Global 24/7 Chat Widget — visible on all pages */}
         <ChatWidget />
       </Router>
-    </AuthProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

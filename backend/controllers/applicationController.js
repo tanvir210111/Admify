@@ -6,6 +6,7 @@ import StudentSeenItem from '../models/StudentSeenItem.js';
 import AgencySeenItem from '../models/AgencySeenItem.js';
 import UniRepSeenItem from '../models/UniRepSeenItem.js';
 import University from '../models/University.js';
+import PaymentOrder from '../models/PaymentOrder.js';
 import devStore from '../utils/devStore.js';
 
 // @desc    Get current user applications
@@ -94,7 +95,18 @@ export const createApplication = async (req, res, next) => {
   try {
     const university = req.body.university || req.body.universityName;
     const program = req.body.program || req.body.programTitle;
-    const { notes, logo } = req.body;
+    const {
+      notes,
+      logo,
+      intake = '',
+      country = '',
+      applicationType = 'direct',
+      isFreeApplication = false,
+      applicationFeeStatus = '',
+      assignedFeeAgent = '',
+      feeReceipt = '',
+      feePaymentOrderId = '',
+    } = req.body;
 
     if (!university || !program) {
       return res.status(400).json({
@@ -111,6 +123,14 @@ export const createApplication = async (req, res, next) => {
         program,
         notes: notes || '',
         logo: logo || '🎓',
+        intake,
+        country,
+        applicationType,
+        isFreeApplication: Boolean(isFreeApplication),
+        applicationFeeStatus,
+        assignedFeeAgent,
+        feeReceipt,
+        feePaymentOrderId,
         stage: 'Submitted',
         progress: 25,
         steps: [
@@ -120,6 +140,16 @@ export const createApplication = async (req, res, next) => {
           { label: 'Decision', date: 'Pending', status: 'upcoming' },
         ],
       });
+
+      // Mark linked university fee payment order as used for this application
+      if (feePaymentOrderId) {
+        try {
+          const orderFilter = mongoose.isValidObjectId(feePaymentOrderId)
+            ? { $or: [{ _id: feePaymentOrderId }, { orderId: feePaymentOrderId }], user: req.user._id }
+            : { orderId: feePaymentOrderId, user: req.user._id };
+          await PaymentOrder.updateOne(orderFilter, { consumedByApplicationId: application._id.toString() });
+        } catch {}
+      }
 
       // Notify user
       await Notification.create({
@@ -202,10 +232,26 @@ export const createApplication = async (req, res, next) => {
         program,
         notes: notes || '',
         logo: logo || '🎓',
+        intake,
+        country,
+        applicationType,
+        isFreeApplication: Boolean(isFreeApplication),
+        applicationFeeStatus,
+        assignedFeeAgent,
+        feeReceipt,
+        feePaymentOrderId,
         stage: 'Submitted',
         progress: 25,
         assignedAgency: req.body.assignedAgency || undefined,
       });
+
+      if (feePaymentOrderId) {
+        try {
+          await devStore.updatePaymentOrder(feePaymentOrderId, {
+            consumedByApplicationId: (application._id || application.id || '').toString(),
+          });
+        } catch {}
+      }
 
       // Notify user
       await devStore.createNotification({

@@ -3,6 +3,7 @@ import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-do
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
+import ThemeToggle from "../ui/ThemeToggle";
 import {
   UniRepBadgeProvider,
   useUniRepBadges,
@@ -262,6 +263,7 @@ function UniRepLayoutContent() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             {/* Notifications Button */}
             <Link
               to="/university-rep/notifications"

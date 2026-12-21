@@ -793,3 +793,263 @@ export const activateAgencyService = async (req, res, next) => {
     next(error);
   }
 };
+
+// Helper: Convert a UNIVERSITY_APP_FEE PaymentOrder into frontend fee-clearance record
+const mapOrderToFeeClearance = (order) => {
+  const statusMap = {
+    APPROVED: 'verified',
+    PENDING_VERIFICATION: 'pending_agent_verification',
+    PENDING_PAYMENT: 'agent_assigned',
+    REJECTED: 'rejected',
+  };
+  const mappedStatus = statusMap[order.status] || 'pending_agent_verification';
+  return {
+    status: mappedStatus,
+    university: order.universityName || '',
+    program: order.programTitle || '',
+    trxId: order.transactionId || '',
+    paymentMethod: order.paymentMethod || 'bKash Merchant',
+    orderId: order.orderId,
+    paymentOrderId: order._id ? order._id.toString() : order.orderId,
+    receiptNumber: order.receiptNumber || `ADM-REC-${String(order.orderId || '').slice(-6)}`,
+    verifiedBy: order.verifiedBy?.name || 'Admin Fee Verification Desk',
+    verifiedDate: order.verifiedDate || null,
+    submittedAt: order.submittedDate || order.createdAt,
+    rejectionReason: order.rejectionReason || '',
+    assignedAgent: {
+      id: 'agent-fee-tanvir',
+      name: order.assignedAgentName || 'Tanvir Ahmed',
+      title: 'Admify Admissions Billing & Fee Agent',
+      department: 'Admin Panel - Official Fee Collection Desk',
+      phone: '+880 1711-234567',
+      bkashMerchant: '01711-234567 (Admify Global)',
+      nagadNumber: '01711-234567',
+      bankName: 'City Bank PLC (Account: 1102938472001)',
+      depositRef: order.depositRef || order.orderId,
+    },
+  };
+};
+
+// @desc    Get student university application fee clearances synced from PaymentOrders
+// @route   GET /api/wallet/app-fee/clearances
+// @access  Private
+export const getAppFeeClearances = async (req, res, next) => {
+  try {
+    let orders = [];
+    if (mongoose.connection.readyState === 1) {
+      orders = await PaymentOrder.find({
+        user: req.user._id,
+        orderType: 'UNIVERSITY_APP_FEE',
+      })
+        .populate('verifiedBy', 'name email')
+        .sort({ createdAt: -1 })
+        .lean();
+    } else {
+      const all = await devStore.findPaymentOrders({});
+      orders = all
+        .filter(
+          (p) =>
+            (p.user?._id || p.user)?.toString() === req.user._id.toString() &&
+            (p.orderType === 'UNIVERSITY_APP_FEE' || p.packageId === 'university_app_fee')
+        )
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    }
+
+    const clearances = {};
+    for (const order of orders) {
+      if (order.consumedByApplicationId) continue;
+      const key = String(order.universityName || '').toLowerCase().trim();
+      if (!key || clearances[key]) continue;
+      clearances[key] = mapOrderToFeeClearance(order);
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: { clearances, orders },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Submit a university application fee deposit to Admin Panel for verification
+// @route   POST /api/wallet/app-fee/deposit
+// @access  Private
+export const submitAppFeeDeposit = async (req, res, next) => {
+  try {
+    const {
+      university,
+      program = '',
+      feeBdt = 9000,
+      feeUsd = 75,
+      paymentMethod = 'bKash Merchant',
+      transactionId,
+      accountNumber = '',
+      depositRef = '',
+      assignedAgentName = 'Tanvir Ahmed',
+    } = req.body;
+
+    if (!university || !transactionId || !String(transactionId).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'University name and deposit Transaction ID (TrxID) are required',
+      });
+    }
+
+    const validMethods = ['bKash', 'bKash Merchant', 'Nagad', 'Rocket', 'Bank Transfer', 'Bank Deposit', 'Card'];
+    if (!validMethods.includes(paymentMethod)) {
+      return res.status(400).json({
+        success: false,
+        message: `Unsupported payment method: ${paymentMethod}`,
+      });
+    }
+
+    const cleanTxnId = String(transactionId).trim();
+    const cleanUni = String(university).trim();
+    const amountBdt = Math.max(0, Number(feeBdt) || 0);
+
+    if (mongoose.connection.readyState === 1) {
+      const duplicateTxn = await PaymentOrder.findOne({
+        transactionId: cleanTxnId,
+        status: { $in: ['APPROVED', 'PENDING_VERIFICATION'] },
+      });
+      if (duplicateTxn) {
+        return res.status(400).json({
+          success: false,
+          message: 'This Transaction ID has already been submitted or processed. Duplicate transaction IDs are blocked.',
+        });
+      }
+
+      let orderId = generateDynamicId('ADM-FEE');
+      while (await PaymentOrder.findOne({ orderId })) {
+        orderId = generateDynamicId('ADM-FEE');
+      }
+
+      const paymentOrder = await PaymentOrder.create({
+        orderId,
+        user: req.user._id,
+        orderType: 'UNIVERSITY_APP_FEE',
+        packageId: 'university_app_fee',
+        packageName: `App Fee: ${cleanUni}`,
+        universityName: cleanUni,
+        programTitle: String(program || '').trim(),
+        feeUsd: Number(feeUsd) || 0,
+        depositRef: depositRef || orderId,
+        assignedAgentName,
+        credits: 0,
+        originalAmount: amountBdt,
+        finalAmount: amountBdt,
+        paymentMethod,
+        transactionId: cleanTxnId,
+        accountNumber: String(accountNumber || '').trim(),
+        status: 'PENDING_VERIFICATION',
+        submittedDate: new Date(),
+      });
+
+      await Notification.create({
+        user: req.user._id,
+        title: 'University Fee Deposit Submitted',
+        message: `Your application fee deposit ${orderId} (৳${amountBdt.toLocaleString('en-BD')}) for ${cleanUni} is awaiting Admin approval.`,
+        type: 'info',
+        link: `/student/direct-applications?uni=${encodeURIComponent(cleanUni)}`,
+      });
+
+      try {
+        const admins = await User.find({ role: 'admin' });
+        for (const admin of admins) {
+          await Notification.create({
+            user: admin._id,
+            title: 'New University Application Fee Payment',
+            message: `${req.user.name || 'Student'} submitted ${orderId} (৳${amountBdt.toLocaleString('en-BD')}) for ${cleanUni}. Review & approve in Payments.`,
+            type: 'info',
+            link: '/admin/payments',
+            actionUrl: '/admin/payments',
+            relatedEntityType: 'payment',
+            relatedEntityId: paymentOrder._id ? paymentOrder._id.toString() : orderId,
+          });
+        }
+      } catch {}
+
+      return res.status(201).json({
+        success: true,
+        message: `Deposit ${orderId} sent to Admin Panel for approval.`,
+        data: {
+          paymentOrder,
+          clearance: mapOrderToFeeClearance(paymentOrder),
+        },
+      });
+    } else {
+      const allOrders = await devStore.findPaymentOrders({});
+      const duplicateTxn = allOrders.find(
+        (p) => p.transactionId === cleanTxnId && ['APPROVED', 'PENDING_VERIFICATION'].includes(p.status)
+      );
+      if (duplicateTxn) {
+        return res.status(400).json({
+          success: false,
+          message: 'This Transaction ID has already been submitted or processed. Duplicate transaction IDs are blocked.',
+        });
+      }
+
+      let orderId = generateDynamicId('ADM-FEE');
+      while (allOrders.some((p) => p.orderId === orderId)) {
+        orderId = generateDynamicId('ADM-FEE');
+      }
+
+      const paymentOrder = await devStore.createPaymentOrder({
+        orderId,
+        user: req.user._id,
+        orderType: 'UNIVERSITY_APP_FEE',
+        packageId: 'university_app_fee',
+        packageName: `App Fee: ${cleanUni}`,
+        universityName: cleanUni,
+        programTitle: String(program || '').trim(),
+        feeUsd: Number(feeUsd) || 0,
+        depositRef: depositRef || orderId,
+        assignedAgentName,
+        credits: 0,
+        originalAmount: amountBdt,
+        finalAmount: amountBdt,
+        paymentMethod,
+        transactionId: cleanTxnId,
+        accountNumber: String(accountNumber || '').trim(),
+        status: 'PENDING_VERIFICATION',
+        submittedDate: new Date().toISOString(),
+      });
+
+      await devStore.createNotification({
+        user: req.user._id,
+        title: 'University Fee Deposit Submitted',
+        message: `Your application fee deposit ${orderId} (৳${amountBdt.toLocaleString('en-BD')}) for ${cleanUni} is awaiting Admin approval.`,
+        type: 'info',
+        link: `/student/direct-applications?uni=${encodeURIComponent(cleanUni)}`,
+      });
+
+      try {
+        const admins = await devStore.findAdmins();
+        for (const admin of admins) {
+          await devStore.createNotification({
+            user: admin._id,
+            title: 'New University Application Fee Payment',
+            message: `${req.user.name || 'Student'} submitted ${orderId} (৳${amountBdt.toLocaleString('en-BD')}) for ${cleanUni}. Review & approve in Payments.`,
+            type: 'info',
+            link: '/admin/payments',
+            actionUrl: '/admin/payments',
+            relatedEntityType: 'payment',
+            relatedEntityId: paymentOrder._id ? paymentOrder._id.toString() : orderId,
+          });
+        }
+      } catch {}
+
+      return res.status(201).json({
+        success: true,
+        message: `Deposit ${orderId} sent to Admin Panel for approval.`,
+        data: {
+          paymentOrder,
+          clearance: mapOrderToFeeClearance(paymentOrder),
+        },
+      });
+    }
+  } catch (error) {
+    next(error);
+  }
+};

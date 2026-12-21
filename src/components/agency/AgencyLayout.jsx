@@ -3,6 +3,7 @@ import { Outlet, NavLink, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
+import ThemeToggle from "../ui/ThemeToggle";
 import {
   AgencyBadgeProvider,
   useAgencyBadges,
@@ -236,6 +237,7 @@ function AgencyLayoutContent() {
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             {/* Verification Badge */}
             {isVerified ? (
               <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">

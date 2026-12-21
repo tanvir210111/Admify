@@ -34,9 +34,11 @@ function LandingPage() {
 
   return (
     <>
-      <AnimatePresence>
-        {showIntro && <GlobalJourneyIntro onComplete={handleIntroComplete} />}
-      </AnimatePresence>
+      <div data-keep-dark="true">
+        <AnimatePresence>
+          {showIntro && <GlobalJourneyIntro onComplete={handleIntroComplete} />}
+        </AnimatePresence>
+      </div>
 
       <div className="min-h-screen bg-[#050B1F] text-slate-200 font-sans selection:bg-cyan-500/30 selection:text-cyan-200 relative">
         <Navbar />

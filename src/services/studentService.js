@@ -344,12 +344,35 @@ export const studentService = {
     };
   },
 
+  async syncFeeClearances() {
+    const existingLocal = getLocal('admify_fee_clearances', {});
+    try {
+      const res = await api.get('/api/wallet/app-fee/clearances');
+      const remoteClearances = res?.data?.clearances || {};
+      const merged = {};
+      // Preserve in-progress local agent assignment only if no remote state exists yet
+      Object.keys(existingLocal).forEach((k) => {
+        if (existingLocal[k]?.status === 'agent_assigned' && !remoteClearances[k]) {
+          merged[k] = existingLocal[k];
+        }
+      });
+      Object.keys(remoteClearances).forEach((k) => {
+        merged[k] = remoteClearances[k];
+      });
+      setLocal('admify_fee_clearances', merged);
+      return merged;
+    } catch (err) {
+      console.warn('[StudentService] Failed to sync fee clearances from backend:', err.message);
+      return existingLocal;
+    }
+  },
+
   getFeeClearance(uniName) {
     const clearances = getLocal('admify_fee_clearances', {});
     const cleanKey = String(uniName || '').toLowerCase().trim();
     return (
       clearances[cleanKey] || {
-        status: 'unpaid', // 'unpaid' | 'agent_assigned' | 'verified'
+        status: 'unpaid', // 'unpaid' | 'agent_assigned' | 'pending_agent_verification' | 'verified' | 'rejected'
         assignedAgent: null,
         feeDetails: null,
         trxId: null,
@@ -390,18 +413,32 @@ export const studentService = {
     return clearances[cleanKey];
   },
 
-  confirmFeeDeposit(uniName, { trxId, paymentMethod = 'bKash Merchant' } = {}) {
+  async confirmFeeDeposit(uniName, { trxId, paymentMethod = 'bKash Merchant', program = '' } = {}) {
+    const feeInfo = this.getUniversityAppFee(uniName);
     const clearances = getLocal('admify_fee_clearances', {});
     const cleanKey = String(uniName || '').toLowerCase().trim();
     const existing = clearances[cleanKey] || {};
 
-    const depositRecord = {
+    const res = await api.post('/api/wallet/app-fee/deposit', {
+      university: uniName,
+      program: program || existing.program || '',
+      feeBdt: feeInfo.feeBdt,
+      feeUsd: feeInfo.feeUsd,
+      paymentMethod,
+      transactionId: String(trxId || '').trim(),
+      depositRef: existing.assignedAgent?.depositRef || '',
+      assignedAgentName: existing.assignedAgent?.name || 'Tanvir Ahmed',
+    });
+
+    const depositRecord = res?.data?.clearance || {
       ...existing,
       status: 'pending_agent_verification',
       trxId: trxId || '',
       paymentMethod,
+      orderId: res?.data?.paymentOrder?.orderId,
+      paymentOrderId: res?.data?.paymentOrder?._id,
       submittedAt: new Date().toISOString(),
-      agentNote: `Deposit details submitted. Admin Fee Agent ${existing.assignedAgent?.name || 'Tanvir Ahmed'} is verifying payment records with the banking channel.`,
+      agentNote: `Deposit submitted (${res?.data?.paymentOrder?.orderId || ''}). Awaiting Admin verification in Admin Panel.`,
     };
 
     clearances[cleanKey] = depositRecord;
@@ -415,20 +452,19 @@ export const studentService = {
     const feeInfo = this.getUniversityAppFee(applicationData.university);
 
     // Business Rule Check:
-    // If university has fee > 0, it must have verified fee clearance by admin agent
+    // If university has fee > 0, it must have verified fee clearance approved by Admin
     let feeClearance = null;
     if (!feeInfo.isZeroFee) {
+      await this.syncFeeClearances();
       feeClearance = this.getFeeClearance(applicationData.university);
       if (feeClearance.status !== 'verified') {
         throw new Error(
-          `Application Fee of ${feeInfo.feeDisplay} for ${applicationData.university} must be deposited & verified by an assigned Admin Fee Agent before submission.`
+          `Application Fee of ${feeInfo.feeDisplay} for ${applicationData.university} must be deposited & approved in the Admin Panel before submission.`
         );
       }
     }
 
-    const newApp = {
-      _id: `dir-${Date.now()}`,
-      id: `dir-${Date.now()}`,
+    const payload = {
       university: applicationData.university,
       program: applicationData.program,
       intake: applicationData.intake || 'Fall 2026',
@@ -437,30 +473,47 @@ export const studentService = {
       applicationType: 'direct',
       isFreeApplication,
       applicationFeeStatus: feeInfo.isZeroFee ? 'Free ($0 App Fee)' : `Fee Cleared (${feeInfo.feeDisplay})`,
-      assignedFeeAgent: feeClearance?.assignedAgent?.name || null,
+      assignedFeeAgent: feeClearance?.assignedAgent?.name || feeClearance?.verifiedBy || null,
       feeReceipt: feeClearance?.receiptNumber || null,
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
-      stage: 'Submitted',
-      progress: 25,
-      steps: [
+      feePaymentOrderId: feeClearance?.paymentOrderId || feeClearance?.orderId || '',
+    };
+
+    let createdApp = null;
+    const res = await api.post('/api/applications', payload);
+    createdApp = res?.data?.application || null;
+
+    const newApp = {
+      ...(createdApp || {}),
+      _id: createdApp?._id || `dir-${Date.now()}`,
+      id: createdApp?._id || `dir-${Date.now()}`,
+      university: createdApp?.university || applicationData.university,
+      program: createdApp?.program || applicationData.program,
+      intake: createdApp?.intake || applicationData.intake || 'Fall 2026',
+      notes: createdApp?.notes ?? (applicationData.statement || ''),
+      logo: createdApp?.logo || applicationData.logo || '🎓',
+      applicationType: 'direct',
+      isFreeApplication,
+      applicationFeeStatus: feeInfo.isZeroFee ? 'Free ($0 App Fee)' : `Fee Cleared (${feeInfo.feeDisplay})`,
+      assignedFeeAgent: feeClearance?.assignedAgent?.name || feeClearance?.verifiedBy || null,
+      feeReceipt: feeClearance?.receiptNumber || null,
+      date: createdApp?.date || new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+      stage: createdApp?.stage || 'Submitted',
+      progress: createdApp?.progress ?? 25,
+      steps: createdApp?.steps || [
         { label: feeInfo.isZeroFee ? 'Application Submitted ($0 Fee)' : 'Application Submitted (Fee Cleared)', date: 'Today', status: 'completed' },
         { label: 'Documents Review by Uni', date: 'Next Step', status: 'current' },
         { label: 'Department Evaluation', date: 'Pending', status: 'upcoming' },
         { label: 'Admission Decision', date: 'Pending', status: 'upcoming' },
       ],
-      createdAt: new Date().toISOString(),
+      createdAt: createdApp?.createdAt || new Date().toISOString(),
     };
 
-    // Try posting to backend
-    try {
-      await api.post('/api/applications', {
-        university: applicationData.university,
-        program: applicationData.program,
-        notes: applicationData.statement,
-        logo: applicationData.logo,
-      });
-    } catch (err) {
-      console.warn('[StudentService] API submit failed, saving locally', err.message);
+    // Consume the fee clearance locally after successful submission & re-sync
+    if (!feeInfo.isZeroFee) {
+      const clearances = getLocal('admify_fee_clearances', {});
+      const cleanKey = String(applicationData.university || '').toLowerCase().trim();
+      delete clearances[cleanKey];
+      setLocal('admify_fee_clearances', clearances);
     }
 
     // Persist in local storage
@@ -624,23 +677,30 @@ export const studentService = {
   },
 
   // ── 4. Universities & Saved / Comparison ────────────────────
-  async getUniversities(params = {}) {
-    try {
-      const qs = new URLSearchParams();
-      if (params.search) qs.set('search', params.search);
-      if (params.country && params.country !== 'all') qs.set('country', params.country);
-      const res = await api.get(`/api/universities?${qs.toString()}`);
-      if (res?.data?.universities && res.data.universities.length > 0) {
-        return res.data.universities;
-      }
-    } catch {
-      // Fallback to internal database
-    }
+  normalizeCountryName(rawCountry = '', location = '') {
+    const loc = String(location || '').toLowerCase();
+    const raw = String(rawCountry || '').trim();
+    const lower = raw.toLowerCase();
 
-    // Convert universityDatabase into array
-    const list = Object.entries(universityDatabase).map(([slug, data]) => {
+    if (loc.includes('zurich') || loc.includes('switzerland')) return 'Switzerland';
+    if (!lower) {
+      const fromLoc = String(location || '').split(',').pop().trim();
+      return this.normalizeCountryName(fromLoc, '');
+    }
+    if (['usa', 'us', 'u.s.', 'u.s.a.', 'united states', 'united states of america'].includes(lower)) {
+      return 'United States';
+    }
+    if (['uk', 'u.k.', 'england', 'scotland', 'wales', 'united kingdom', 'great britain'].includes(lower)) {
+      return 'United Kingdom';
+    }
+    return raw.replace(/\b\w/g, (ch) => ch.toUpperCase());
+  },
+
+  async getUniversities(params = {}) {
+    // Build full 20-country baseline catalog from universityDatabase
+    const staticList = Object.entries(universityDatabase).map(([slug, data]) => {
       const rawCountry = data.location.split(',').pop().trim();
-      const country = rawCountry === 'USA' ? 'United States' : (rawCountry === 'UK' ? 'United Kingdom' : rawCountry);
+      const country = this.normalizeCountryName(rawCountry, data.location);
       const feeInfo = this.getUniversityAppFee(data.name || slug);
       return {
         _id: slug,
@@ -663,20 +723,71 @@ export const studentService = {
       };
     });
 
+    let mergedList = [...staticList];
+
+    try {
+      const res = await api.get('/api/universities');
+      const apiUnis = res?.data?.universities;
+      if (Array.isArray(apiUnis) && apiUnis.length > 0) {
+        for (const apiUni of apiUnis) {
+          const normCountry = this.normalizeCountryName(apiUni.country, apiUni.location);
+          const apiSlug = (apiUni.slug || '').toLowerCase();
+          const apiName = (apiUni.name || '').toLowerCase().trim();
+
+          const matchIdx = mergedList.findIndex(
+            (u) =>
+              (apiSlug && u.slug.toLowerCase() === apiSlug) ||
+              (apiName && u.name.toLowerCase().trim() === apiName)
+          );
+
+          if (matchIdx >= 0) {
+            const existing = mergedList[matchIdx];
+            mergedList[matchIdx] = {
+              ...existing,
+              ...apiUni,
+              country: normCountry,
+              location: apiUni.location || existing.location,
+              tuition: apiUni.tuition || existing.tuition,
+              rank: apiUni.rank || existing.rank,
+              programs: Array.isArray(apiUni.programs) && apiUni.programs.length > 0 ? apiUni.programs : existing.programs,
+              admissionReqs: apiUni.admissionReqs || existing.admissionReqs,
+              coverImage: apiUni.coverImage || existing.coverImage,
+              logo: apiUni.logo || existing.logo,
+            };
+          } else {
+            mergedList.push({
+              ...apiUni,
+              country: normCountry,
+              programs: apiUni.programs || [],
+            });
+          }
+        }
+      }
+    } catch {
+      // Offline/local fallback uses staticList
+    }
+
+    let result = mergedList;
+
     if (params.search) {
       const q = params.search.toLowerCase();
-      return list.filter(
+      result = result.filter(
         (u) =>
           u.name.toLowerCase().includes(q) ||
           u.country.toLowerCase().includes(q) ||
-          u.programs.some((p) => p.name.toLowerCase().includes(q))
+          (u.location || '').toLowerCase().includes(q) ||
+          (u.programs || []).some((p) => (p.name || String(p)).toLowerCase().includes(q))
       );
     }
     if (params.country && params.country !== 'all') {
-      const qCountry = params.country.toLowerCase();
-      return list.filter((u) => u.country.toLowerCase() === qCountry || u.location.toLowerCase().includes(qCountry));
+      const qCountry = this.normalizeCountryName(params.country).toLowerCase();
+      result = result.filter(
+        (u) =>
+          this.normalizeCountryName(u.country, u.location).toLowerCase() === qCountry ||
+          (u.location || '').toLowerCase().includes(qCountry)
+      );
     }
-    return list;
+    return result;
   },
 
   getSavedUniversities() {
@@ -827,9 +938,13 @@ export const studentService = {
       }
 
       // ── C. Destination & Budget Alignment (15% weight) ──
-      const isCountryMatch = targetDestinations.length === 0 || 
-        targetDestinations.some(d => d.toLowerCase() === 'all' || d.toLowerCase() === uni.country.toLowerCase());
-      const destinationScore = isCountryMatch ? 90 : 50;
+      const uniCountryNorm = this.normalizeCountryName(uni.country, uni.location).toLowerCase();
+      const normalizedTargets = targetDestinations
+        .filter((d) => d && !['all', 'global'].includes(String(d).toLowerCase()))
+        .map((d) => this.normalizeCountryName(d).toLowerCase());
+      const isCountryMatch =
+        normalizedTargets.length === 0 || normalizedTargets.includes(uniCountryNorm);
+      const destinationScore = isCountryMatch ? 95 : 50;
 
       // ── Final Weighted Match Calculation ──
       let finalScore = Math.round(gpaScore * 0.55 + englishScore * 0.30 + destinationScore * 0.15);
@@ -900,7 +1015,7 @@ export const studentService = {
         _id: uni._id,
         slug: uni.slug,
         name: uni.name,
-        country: uni.country,
+        country: this.normalizeCountryName(uni.country, uni.location),
         location: uni.location,
         rank: uni.rank || 'Top Global University',
         match: finalScore,
@@ -910,13 +1025,29 @@ export const studentService = {
         coverImage: uni.coverImage,
         logo: uni.logo,
         reasons,
+        isCountryMatch,
       };
     });
 
-    // Sort by match score descending (most realistic matches first)
-    scoredList.sort((a, b) => b.match - a.match);
+    // Strictly prioritize & filter to selected target destinations when chosen
+    const normalizedTargets = targetDestinations
+      .filter((d) => d && !['all', 'global'].includes(String(d).toLowerCase()))
+      .map((d) => this.normalizeCountryName(d).toLowerCase());
 
-    return scoredList;
+    let finalResults = scoredList;
+    if (normalizedTargets.length > 0) {
+      const countryMatched = scoredList.filter((u) =>
+        normalizedTargets.includes(u.country.toLowerCase())
+      );
+      if (countryMatched.length > 0) {
+        finalResults = countryMatched;
+      }
+    }
+
+    // Sort by match score descending (most realistic matches first)
+    finalResults.sort((a, b) => b.match - a.match);
+
+    return finalResults;
   },
 
   // ── 6. Admission Probability Prediction ────────────────────

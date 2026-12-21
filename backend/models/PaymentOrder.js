@@ -13,18 +13,60 @@ const paymentOrderSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
+    orderType: {
+      type: String,
+      enum: ['CREDIT_PACKAGE', 'UNIVERSITY_APP_FEE'],
+      default: 'CREDIT_PACKAGE',
+      index: true,
+    },
     packageId: {
       type: String,
       required: true,
-      enum: ['basic', 'standard', 'premium', 'ultimate'],
+      enum: ['basic', 'standard', 'premium', 'ultimate', 'university_app_fee'],
+      default: 'basic',
     },
     packageName: {
       type: String,
       required: true,
     },
+    universityName: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    programTitle: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    feeUsd: {
+      type: Number,
+      default: 0,
+    },
+    depositRef: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    assignedAgentName: {
+      type: String,
+      default: 'Tanvir Ahmed',
+      trim: true,
+    },
+    receiptNumber: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    consumedByApplicationId: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     credits: {
       type: Number,
       required: true,
+      default: 0,
     },
     originalAmount: {
       type: Number,
@@ -51,7 +93,7 @@ const paymentOrderSchema = new mongoose.Schema(
     paymentMethod: {
       type: String,
       required: true,
-      enum: ['bKash', 'Nagad', 'Rocket', 'Bank Transfer'],
+      enum: ['bKash', 'bKash Merchant', 'Nagad', 'Rocket', 'Bank Transfer', 'Bank Deposit', 'Card'],
     },
     transactionId: {
       type: String,

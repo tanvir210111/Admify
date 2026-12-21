@@ -46,6 +46,14 @@ const POPULAR_DESTINATIONS = [
   "Japan",
   "Ireland",
   "Italy",
+  "Finland",
+  "Norway",
+  "Denmark",
+  "Spain",
+  "Belgium",
+  "Austria",
+  "South Korea",
+  "New Zealand",
 ];
 
 const MAJORS_SUGGESTIONS = [
@@ -214,6 +222,7 @@ function AIRecommendationsPage() {
         setAnalyzingStep(currentStep);
       } else {
         clearInterval(interval);
+        setSelectedCountryFilter("all");
         await runEvaluation(assessmentPayload);
 
         // Deduct 10 Credits atomically on successful generation

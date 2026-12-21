@@ -73,6 +73,30 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    applicationType: {
+      type: String,
+      default: 'direct',
+    },
+    isFreeApplication: {
+      type: Boolean,
+      default: false,
+    },
+    applicationFeeStatus: {
+      type: String,
+      default: '',
+    },
+    assignedFeeAgent: {
+      type: String,
+      default: '',
+    },
+    feeReceipt: {
+      type: String,
+      default: '',
+    },
+    feePaymentOrderId: {
+      type: String,
+      default: '',
+    },
     documents: [
       {
         name: String,

@@ -189,6 +189,9 @@ const DEFAULT_PLATFORM_SETTINGS = {
   },
 };
 
+export const getDefaultPlatformSettings = () =>
+  JSON.parse(JSON.stringify(DEFAULT_PLATFORM_SETTINGS));
+
 const getInitialData = () => {
   return {
     users: [
@@ -1546,6 +1549,7 @@ class DevStore {
           p.orderId?.toLowerCase().includes(s) ||
           p.transactionId?.toLowerCase().includes(s) ||
           p.packageName?.toLowerCase().includes(s) ||
+          p.universityName?.toLowerCase().includes(s) ||
           p.user?.name?.toLowerCase().includes(s) ||
           p.user?.email?.toLowerCase().includes(s)
       );

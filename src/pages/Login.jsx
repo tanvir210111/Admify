@@ -125,11 +125,11 @@ function Login() {
               {role === r && (
                 <motion.div
                   layoutId="active-login-role"
-                  className="absolute inset-0 bg-primary-600 rounded-lg shadow-md -z-10"
+                  className="absolute inset-0 bg-primary-600 rounded-lg shadow-md z-0"
                   transition={{ type: "spring", stiffness: 300, damping: 30 }}
                 />
               )}
-              {r === "university" ? "Uni Rep" : r}
+              <span className="relative z-10">{r === "university" ? "Uni Rep" : r}</span>
             </button>
           ))}
         </div>

@@ -60,8 +60,15 @@ export default function AdminPayments() {
     fetchPayments();
   }, [statusFilter]);
 
-  const handleApprove = async (orderId) => {
-    if (!window.confirm("Approve this payment order? Purchased credits will be allocated immediately and any existing Free Welcome Credits for this student will be forfeited.")) {
+  const handleApprove = async (order) => {
+    const orderId = typeof order === "string" ? order : order._id;
+    const isAppFee =
+      typeof order === "object" &&
+      (order.orderType === "UNIVERSITY_APP_FEE" || order.packageId === "university_app_fee");
+    const confirmMsg = isAppFee
+      ? `Approve University Application Fee (${order.orderId}) for ${order.universityName || "this university"}? This will unlock university application submission for the student immediately.`
+      : "Approve this payment order? Purchased credits will be allocated immediately and any existing Free Welcome Credits for this student will be forfeited.";
+    if (!window.confirm(confirmMsg)) {
       return;
     }
     setActionLoading(orderId);
@@ -70,7 +77,11 @@ export default function AdminPayments() {
     try {
       const data = await api.post(`/api/admin/payments/${orderId}/approve`, {});
       if (data?.success) {
-        setSuccessMsg(`Payment order approved successfully! ${data.data?.creditsAdded || ""} Credits deposited.`);
+        setSuccessMsg(
+          isAppFee
+            ? `University application fee approved! Receipt ${data.data?.receiptNumber || ""} issued — student can now submit their application.`
+            : `Payment order approved successfully! ${data.data?.creditsAdded || ""} Credits deposited.`
+        );
         fetchPayments();
         triggerAdminBadgeRefresh();
       } else {
@@ -116,7 +127,9 @@ export default function AdminPayments() {
     const studentEmail = p.user?.email?.toLowerCase() || "";
     const txn = p.transactionId?.toLowerCase() || "";
     const orderRef = p.orderId?.toLowerCase() || "";
-    return studentName.includes(q) || studentEmail.includes(q) || txn.includes(q) || orderRef.includes(q);
+    const uniName = p.universityName?.toLowerCase() || "";
+    const pkgName = p.packageName?.toLowerCase() || "";
+    return studentName.includes(q) || studentEmail.includes(q) || txn.includes(q) || orderRef.includes(q) || uniName.includes(q) || pkgName.includes(q);
   });
 
   const pendingCount = payments.filter(p => p.status === "PENDING_VERIFICATION").length;
@@ -250,7 +263,7 @@ export default function AdminPayments() {
               <tr className="bg-slate-950/80 border-b border-slate-800 text-[11px] text-slate-400 uppercase tracking-wider font-bold">
                 <th className="px-4 py-3.5">Order / Date</th>
                 <th className="px-4 py-3.5">Student</th>
-                <th className="px-4 py-3.5">Package</th>
+                <th className="px-4 py-3.5">Package / Purpose</th>
                 <th className="px-4 py-3.5">Amount (BDT)</th>
                 <th className="px-4 py-3.5">Method</th>
                 <th className="px-4 py-3.5">Transaction ID</th>
@@ -308,8 +321,27 @@ export default function AdminPayments() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <span className="font-bold text-slate-200">{order.packageName}</span>
-                        <div className="text-[11px] text-purple-400 font-semibold">+{order.credits} CR</div>
+                        {order.orderType === "UNIVERSITY_APP_FEE" || order.packageId === "university_app_fee" ? (
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                Uni App Fee
+                              </span>
+                              <span className="font-bold text-slate-100">{order.universityName || order.packageName}</span>
+                            </div>
+                            {order.programTitle && (
+                              <div className="text-[11px] text-slate-400 mt-0.5">{order.programTitle}</div>
+                            )}
+                            {order.receiptNumber && (
+                              <div className="text-[10px] font-mono text-emerald-400 mt-0.5">Receipt: {order.receiptNumber}</div>
+                            )}
+                          </div>
+                        ) : (
+                          <>
+                            <span className="font-bold text-slate-200">{order.packageName}</span>
+                            <div className="text-[11px] text-purple-400 font-semibold">+{order.credits} CR</div>
+                          </>
+                        )}
                       </td>
 
                       <td className="px-4 py-3.5">
@@ -368,10 +400,13 @@ export default function AdminPayments() {
                         {isPending ? (
                           <div className="inline-flex items-center gap-1.5">
                             <button
-                              onClick={() => handleApprove(order._id)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleApprove(order);
+                              }}
                               disabled={actionLoading === order._id}
                               className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs inline-flex items-center gap-1 transition-all"
-                              title="Approve & Allocate Credits"
+                              title={order.orderType === "UNIVERSITY_APP_FEE" ? "Approve University Fee & Unlock Application" : "Approve & Allocate Credits"}
                             >
                               <Check className="w-3.5 h-3.5" /> Approve
                             </button>

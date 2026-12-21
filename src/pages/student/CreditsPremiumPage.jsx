@@ -460,7 +460,10 @@ function CreditsPremiumPage() {
                         Txn ID: <strong className="text-slate-200">{p.transactionId}</strong> ({p.paymentMethod})
                       </span>
                       <span className="text-emerald-400 font-bold">
-                        ৳{p.finalAmount?.toLocaleString("en-BD")} ({p.credits} CR)
+                        ৳{p.finalAmount?.toLocaleString("en-BD")}{" "}
+                        {p.orderType === "UNIVERSITY_APP_FEE" || p.packageId === "university_app_fee"
+                          ? "(App Fee)"
+                          : `(${p.credits} CR)`}
                       </span>
                     </div>
 

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { AdminBadgeProvider, useAdminBadges } from "../../context/AdminBadgeContext";
 import { api } from "../../lib/api";
+import ThemeToggle from "../ui/ThemeToggle";
 import {
   LayoutDashboard, Users, UserCheck, Headphones, Building2, Award,
   FileCheck, Sparkles, FileText, Wallet, CreditCard, Bell, BarChart3,
@@ -297,6 +298,7 @@ function AdminLayoutInner() {
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
+            <ThemeToggle />
             {/* System Status indicator */}
             <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/8">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />

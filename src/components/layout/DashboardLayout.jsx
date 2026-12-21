@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
+import ThemeToggle from "../ui/ThemeToggle";
 import { StudentBadgeProvider, useStudentBadges, triggerStudentBadgeRefresh } from "../../context/StudentBadgeContext";
 
 function DashboardLayoutContent() {
@@ -105,6 +106,7 @@ function DashboardLayoutContent() {
           </div>
 
           <div className="flex items-center gap-3 sm:gap-5">
+            <ThemeToggle />
             {/* Quick Actions / Free Application Indicator */}
             <Link
               to="/student/direct-applications"

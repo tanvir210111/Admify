@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
+import ThemeToggle from "../components/ui/ThemeToggle";
 import toast from "react-hot-toast";
 
 function AdminLogin() {
@@ -44,6 +45,9 @@ function AdminLogin() {
   };
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 md:p-6 relative overflow-hidden font-sans">
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
       {" "}
       {/* Admin specific background */}{" "}
       <div className="absolute inset-0 z-0 overflow-hidden">
