@@ -36,7 +36,7 @@ function FAQ() {
 
   return (
     <section className={`py-24 md:py-32 relative z-10 border-t ${
-      isLight ? "bg-[#E2EBF5] border-slate-300" : "bg-[#07142D] border-slate-800/80"
+      isLight ? "bg-slate-50/70 border-slate-200" : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
@@ -75,8 +75,8 @@ function FAQ() {
               className={`rounded-2xl overflow-hidden border transition-[border-color,background-color,box-shadow] duration-200 ease-out ${
                 isLight
                   ? openIndex === i
-                    ? "border-blue-500 bg-[#F2F6FB] shadow-[0_8px_24px_-6px_rgba(37,99,235,0.16)]"
-                    : "border-slate-300 bg-[#EDF3FA] hover:border-slate-400"
+                    ? "border-cyan-500 bg-white shadow-[0_8px_24px_-6px_rgba(6,182,212,0.16)]"
+                    : "border-slate-200 bg-white hover:border-slate-300"
                   : openIndex === i
                     ? "border-cyan-500/50 bg-[#0B1228] shadow-[0_0_20px_rgba(6,182,212,0.1)]"
                     : "border-slate-800 bg-[#0B1228]/80 hover:border-slate-700"

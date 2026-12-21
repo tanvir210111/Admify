@@ -8,7 +8,7 @@ export default function FinalCTA() {
   return (
     <section className={`py-24 md:py-32 relative z-10 overflow-hidden border-t ${
       isLight
-        ? "bg-[#D7E1EE] border-slate-300"
+        ? "bg-white border-slate-200"
         : "bg-[#050B1F] border-slate-800/80"
     }`}>
       {/* Background Horizon Wash (zero heavy Gaussian blur) */}
@@ -16,7 +16,7 @@ export default function FinalCTA() {
         className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: isLight
-            ? "radial-gradient(60% 60% at 50% 95%, rgba(186, 230, 253, 0.55) 0%, transparent 70%), radial-gradient(45% 40% at 50% 35%, rgba(199, 210, 254, 0.35) 0%, transparent 70%)"
+            ? "radial-gradient(60% 60% at 50% 95%, rgba(6, 182, 212, 0.12) 0%, transparent 70%), radial-gradient(45% 40% at 50% 35%, rgba(139, 92, 246, 0.10) 0%, transparent 70%)"
             : "radial-gradient(60% 60% at 50% 95%, rgba(6, 182, 212, 0.12) 0%, transparent 70%), radial-gradient(45% 40% at 50% 35%, rgba(147, 51, 234, 0.1) 0%, transparent 70%)",
         }}
       />

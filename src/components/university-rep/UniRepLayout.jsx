@@ -127,7 +127,7 @@ function UniRepLayoutContent() {
       <aside
         className={`fixed top-0 left-0 h-screen w-64 z-50 flex flex-col transition-transform duration-300 xl:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } ${isLight ? "bg-[#E2EBF5] border-r border-slate-300" : ""}`}
+        } ${isLight ? "bg-white border-r border-slate-200" : ""}`}
         style={
           isLight
             ? undefined

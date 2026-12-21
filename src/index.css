@@ -98,16 +98,17 @@
 }
 
 /* ============================================================================
-   BESPOKE LIGHT DESIGN SYSTEM (Clean, Crisp, Non-Inverted Architecture)
-   Uses :where() around base utilities so explicit CTA buttons always retain contrast!
+   PURE WHITE + VIBRANT COLORING LIGHT MODE
+   Backgrounds are crisp white (#ffffff / subtle #f8fafc separation);
+   all Admify cyan, blue, violet, emerald, amber & gradient colors remain vivid.
    ============================================================================ */
 html.light-theme,
 html.light-theme body {
-  background-color: #d7e1ee !important;
-  color: #0b1324 !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
 }
 
-/* 1. Outer App Canvases — Eye-comfortable Muted Slate-Blue (zero harsh white glare) */
+/* 1. Outer App Canvases -> Pure White */
 html.light-theme :where(
   [class*="bg-[#050B1F"],
   [class*="bg-[#050b1f"],
@@ -118,21 +119,21 @@ html.light-theme :where(
   [style*="background:#050B1F"],
   [style*="rgb(5, 11, 31)"]
 ):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *):not(.fixed.inset-0) {
-  background-color: #d7e1ee !important;
+  background-color: #ffffff !important;
 }
 
-/* Modal backdrop scrims stay subtle slate translucent */
+/* Modal backdrop scrims stay subtle translucent */
 html.light-theme .fixed.inset-0:is([class*="bg-[#050B1F"], [class*="bg-black/"]) {
-  background-color: rgba(15, 23, 42, 0.5) !important;
+  background-color: rgba(15, 23, 42, 0.45) !important;
 }
 
-/* 2a. Sidebars & Sticky Headers — Soft Powder Slate */
+/* 2a. Sidebars & Sticky Headers -> Pure White */
 html.light-theme :where(aside, header):not([data-keep-dark="true"]):not([data-keep-dark="true"] *) {
-  background: #e2ebf5 !important;
-  background-color: #e2ebf5 !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
 }
 
-/* 2b. Main Elevated Card Surfaces — Soft Off-White Alabaster (no harsh #FFF glare) */
+/* 2b. Main Elevated Card Surfaces -> Pure White with crisp elevation */
 html.light-theme :where(
   .glass,
   [class*="bg-[#0B1228"],
@@ -155,20 +156,20 @@ html.light-theme :where(
   [style*="rgb(11, 18, 40)"],
   [style*="rgba(11, 18, 40"]
 ):not(aside):not(header):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *):not(div.relative.overflow-hidden:has(> img) *) {
-  background: #f2f6fb !important;
-  background-color: #f2f6fb !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 12px 28px -14px rgba(15, 23, 42, 0.14) !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -10px rgba(15, 23, 42, 0.08) !important;
 }
 
-/* Strip clunky dark neon outer shadows on Light Mode */
+/* Keep crisp colored shadows on Light Mode */
 html.light-theme :where([class*="shadow-[0_0_"]):not([data-keep-dark="true"] *) {
-  --tw-shadow-color: rgba(37, 99, 235, 0.14) !important;
+  --tw-shadow-color: rgba(6, 182, 212, 0.18) !important;
 }
 html.light-theme :where([class*="shadow-2xl"]):not([data-keep-dark="true"] *) {
-  --tw-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+  --tw-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
 }
 
-/* 3. Nested Sub-cards, Wells, Table Headers & Secondary Panels */
+/* 3. Nested Sub-cards, Wells, Table Headers & Secondary Panels -> Pure White / Neutral Snow */
 html.light-theme :where(
   [class*="bg-slate-800"],
   .bg-white\/4,
@@ -179,34 +180,43 @@ html.light-theme :where(
   [style*="rgba(255,255,255,0.02)"],
   [style*="rgba(255,255,255,0.03)"]
 ):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *) {
-  background-color: #e1e9f4 !important;
-  border-color: #b4c5da !important;
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
 }
 
-/* Nested sub-cards inside elevated cards stay clearly separated */
+/* Nested sub-cards inside elevated white cards keep subtle snow tint for hierarchy */
 html.light-theme :where([class*="bg-[#0B1228"] [class*="bg-[#070e22"], [class*="bg-[#0B1228"] [class*="bg-[#07142D"], [class*="bg-[#07142D"] [class*="bg-[#0B1228"], .bg-slate-900 [class*="bg-[#0B1228"]) {
-  background-color: #e1e9f4 !important;
+  background-color: #f8fafc !important;
   box-shadow: none !important;
 }
 
-/* Crisp Editorial Saturated Pills instead of washed-out dark translucency */
+/* Keep Vibrant Saturated Pill Badges (Cyan, Purple, Emerald, Amber, Blue, Pink) */
 html.light-theme :where([class*="bg-emerald-500/1"], [class*="bg-emerald-500/2"], [class*="bg-emerald-950/"]) {
-  background-color: #d1fae5 !important;
+  background-color: rgba(16, 185, 129, 0.12) !important;
 }
-html.light-theme :where([class*="bg-cyan-500/1"], [class*="bg-cyan-500/2"], [class*="bg-blue-500/1"], [class*="bg-blue-500/2"]) {
-  background-color: #dbeafe !important;
+html.light-theme :where([class*="bg-cyan-500/1"], [class*="bg-cyan-500/2"], [class*="bg-cyan-400/1"]) {
+  background-color: rgba(6, 182, 212, 0.12) !important;
+}
+html.light-theme :where([class*="bg-blue-500/1"], [class*="bg-blue-500/2"]) {
+  background-color: rgba(59, 130, 246, 0.12) !important;
 }
 html.light-theme :where([class*="bg-purple-500/1"], [class*="bg-purple-500/2"], [class*="bg-violet-500/1"], [class*="bg-violet-500/2"], [class*="bg-primary-500/1"], [class*="bg-primary-600/1"], [class*="bg-primary-600/2"], [class*="bg-violet-950/"]) {
-  background-color: #e0e7ff !important;
+  background-color: rgba(139, 92, 246, 0.12) !important;
 }
 html.light-theme :where([class*="bg-amber-500/1"], [class*="bg-amber-500/2"]) {
-  background-color: #fef3c7 !important;
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+html.light-theme :where([class*="bg-pink-500/1"], [class*="bg-pink-500/2"]) {
+  background-color: rgba(236, 72, 153, 0.12) !important;
+}
+html.light-theme :where([class*="bg-indigo-500/1"], [class*="bg-indigo-500/2"]) {
+  background-color: rgba(99, 102, 241, 0.12) !important;
 }
 html.light-theme :where([class*="bg-red-500/1"], [class*="bg-red-500/2"], [class*="bg-rose-500/1"]) {
-  background-color: #ffe4e6 !important;
+  background-color: rgba(244, 63, 94, 0.12) !important;
 }
 
-/* 4. Dark Container Gradients -> Calm Tinted Surface */
+/* 4. Dark Container Gradients -> Pure White Clean Surface */
 html.light-theme :where(
   [class*="from-[#07142D"],
   [class*="from-[#0B1228"],
@@ -214,12 +224,12 @@ html.light-theme :where(
   [class*="from-slate-900"],
   [class*="from-slate-950"]
 ):not(div.relative.overflow-hidden:has(> img) *):not([data-keep-dark="true"]):not([data-keep-dark="true"] *) {
-  --tw-gradient-from: #eef3fa !important;
-  --tw-gradient-via: #e5edf6 !important;
-  --tw-gradient-to: #dce6f3 !important;
+  --tw-gradient-from: #ffffff !important;
+  --tw-gradient-via: #ffffff !important;
+  --tw-gradient-to: #f8fafc !important;
 }
 
-/* Brand Icon Pill Containers stay crisp slate-blue with deep cobalt accent icon */
+/* Brand Icon Pill Containers stay crisp white with vibrant accent border & icon */
 html.light-theme :is([class*="bg-[#070b1a"], [class*="bg-[#070B1A"]):has(> img[src*="logo-mark"]) {
   background: transparent !important;
   border-color: transparent !important;
@@ -227,12 +237,12 @@ html.light-theme :is([class*="bg-[#070b1a"], [class*="bg-[#070B1A"]):has(> img[s
   padding: 0 !important;
 }
 html.light-theme :is([class*="bg-[#070b1a"], [class*="bg-[#070B1A"]):has(> svg) {
-  background-color: #dbeafe !important;
-  border: 1px solid #93c5fd !important;
+  background-color: rgba(6, 182, 212, 0.1) !important;
+  border: 1px solid rgba(6, 182, 212, 0.35) !important;
   box-shadow: none !important;
 }
 html.light-theme :is([class*="bg-[#070b1a"], [class*="bg-[#070B1A"]):has(> svg) svg {
-  color: #1d4ed8 !important;
+  color: #0891b2 !important;
 }
 
 /* Keep photo cover overlays readable on top of university cover photos */
@@ -243,27 +253,27 @@ html.light-theme div.relative.overflow-hidden:has(> img) .text-white {
   color: #ffffff !important;
 }
 
-/* 5. Form Controls — Tactile Off-White Surface & Crisp Slate Borders */
+/* 5. Form Controls -> Crisp Pure White Inputs */
 html.light-theme :where(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([data-keep-dark="true"] *) {
-  background-color: #eef3f9 !important;
+  background-color: #ffffff !important;
   color: #0f172a !important;
-  border-color: #94a3b8 !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 html.light-theme :where(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([data-keep-dark="true"] *):focus {
-  background-color: #f8fafd !important;
-  border-color: #2563eb !important;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+  background-color: #ffffff !important;
+  border-color: #06b6d4 !important;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18) !important;
 }
 html.light-theme :where(input, textarea)::placeholder {
-  color: #475569 !important;
+  color: #64748b !important;
 }
 html.light-theme select option {
-  background-color: #f2f6fb;
+  background-color: #ffffff;
   color: #0f172a;
 }
 
-/* 6. Crisp Muted Slate Borders & Table Dividers */
+/* 6. Crisp Neutral Hairline Borders (Colored borders like border-cyan-500/30 stay colorful!) */
 html.light-theme :where(
   [class*="border-slate-800"],
   [class*="border-slate-850"],
@@ -276,48 +286,54 @@ html.light-theme :where(
   .divide-slate-800 > :not(:first-child),
   .divide-slate-850 > :not(:first-child)
 ):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *) {
-  border-color: #b4c5da !important;
+  border-color: #e2e8f0 !important;
 }
 
 html.light-theme thead tr {
-  background-color: #e1e9f4 !important;
+  background-color: #f8fafc !important;
 }
 
-/* 7. High-Contrast Ink Typography (Zero faded pale grey!) */
+/* 7. Clean Ink Typography + Vibrant Preserved Accent Colors */
 html.light-theme :where(.text-white:not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *):not(div.relative.overflow-hidden:has(> img) *)) {
-  color: #0b1324 !important;
-}
-html.light-theme :where(.text-slate-100, .text-slate-200):not([data-keep-dark="true"] *) {
   color: #0f172a !important;
 }
-html.light-theme :where(.text-slate-300):not([data-keep-dark="true"] *) {
+html.light-theme :where(.text-slate-100, .text-slate-200):not([data-keep-dark="true"] *) {
   color: #1e293b !important;
 }
-html.light-theme :where(.text-slate-400):not([data-keep-dark="true"] *) {
+html.light-theme :where(.text-slate-300):not([data-keep-dark="true"] *) {
   color: #334155 !important;
 }
-html.light-theme :where(.text-slate-500):not([data-keep-dark="true"] *) {
+html.light-theme :where(.text-slate-400):not([data-keep-dark="true"] *) {
   color: #475569 !important;
 }
+html.light-theme :where(.text-slate-500):not([data-keep-dark="true"] *) {
+  color: #64748b !important;
+}
 
-/* Rich Editorial Accent Typography on Light Surfaces */
+/* Keep All Accent Colors Bright & Vivid (Cyan, Emerald, Violet, Blue, Amber, Pink, Rose) */
 html.light-theme :where(.text-cyan-300, .text-cyan-400):not([data-keep-dark="true"] *):not(div.relative.overflow-hidden:has(> img) *) {
-  color: #0369a1 !important;
+  color: #0891b2 !important;
 }
 html.light-theme :where(.text-emerald-300, .text-emerald-400):not([data-keep-dark="true"] *) {
-  color: #065f46 !important;
+  color: #059669 !important;
 }
 html.light-theme :where(.text-purple-300, .text-purple-400, .text-violet-300, .text-violet-400, .text-primary-300, .text-primary-400):not([data-keep-dark="true"] *) {
-  color: #4c1d95 !important;
+  color: #7c3aed !important;
 }
 html.light-theme :where(.text-blue-300, .text-blue-400):not([data-keep-dark="true"] *) {
-  color: #1e40af !important;
+  color: #2563eb !important;
+}
+html.light-theme :where(.text-indigo-300, .text-indigo-400):not([data-keep-dark="true"] *) {
+  color: #4f46e5 !important;
 }
 html.light-theme :where(.text-amber-300, .text-amber-400):not([data-keep-dark="true"] *):not([data-theme-toggle="true"] *) {
-  color: #92400e !important;
+  color: #d97706 !important;
+}
+html.light-theme :where(.text-pink-300, .text-pink-400):not([data-keep-dark="true"] *) {
+  color: #db2777 !important;
 }
 html.light-theme :where(.text-rose-300, .text-rose-400, .text-red-300, .text-red-400):not([data-keep-dark="true"] *) {
-  color: #9f1239 !important;
+  color: #e11d48 !important;
 }
 
 /* 8. Solid & Opaque Gradient CTA Buttons (NEVER match .bg-clip-text / .text-transparent!) */
@@ -329,12 +345,15 @@ html.light-theme :is(
   button.bg-violet-600:not([class*="bg-violet-600/"]),
   button.bg-emerald-600:not([class*="bg-emerald-600/"]),
   button.bg-emerald-500:not([class*="bg-emerald-500/"]),
+  button.bg-cyan-500:not([class*="bg-cyan-500/"]),
+  button.bg-cyan-600:not([class*="bg-cyan-600/"]),
   button.bg-red-600:not([class*="bg-red-600/"]),
   button.bg-rose-600:not([class*="bg-rose-600/"]),
   button.bg-amber-500:not([class*="bg-amber-500/"]),
   a.bg-primary-600:not([class*="bg-primary-600/"]),
   a.bg-blue-600:not([class*="bg-blue-600/"]),
   a.bg-purple-600:not([class*="bg-purple-600/"]),
+  a.bg-cyan-500:not([class*="bg-cyan-500/"]),
   [class*="from-primary-500"]:not([class*="from-primary-500/"]):not(.bg-clip-text):not(.text-transparent),
   [class*="from-primary-600"]:not([class*="from-primary-600/"]):not(.bg-clip-text):not(.text-transparent),
   [class*="from-blue-600"]:not([class*="from-blue-600/"]):not(.bg-clip-text):not(.text-transparent),
@@ -355,12 +374,15 @@ html.light-theme :is(
   button.bg-violet-600:not([class*="bg-violet-600/"]) *,
   button.bg-emerald-600:not([class*="bg-emerald-600/"]) *,
   button.bg-emerald-500:not([class*="bg-emerald-500/"]) *,
+  button.bg-cyan-500:not([class*="bg-cyan-500/"]) *,
+  button.bg-cyan-600:not([class*="bg-cyan-600/"]) *,
   button.bg-red-600:not([class*="bg-red-600/"]) *,
   button.bg-rose-600:not([class*="bg-rose-600/"]) *,
   button.bg-amber-500:not([class*="bg-amber-500/"]) *,
   a.bg-primary-600:not([class*="bg-primary-600/"]) *,
   a.bg-blue-600:not([class*="bg-blue-600/"]) *,
   a.bg-purple-600:not([class*="bg-purple-600/"]) *,
+  a.bg-cyan-500:not([class*="bg-cyan-500/"]) *,
   [class*="from-primary-500"]:not([class*="from-primary-500/"]):not(.bg-clip-text):not(.text-transparent) *,
   [class*="from-primary-600"]:not([class*="from-primary-600/"]):not(.bg-clip-text):not(.text-transparent) *,
   [class*="from-blue-600"]:not([class*="from-blue-600/"]):not(.bg-clip-text):not(.text-transparent) *,
@@ -376,41 +398,41 @@ html.light-theme :is(
   color: #ffffff !important;
 }
 
-/* 9. Clip-text Gradient Headings (ALWAYS stay visible & deep-ink saturated on Light surfaces!) */
+/* 9. Clip-text Gradient Headings (Vibrant Neon Cyan/Blue/Purple gradients on white!) */
 html.light-theme .bg-clip-text.text-transparent {
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
 }
 html.light-theme .bg-clip-text:is(.from-cyan-300, .from-cyan-400, .from-primary-400, .from-sky-600) {
-  --tw-gradient-from: #0369a1 !important;
-  --tw-gradient-via: #1d4ed8 !important;
-  --tw-gradient-to: #4338ca !important;
+  --tw-gradient-from: #06b6d4 !important;
+  --tw-gradient-via: #2563eb !important;
+  --tw-gradient-to: #7c3aed !important;
 }
 html.light-theme .bg-clip-text:is(.from-emerald-400, .from-emerald-600, .from-emerald-700) {
-  --tw-gradient-from: #047857 !important;
-  --tw-gradient-via: #0f766e !important;
-  --tw-gradient-to: #0369a1 !important;
+  --tw-gradient-from: #10b981 !important;
+  --tw-gradient-via: #0d9488 !important;
+  --tw-gradient-to: #0284c7 !important;
 }
 html.light-theme .bg-clip-text:is(.from-purple-400, .from-indigo-600, .from-indigo-700) {
-  --tw-gradient-from: #6d28d9 !important;
-  --tw-gradient-via: #4338ca !important;
-  --tw-gradient-to: #1d4ed8 !important;
+  --tw-gradient-from: #8b5cf6 !important;
+  --tw-gradient-via: #6366f1 !important;
+  --tw-gradient-to: #2563eb !important;
 }
 
-/* Active Sidebar Link Pills (All 5 Portals) */
+/* Active Sidebar Link Pills (Vibrant Purple/Cyan/Blue on White) */
 html.light-theme aside nav a[class*="bg-violet-600/25"],
 html.light-theme aside nav a[class*="from-purple-600/20"],
 html.light-theme aside nav a[class*="bg-purple-600/15"],
 html.light-theme aside nav a[class*="bg-cyan-500/"] {
-  background: #eef2ff !important;
-  color: #4338ca !important;
-  border-color: #c7d2fe !important;
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.12), rgba(6, 182, 212, 0.10)) !important;
+  color: #6d28d9 !important;
+  border-color: rgba(124, 58, 237, 0.28) !important;
 }
 html.light-theme aside nav a[class*="bg-violet-600/25"] *,
 html.light-theme aside nav a[class*="from-purple-600/20"] *,
 html.light-theme aside nav a[class*="bg-purple-600/15"] *,
 html.light-theme aside nav a[class*="bg-cyan-500/"] * {
-  color: #4338ca !important;
+  color: #6d28d9 !important;
 }
 
 /* Balanced Desktop Container Breathing Room (Subtle Side Gaps Without Edge Crowding) */

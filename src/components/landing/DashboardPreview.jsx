@@ -16,7 +16,7 @@ import CountryFlag from "../ui/CountryFlag";
 function DashboardPreview() {
   const { isLight } = useTheme();
   return (
-    <section className={`py-24 md:py-32 relative z-10 overflow-hidden ${isLight ? "bg-[#D7E1EE]" : "bg-[#050B1F]"}`}>
+    <section className={`py-24 md:py-32 relative z-10 overflow-hidden ${isLight ? "bg-white" : "bg-[#050B1F]"}`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
           <motion.div
@@ -68,7 +68,7 @@ function DashboardPreview() {
           {/* Dashboard Container Frame */}
           <div className={`relative rounded-2xl md:rounded-[2rem] border overflow-hidden ${
             isLight
-              ? "border-slate-300 bg-[#F2F6FB] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)]"
+              ? "border-slate-200 bg-white shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)]"
               : "border-slate-700/80 bg-[#0B1228] shadow-2xl"
           }`}>
             {/* Top Window Chrome (always sleek slate chrome) */}
@@ -147,52 +147,52 @@ function DashboardPreview() {
               </div>
 
               {/* Main Workspace Panel */}
-              <div className={`flex-1 p-5 md:p-8 overflow-hidden ${isLight ? "bg-[#F2F6FB]" : "bg-[#0B1228]"}`}>
+              <div className={`flex-1 p-5 md:p-8 overflow-hidden ${isLight ? "bg-white" : "bg-[#0B1228]"}`}>
                 {/* 4 KPI Milestone Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
-                  <div className={`p-3.5 md:p-4 rounded-2xl border ${isLight ? "bg-[#E2EBF5] border-slate-300" : "bg-[#070e22] border-slate-800"}`}>
+                  <div className={`p-3.5 md:p-4 rounded-2xl border ${isLight ? "bg-slate-50/70 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
                     <span className={`text-[11px] uppercase tracking-wider font-semibold block mb-1 ${isLight ? "text-slate-600" : "text-slate-400"}`}>
                       Profile Strength
                     </span>
                     <div className="flex items-baseline gap-2">
-                      <span className={`text-xl md:text-2xl font-extrabold ${isLight ? "text-blue-700" : "text-cyan-300"}`}>88%</span>
-                      <span className={`text-[10px] font-bold ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>Excellent</span>
+                      <span className={`text-xl md:text-2xl font-extrabold ${isLight ? "text-cyan-600" : "text-cyan-300"}`}>88%</span>
+                      <span className={`text-[10px] font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>Excellent</span>
                     </div>
                   </div>
 
-                  <div className={`p-3.5 md:p-4 rounded-2xl border ${isLight ? "bg-[#E2EBF5] border-slate-300" : "bg-[#070e22] border-slate-800"}`}>
+                  <div className={`p-3.5 md:p-4 rounded-2xl border ${isLight ? "bg-slate-50/70 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
                     <span className={`text-[11px] uppercase tracking-wider font-semibold block mb-1 ${isLight ? "text-slate-600" : "text-slate-400"}`}>
                       Matched Unis
                     </span>
                     <div className="flex items-baseline gap-2">
                       <span className={`text-xl md:text-2xl font-extrabold ${isLight ? "text-slate-900" : "text-white"}`}>14</span>
-                      <span className={`text-[10px] font-medium ${isLight ? "text-blue-700" : "text-cyan-400"}`}>3 Countries</span>
+                      <span className={`text-[10px] font-medium ${isLight ? "text-cyan-600" : "text-cyan-400"}`}>3 Countries</span>
                     </div>
                   </div>
 
-                  <div className={`p-3.5 md:p-4 rounded-2xl border ${isLight ? "bg-[#E2EBF5] border-slate-300" : "bg-[#070e22] border-slate-800"}`}>
+                  <div className={`p-3.5 md:p-4 rounded-2xl border ${isLight ? "bg-slate-50/70 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
                     <span className={`text-[11px] uppercase tracking-wider font-semibold block mb-1 ${isLight ? "text-slate-600" : "text-slate-400"}`}>
                       Active Apps
                     </span>
                     <div className="flex items-baseline gap-2">
                       <span className={`text-xl md:text-2xl font-extrabold ${isLight ? "text-slate-900" : "text-white"}`}>3</span>
-                      <span className={`text-[10px] font-medium ${isLight ? "text-amber-700" : "text-yellow-400"}`}>In Progress</span>
+                      <span className={`text-[10px] font-medium ${isLight ? "text-amber-600" : "text-yellow-400"}`}>In Progress</span>
                     </div>
                   </div>
 
-                  <div className={`p-3.5 md:p-4 rounded-2xl border ${isLight ? "bg-[#E2EBF5] border-slate-300" : "bg-[#070e22] border-slate-800"}`}>
+                  <div className={`p-3.5 md:p-4 rounded-2xl border ${isLight ? "bg-slate-50/70 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
                     <span className={`text-[11px] uppercase tracking-wider font-semibold block mb-1 ${isLight ? "text-slate-600" : "text-slate-400"}`}>
                       Matched Grants
                     </span>
                     <div className="flex items-baseline gap-2">
-                      <span className={`text-xl md:text-2xl font-extrabold ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>$45K</span>
+                      <span className={`text-xl md:text-2xl font-extrabold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>$45K</span>
                       <span className={`text-[10px] font-medium ${isLight ? "text-slate-600" : "text-slate-400"}`}>Eligible</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Live Student Application Tracker */}
-                <div className={`p-4 md:p-6 rounded-2xl border ${isLight ? "bg-[#E2EBF5] border-slate-300" : "bg-[#070e22] border-slate-800"}`}>
+                <div className={`p-4 md:p-6 rounded-2xl border ${isLight ? "bg-slate-50/70 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
                   <div className={`flex items-center justify-between pb-3.5 border-b mb-3.5 ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
                     <div className="flex items-center gap-2">
                       <Plane className={`w-4 h-4 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />

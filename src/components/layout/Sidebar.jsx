@@ -94,7 +94,7 @@ export default function Sidebar({ isOpen, onClose }) {
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         } ${
           isLight
-            ? "bg-[#E2EBF5] border-slate-300 shadow-sm"
+            ? "bg-white border-slate-200 shadow-xs"
             : "bg-[#07142D] border-slate-800/80 shadow-2xl"
         }`}
       >

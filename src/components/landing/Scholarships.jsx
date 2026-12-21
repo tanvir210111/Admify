@@ -38,7 +38,7 @@ function Scholarships() {
   const { isLight } = useTheme();
   return (
     <section className={`py-24 md:py-32 relative z-10 border-y ${
-      isLight ? "bg-[#E2EBF5] border-slate-300" : "bg-[#07142D] border-slate-800/80"
+      isLight ? "bg-slate-50/70 border-slate-200" : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6 relative z-10">
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-center">
@@ -77,7 +77,7 @@ function Scholarships() {
 
             {/* AI Feature Callout Box */}
             <div className={`p-5 rounded-2xl border mb-8 text-left ${
-              isLight ? "bg-[#F2F6FB] border-emerald-300/80 shadow-xs" : "bg-[#0B1228] border-emerald-500/25 shadow-lg"
+              isLight ? "bg-white border-emerald-300 shadow-xs" : "bg-[#0B1228] border-emerald-500/25 shadow-lg"
             }`}>
               <div className={`flex items-center gap-2.5 font-bold text-sm mb-1.5 ${isLight ? "text-emerald-800" : "text-emerald-400"}`}>
                 <Sparkles className="w-4 h-4" />
@@ -117,7 +117,7 @@ function Scholarships() {
                 transition={{ delay: i * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className={`p-6 sm:p-7 rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 border transition-[border-color,background-color,box-shadow] duration-200 ease-out group ${
                   isLight
-                    ? "border-slate-300 bg-[#F2F6FB] hover:border-emerald-500 hover:shadow-[0_12px_30px_-8px_rgba(5,150,105,0.16)]"
+                    ? "border-slate-200 bg-white hover:border-emerald-400 hover:shadow-[0_12px_30px_-8px_rgba(16,185,129,0.16)]"
                     : "border-slate-800 bg-[#0B1228] hover:border-emerald-500/40 hover:shadow-[0_0_25px_rgba(16,185,129,0.15)]"
                 }`}
               >

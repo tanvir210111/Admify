@@ -43,7 +43,7 @@ function Testimonials() {
   const { isLight } = useTheme();
   return (
     <section className={`py-24 md:py-32 relative z-10 border-y ${
-      isLight ? "bg-[#E2EBF5] border-slate-300" : "bg-[#07142D] border-slate-800/80"
+      isLight ? "bg-slate-50/70 border-slate-200" : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
@@ -88,7 +88,7 @@ function Testimonials() {
               whileHover={{ y: -4 }}
               className={`p-7 sm:p-8 rounded-3xl relative border transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out flex flex-col justify-between ${
                 isLight
-                  ? "bg-[#F2F6FB] border-slate-300 hover:border-blue-500 hover:shadow-[0_14px_32px_-8px_rgba(37,99,235,0.16)]"
+                  ? "bg-white border-slate-200 hover:border-cyan-400 hover:shadow-[0_14px_32px_-8px_rgba(6,182,212,0.16)]"
                   : "bg-[#0B1228] border-slate-800/80 hover:border-cyan-400/40 hover:shadow-[0_0_25px_rgba(6,182,212,0.15)]"
               }`}
             >

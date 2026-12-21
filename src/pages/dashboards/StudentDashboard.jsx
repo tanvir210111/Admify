@@ -98,14 +98,14 @@ function StudentDashboard() {
       {/* ── Top Hero Greeting Section ────────────────────────────── */}
       <div className={`flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 p-6 sm:p-8 rounded-3xl border relative overflow-hidden ${
         isLight
-          ? "bg-gradient-to-br from-[#CFDCF0] via-[#E4ECF6] to-[#D6E1F2] border-slate-300 shadow-sm"
+          ? "bg-white border-cyan-500/30 shadow-[0_8px_30px_-10px_rgba(6,182,212,0.14)]"
           : "bg-gradient-to-r from-[#07142D] via-[#0B1228] to-[#07142D] border-slate-800 shadow-xl"
       }`}>
         <div className="relative z-10 space-y-1">
           <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isLight ? "text-slate-900" : "text-white"}`}>
-            {greeting}, <span className={`text-transparent bg-clip-text bg-gradient-to-r ${isLight ? "from-blue-700 to-indigo-700" : "from-cyan-400 via-blue-400 to-purple-400"}`}>{firstName}</span> 👋
+            {greeting}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600">{firstName}</span> 👋
           </h1>
-          <p className={`text-xs sm:text-sm max-w-xl ${isLight ? "text-slate-700 font-medium" : "text-slate-400"}`}>
+          <p className={`text-xs sm:text-sm max-w-xl ${isLight ? "text-slate-600 font-medium" : "text-slate-400"}`}>
             Track applications, discover universities, and manage your admissions progress.
           </p>
         </div>
@@ -113,19 +113,19 @@ function StudentDashboard() {
         {/* Profile Completion Card */}
         <div className={`relative z-10 w-full lg:w-80 p-4 sm:p-5 rounded-2xl border shrink-0 ${
           isLight
-            ? "bg-[#F2F6FB] border-slate-300 shadow-xs"
+            ? "bg-slate-50/70 border-slate-200"
             : "bg-[#050B1F]/90 border-slate-800"
         }`}>
           <div className="flex justify-between items-center mb-2">
             <span className={`text-xs font-bold uppercase tracking-wider ${isLight ? "text-slate-600" : "text-slate-300"}`}>Profile Strength</span>
-            <span className={`text-sm font-extrabold ${isLight ? "text-blue-600" : "text-cyan-400"}`}>{profileStrength.percentage}%</span>
+            <span className={`text-sm font-extrabold ${isLight ? "text-cyan-600" : "text-cyan-400"}`}>{profileStrength.percentage}%</span>
           </div>
           <div className={`w-full h-2.5 rounded-full overflow-hidden p-[2px] mb-3 ${isLight ? "bg-slate-200" : "bg-slate-800"}`}>
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${profileStrength.percentage}%` }}
               transition={{ duration: 0.9, ease: "easeOut" }}
-              className={`h-full rounded-full bg-gradient-to-r ${isLight ? "from-blue-600 to-indigo-600" : "from-cyan-400 via-blue-500 to-purple-500 shadow-[0_0_12px_rgba(34,211,238,0.5)]"}`}
+              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 shadow-[0_0_12px_rgba(34,211,238,0.4)]"
             />
           </div>
           <div className="flex items-center justify-between text-xs">
@@ -134,7 +134,7 @@ function StudentDashboard() {
                 ? `Missing: ${profileStrength.missingItems[0].label}`
                 : "Profile complete"}
             </span>
-            <Link to="/student/academic-profile" className={`font-bold hover:underline ${isLight ? "text-blue-600 hover:text-blue-700" : "text-cyan-400 hover:text-cyan-300"}`}>
+            <Link to="/student/academic-profile" className={`font-bold hover:underline ${isLight ? "text-cyan-600 hover:text-cyan-700" : "text-cyan-400 hover:text-cyan-300"}`}>
               Complete →
             </Link>
           </div>

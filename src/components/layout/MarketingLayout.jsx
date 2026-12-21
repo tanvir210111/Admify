@@ -23,7 +23,7 @@ function MarketingLayout() {
   return (
     <div className={`min-h-screen font-sans flex flex-col relative overflow-x-hidden ${
       isLight
-        ? "bg-[#D7E1EE] text-slate-900 selection:bg-blue-500/20 selection:text-blue-950"
+        ? "bg-white text-slate-900 selection:bg-cyan-500/20 selection:text-slate-900"
         : "bg-slate-950 text-slate-200 selection:bg-primary-500/30 selection:text-primary-200"
     }`}>
       <ScrollToTop />
@@ -33,7 +33,7 @@ function MarketingLayout() {
         className="fixed inset-0 pointer-events-none overflow-hidden z-0"
         style={{
           backgroundImage: isLight
-            ? "radial-gradient(50% 45% at 15% 10%, rgba(186, 230, 253, 0.42) 0%, transparent 70%), radial-gradient(45% 45% at 85% 40%, rgba(199, 210, 254, 0.3) 0%, transparent 70%)"
+            ? "radial-gradient(50% 45% at 15% 10%, rgba(6, 182, 212, 0.08) 0%, transparent 70%), radial-gradient(45% 45% at 85% 40%, rgba(139, 92, 246, 0.07) 0%, transparent 70%)"
             : "radial-gradient(50% 50% at 10% 10%, rgba(124, 58, 237, 0.1) 0%, transparent 70%), radial-gradient(45% 50% at 85% 45%, rgba(30, 58, 138, 0.12) 0%, transparent 70%)",
         }}
       />

@@ -41,7 +41,7 @@ function Hero() {
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border mb-6 text-xs sm:text-sm font-bold ${
                   isLight
-                    ? "bg-[#E2EBF5] border-blue-300/80 shadow-xs"
+                    ? "bg-cyan-50/80 border-cyan-200 shadow-xs"
                     : "bg-[#0B1228] border-cyan-400/35 shadow-[0_0_20px_rgba(6,182,212,0.18)]"
                 }`}
               >
@@ -101,7 +101,7 @@ function Hero() {
                 <Link to="/university-search" className="w-full sm:w-auto">
                   <button className={`w-full sm:w-auto flex justify-center items-center gap-2 px-8 py-4 rounded-xl border font-semibold text-base md:text-lg transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 cursor-pointer ${
                     isLight
-                      ? "bg-[#F3F7FC] border-slate-300 hover:border-blue-500 text-slate-800 hover:bg-blue-50 shadow-sm"
+                      ? "bg-white border-slate-200 hover:border-cyan-400 text-slate-800 hover:bg-slate-50 shadow-sm"
                       : "bg-[#0B1228] border-slate-700/70 hover:border-cyan-400/40 text-white hover:bg-slate-800/60"
                   }`}>
                     <Compass className={`w-5 h-5 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />
@@ -180,7 +180,7 @@ function Hero() {
               {/* Card Container */}
               <div className={`relative rounded-3xl p-6 sm:p-7 border ${
                 isLight
-                  ? "bg-[#F2F6FB] border-slate-300 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)]"
+                  ? "bg-white border-cyan-500/30 shadow-[0_20px_50px_-15px_rgba(6,182,212,0.18)]"
                   : "bg-[#0B1228] border-cyan-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
               }`}>
                 {/* Header: AI Study Match & Live Pulse */}
@@ -232,27 +232,27 @@ function Hero() {
                     <span className={`text-[11px] font-semibold ${isLight ? "text-blue-600" : "text-cyan-400"}`}>Verified Parameters</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-[#E2EBF5] border-slate-300/80" : "bg-[#070e22] border-slate-800"}`}>
-                      <span className={isLight ? "text-slate-700 font-medium" : "text-slate-400"}>Target Field</span>
-                      <span className={`font-bold ${isLight ? "text-slate-950" : "text-white"}`}>Comp Science</span>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50/80 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Target Field</span>
+                      <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Comp Science</span>
                     </div>
-                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-[#E2EBF5] border-slate-300/80" : "bg-[#070e22] border-slate-800"}`}>
-                      <span className={isLight ? "text-slate-700 font-medium" : "text-slate-400"}>CGPA Score</span>
-                      <span className={`font-bold ${isLight ? "text-blue-800" : "text-cyan-300"}`}>3.42 / 4.0</span>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50/80 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>CGPA Score</span>
+                      <span className={`font-bold ${isLight ? "text-cyan-600" : "text-cyan-300"}`}>3.42 / 4.0</span>
                     </div>
-                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-[#E2EBF5] border-slate-300/80" : "bg-[#070e22] border-slate-800"}`}>
-                      <span className={isLight ? "text-slate-700 font-medium" : "text-slate-400"}>IELTS Band</span>
-                      <span className={`font-bold ${isLight ? "text-slate-950" : "text-white"}`}>7.0 Overall</span>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50/80 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>IELTS Band</span>
+                      <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>7.0 Overall</span>
                     </div>
-                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-[#E2EBF5] border-slate-300/80" : "bg-[#070e22] border-slate-800"}`}>
-                      <span className={isLight ? "text-slate-700 font-medium" : "text-slate-400"}>Max Budget</span>
-                      <span className={`font-bold ${isLight ? "text-emerald-800" : "text-emerald-400"}`}>$25,000 / yr</span>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50/80 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Max Budget</span>
+                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>$25,000 / yr</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Recommended Destinations */}
-                <div className={`mb-5 p-4 rounded-2xl border ${isLight ? "bg-[#E2EBF5] border-slate-300/80" : "bg-[#070e22] border-cyan-500/20"}`}>
+                <div className={`mb-5 p-4 rounded-2xl border ${isLight ? "bg-slate-50/80 border-cyan-500/20" : "bg-[#070e22] border-cyan-500/20"}`}>
                   <span className={`text-[11px] font-bold uppercase tracking-wider block mb-2.5 ${isLight ? "text-slate-500" : "text-slate-400"}`}>
                     Recommended Destinations & Programs
                   </span>
@@ -314,7 +314,7 @@ function Hero() {
       </section>
 
       {/* ── Trust / University Discovery Strip (Seamless Right -> Left Loop) ── */}
-      <section className={`py-10 border-y relative z-10 overflow-hidden ${isLight ? "border-slate-300 bg-[#E2EBF5]" : "border-slate-800/70 bg-[#07142D]"}`}>
+      <section className={`py-10 border-y relative z-10 overflow-hidden ${isLight ? "border-slate-200 bg-slate-50/70" : "border-slate-800/70 bg-[#07142D]"}`}>
         <div className="container mx-auto px-6 text-center">
           <p className={`text-xs font-extrabold mb-7 uppercase tracking-[0.25em] ${isLight ? "text-blue-700" : "text-cyan-400/90"}`}>
             Explore Universities Around the World

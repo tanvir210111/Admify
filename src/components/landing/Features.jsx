@@ -63,7 +63,7 @@ const features = [
 function Features() {
   const { isLight } = useTheme();
   return (
-    <section id="features" className={`py-24 md:py-32 relative z-10 ${isLight ? "bg-[#D7E1EE]" : "bg-[#050B1F]"}`}>
+    <section id="features" className={`py-24 md:py-32 relative z-10 ${isLight ? "bg-white" : "bg-[#050B1F]"}`}>
       <div className="container mx-auto px-6 relative">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
           <motion.div
@@ -115,7 +115,7 @@ function Features() {
               whileHover={{ y: -4 }}
               className={`group relative p-7 md:p-8 rounded-3xl border transition-[transform,border-color,box-shadow] duration-200 ease-out flex flex-col justify-between ${
                 isLight
-                  ? "bg-[#F2F6FB] border-slate-300 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.10)] hover:border-blue-500 hover:shadow-[0_14px_32px_-8px_rgba(37,99,235,0.18)]"
+                  ? "bg-white border-slate-200 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.08)] hover:border-cyan-400 hover:shadow-[0_14px_32px_-8px_rgba(6,182,212,0.16)]"
                   : "bg-[#0B1228] border-slate-800/80 hover:border-cyan-400/40 shadow-xl"
               }`}
             >

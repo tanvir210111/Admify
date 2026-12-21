@@ -5,7 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 function AuthLayout({ children, title, subtitle }) {
   const { isLight } = useTheme();
   return (
-    <div className={`min-h-screen flex items-center justify-center p-4 md:p-6 relative overflow-hidden font-sans transition-colors duration-300 ${isLight ? "bg-[#D7E1EE]" : "bg-slate-950"}`}>
+    <div className={`min-h-screen flex items-center justify-center p-4 md:p-6 relative overflow-hidden font-sans transition-colors duration-300 ${isLight ? "bg-white" : "bg-slate-950"}`}>
       <div className="fixed top-4 right-4 z-50">
         <ThemeToggle />
       </div>
@@ -15,7 +15,7 @@ function AuthLayout({ children, title, subtitle }) {
         className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
         style={{
           backgroundImage: isLight
-            ? "radial-gradient(50% 50% at 10% 10%, rgba(186, 230, 253, 0.5) 0%, transparent 70%), radial-gradient(45% 45% at 90% 90%, rgba(199, 210, 254, 0.45) 0%, transparent 70%)"
+            ? "radial-gradient(50% 50% at 10% 10%, rgba(6, 182, 212, 0.08) 0%, transparent 70%), radial-gradient(45% 45% at 90% 90%, rgba(139, 92, 246, 0.08) 0%, transparent 70%)"
             : "radial-gradient(50% 50% at 10% 10%, rgba(109, 40, 217, 0.16) 0%, transparent 70%), radial-gradient(45% 45% at 90% 90%, rgba(30, 58, 138, 0.18) 0%, transparent 70%)",
         }}
       >

@@ -34,7 +34,7 @@ function HowItWorks() {
   return (
     <section className={`py-24 md:py-32 relative z-10 border-y ${
       isLight
-        ? "bg-[#E2EBF5] border-slate-300"
+        ? "bg-slate-50/70 border-slate-200"
         : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6">
