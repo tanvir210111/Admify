@@ -416,16 +416,16 @@ html.light-theme aside nav a[class*="bg-cyan-500/"] * {
 /* Balanced Desktop Container Breathing Room (Subtle Side Gaps Without Edge Crowding) */
 @media (min-width: 64rem) {
   .container:not([class*="max-w-"]) {
-    max-width: 984px;
+    max-width: 1004px;
   }
 }
 @media (min-width: 80rem) {
   .container:not([class*="max-w-"]) {
-    max-width: 1210px;
+    max-width: 1240px;
   }
 }
 @media (min-width: 96rem) {
   .container:not([class*="max-w-"]) {
-    max-width: 1340px;
+    max-width: 1400px;
   }
 }
