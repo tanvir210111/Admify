@@ -23,7 +23,7 @@ function MarketingLayout() {
   return (
     <div className={`min-h-screen font-sans flex flex-col relative overflow-x-hidden ${
       isLight
-        ? "bg-[#F1F2F4] text-slate-900 selection:bg-cyan-500/20 selection:text-slate-900"
+        ? "bg-[#EBEDF0] text-slate-900 selection:bg-cyan-500/20 selection:text-slate-900"
         : "bg-slate-950 text-slate-200 selection:bg-primary-500/30 selection:text-primary-200"
     }`}>
       <ScrollToTop />

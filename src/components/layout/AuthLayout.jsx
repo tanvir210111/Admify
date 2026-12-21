@@ -5,7 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 function AuthLayout({ children, title, subtitle }) {
   const { isLight } = useTheme();
   return (
-    <div className={`min-h-screen flex items-center justify-center p-4 md:p-6 relative overflow-hidden font-sans transition-colors duration-300 ${isLight ? "bg-[#F1F2F4]" : "bg-slate-950"}`}>
+    <div className={`min-h-screen flex items-center justify-center p-4 md:p-6 relative overflow-hidden font-sans transition-colors duration-300 ${isLight ? "bg-[#EBEDF0]" : "bg-slate-950"}`}>
       <div className="fixed top-4 right-4 z-50">
         <ThemeToggle />
       </div>

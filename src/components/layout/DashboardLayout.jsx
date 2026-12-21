@@ -69,7 +69,7 @@ function DashboardLayoutContent() {
   return (
     <div className={`flex min-h-screen relative overflow-hidden font-sans ${
       isLight
-        ? "bg-[#F1F2F4] text-slate-900 selection:bg-cyan-500/20 selection:text-slate-900"
+        ? "bg-[#EBEDF0] text-slate-900 selection:bg-cyan-500/20 selection:text-slate-900"
         : "bg-[#050B1F] text-slate-100 selection:bg-cyan-500/30 selection:text-white"
     }`}>
       {/* Background ambient lighting (Dark Mode only, crisp radial for zero blur lag) */}
@@ -91,7 +91,7 @@ function DashboardLayoutContent() {
         {/* Top Sticky Header */}
         <header className={`h-20 border-b flex items-center justify-between px-4 lg:px-8 relative z-30 sticky top-0 ${
           isLight
-            ? "bg-[#F8F8FA]/95 backdrop-blur-md border-slate-200"
+            ? "bg-[#F7F8FA]/95 backdrop-blur-md border-slate-300/80"
             : "bg-[#07142D]/90 backdrop-blur-md border-slate-800/80"
         }`}>
           <div className="flex items-center gap-4">
@@ -287,16 +287,15 @@ function DashboardLayoutContent() {
                         <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
                       </div>
 
-                      {/* Wallet Credits Card */}
-                      <div className="mx-1 mb-2 p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-between">
+                      <div className="mx-1 mb-2 p-2.5 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
+                          <div className="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/35 flex items-center justify-center text-purple-300 shrink-0">
                             <Coins className="w-3.5 h-3.5" />
                           </div>
                           <div>
-                            <p className="text-[10px] uppercase font-bold text-purple-300/80 tracking-wider">Admify Credits</p>
-                            <p className="text-xs font-black text-white">
-                              {user?.walletCredits ?? 0} <span className="text-[10px] text-purple-300 font-semibold">CR</span>
+                            <p className={`text-[10px] uppercase font-bold tracking-wider ${isLight ? "text-purple-700" : "text-purple-300/80"}`}>Admify Credits</p>
+                            <p className={`text-xs font-black ${isLight ? "text-slate-900" : "text-white"}`}>
+                              {user?.walletCredits ?? 0} <span className={`text-[10px] font-semibold ${isLight ? "text-purple-700" : "text-purple-300"}`}>CR</span>
                             </p>
                           </div>
                         </div>
@@ -305,7 +304,11 @@ function DashboardLayoutContent() {
                             setProfileOpen(false);
                             navigate("/student/wallet");
                           }}
-                          className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/30 transition-colors"
+                          className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-colors ${
+                            isLight
+                              ? "bg-purple-600 hover:bg-purple-700 text-white border-purple-600"
+                              : "bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border-purple-500/30"
+                          }`}
                         >
                           Top-up
                         </button>

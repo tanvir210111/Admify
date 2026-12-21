@@ -98,17 +98,19 @@
 }
 
 /* ============================================================================
-   EYE-COMFORT SOFT MATTE WHITE + VIBRANT COLORING LIGHT MODE
-   Replaces glaring #FFFFFF brightness with soothing matte pearl/silk off-white
-   (#F1F2F4 canvas / #F8F8FA cards & sidebars) while keeping all vibrant colors.
+   EYE-COMFORT BALANCED LIGHT MODE (Distinct Sidebar, Panels, Canvas & Crisp Text)
+   - Main Canvas / Background: #EBEDF0 (soft matte alabaster — 0% glare, 0% cyan wash)
+   - Sidebar & Top Header:     #F7F8FA (crisp soft white with #D4D8E0 divider)
+   - Cards / Panels / Modals:  #FCFCFD (silk off-white — clearly pops off #EBEDF0!)
+   - Inputs / Nested Wells:    #F1F3F6 (tactile soft grey-white)
    ============================================================================ */
 html.light-theme,
 html.light-theme body {
-  background-color: #f1f2f4 !important;
+  background-color: #ebedf0 !important;
   color: #0f172a !important;
 }
 
-/* 1. Outer App Canvases -> Soothing Matte Off-White (zero #FFF glare, zero blue cast) */
+/* 1. Outer App Canvases -> Matte Alabaster (#EBEDF0) */
 html.light-theme :where(
   [class*="bg-[#050B1F"],
   [class*="bg-[#050b1f"],
@@ -120,7 +122,7 @@ html.light-theme :where(
   [style*="background:#050B1F"],
   [style*="rgb(5, 11, 31)"]
 ):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *):not(.fixed.inset-0) {
-  background-color: #f1f2f4 !important;
+  background-color: #ebedf0 !important;
 }
 
 /* Modal backdrop scrims stay subtle translucent */
@@ -128,13 +130,17 @@ html.light-theme .fixed.inset-0:is([class*="bg-[#050B1F"], [class*="bg-black/"])
   background-color: rgba(15, 23, 42, 0.45) !important;
 }
 
-/* 2a. Sidebars & Sticky Headers -> Soft Silk Off-White */
+/* 2a. Sidebars & Sticky Headers -> Distinct Crisp Silk White (#F7F8FA) with clear border */
 html.light-theme :where(aside, header):not([data-keep-dark="true"]):not([data-keep-dark="true"] *) {
-  background: #f8f8fa !important;
-  background-color: #f8f8fa !important;
+  background: #f7f8fa !important;
+  background-color: #f7f8fa !important;
+  border-color: #d4d8e0 !important;
+}
+html.light-theme aside:not([data-keep-dark="true"]) {
+  box-shadow: 2px 0 12px rgba(15, 23, 42, 0.04) !important;
 }
 
-/* 2b. Main Elevated Card Surfaces -> Soft Matte Silk White (no harsh #FFF glare) */
+/* 2b. Main Elevated Card Surfaces & Popovers -> Silk Off-White (#FCFCFD) */
 html.light-theme :where(
   .glass,
   div.bg-white,
@@ -156,66 +162,69 @@ html.light-theme :where(
   [style*="rgba(5, 11, 31"],
   [style*="rgba(5,11,31"],
   [style*="rgb(11, 18, 40)"],
-  [style*="rgba(11, 18, 40"]
+  [style*="rgba(11, 18, 40"],
+  [style*="rgb(7, 20, 45)"]
 ):not(aside):not(header):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *):not(div.relative.overflow-hidden:has(> img) *) {
-  background: #f8f8fa !important;
-  background-color: #f8f8fa !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 22px -10px rgba(15, 23, 42, 0.09) !important;
+  background: #fcfcfd !important;
+  background-color: #fcfcfd !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 20px -10px rgba(15, 23, 42, 0.09) !important;
 }
 
-/* Keep crisp colored shadows on Light Mode */
+/* Keep crisp subtle shadows on Light Mode */
 html.light-theme :where([class*="shadow-[0_0_"]):not([data-keep-dark="true"] *) {
-  --tw-shadow-color: rgba(6, 182, 212, 0.16) !important;
+  --tw-shadow-color: rgba(15, 23, 42, 0.08) !important;
 }
 html.light-theme :where([class*="shadow-2xl"]):not([data-keep-dark="true"] *) {
-  --tw-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+  --tw-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06) !important;
 }
 
-/* 3. Nested Sub-cards, Wells, Table Headers & Secondary Panels */
+/* 3. Nested Sub-cards, Wells, Table Headers & Hover Pills */
 html.light-theme :where(
   [class*="bg-slate-800"],
   .bg-white\/4,
   .bg-white\/5,
   .bg-white\/8,
-  .bg-white\/\[0\.04\],
   .bg-white\/\[0\.03\],
+  .bg-white\/\[0\.04\],
   [style*="rgba(255,255,255,0.02)"],
-  [style*="rgba(255,255,255,0.03)"]
+  [style*="rgba(255,255,255,0.03)"],
+  [style*="rgba(255, 255, 255, 0.02)"],
+  [style*="rgba(255, 255, 255, 0.03)"]
 ):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *) {
-  background-color: #f0f1f4 !important;
-  border-color: #dde0e6 !important;
+  background-color: #f1f3f6 !important;
+  border-color: #d5dae3 !important;
 }
 
-/* Nested sub-cards inside elevated cards keep gentle separation */
+/* Nested sub-cards inside elevated cards keep clean separation */
 html.light-theme :where([class*="bg-[#0B1228"] [class*="bg-[#070e22"], [class*="bg-[#0B1228"] [class*="bg-[#07142D"], [class*="bg-[#07142D"] [class*="bg-[#0B1228"], .bg-slate-900 [class*="bg-[#0B1228"]) {
-  background-color: #f1f2f5 !important;
+  background-color: #f1f3f6 !important;
   box-shadow: none !important;
 }
 
 /* Keep Vibrant Saturated Pill Badges (Cyan, Purple, Emerald, Amber, Blue, Pink) */
 html.light-theme :where([class*="bg-emerald-500/1"], [class*="bg-emerald-500/2"], [class*="bg-emerald-950/"]) {
-  background-color: rgba(16, 185, 129, 0.13) !important;
+  background-color: rgba(16, 185, 129, 0.14) !important;
 }
-html.light-theme :where([class*="bg-cyan-500/1"], [class*="bg-cyan-500/2"], [class*="bg-cyan-400/1"]) {
-  background-color: rgba(6, 182, 212, 0.13) !important;
+html.light-theme :where([class*="bg-cyan-500/1"], [class*="bg-cyan-500/2"], [class*="bg-cyan-400/1"], [class*="bg-cyan-600/2"]) {
+  background-color: rgba(6, 182, 212, 0.14) !important;
 }
 html.light-theme :where([class*="bg-blue-500/1"], [class*="bg-blue-500/2"]) {
-  background-color: rgba(59, 130, 246, 0.13) !important;
+  background-color: rgba(59, 130, 246, 0.14) !important;
 }
-html.light-theme :where([class*="bg-purple-500/1"], [class*="bg-purple-500/2"], [class*="bg-violet-500/1"], [class*="bg-violet-500/2"], [class*="bg-primary-500/1"], [class*="bg-primary-600/1"], [class*="bg-primary-600/2"], [class*="bg-violet-950/"]) {
-  background-color: rgba(139, 92, 246, 0.13) !important;
+html.light-theme :where([class*="bg-purple-500/1"], [class*="bg-purple-500/2"], [class*="bg-purple-600/2"], [class*="bg-purple-600/3"], [class*="bg-violet-500/1"], [class*="bg-violet-500/2"], [class*="bg-violet-600/2"], [class*="bg-primary-500/1"], [class*="bg-primary-600/1"], [class*="bg-primary-600/2"], [class*="bg-violet-950/"]) {
+  background-color: rgba(124, 58, 237, 0.13) !important;
 }
 html.light-theme :where([class*="bg-amber-500/1"], [class*="bg-amber-500/2"]) {
-  background-color: rgba(245, 158, 11, 0.15) !important;
+  background-color: rgba(245, 158, 11, 0.16) !important;
 }
 html.light-theme :where([class*="bg-pink-500/1"], [class*="bg-pink-500/2"]) {
-  background-color: rgba(236, 72, 153, 0.13) !important;
+  background-color: rgba(236, 72, 153, 0.14) !important;
 }
 html.light-theme :where([class*="bg-indigo-500/1"], [class*="bg-indigo-500/2"]) {
-  background-color: rgba(99, 102, 241, 0.13) !important;
+  background-color: rgba(99, 102, 241, 0.14) !important;
 }
-html.light-theme :where([class*="bg-red-500/1"], [class*="bg-red-500/2"], [class*="bg-rose-500/1"]) {
-  background-color: rgba(244, 63, 94, 0.13) !important;
+html.light-theme :where([class*="bg-red-500/1"], [class*="bg-red-500/2"], [class*="bg-rose-500/1"], [class*="bg-rose-500/2"], [class*="bg-rose-900/"]) {
+  background-color: rgba(244, 63, 94, 0.14) !important;
 }
 
 /* 4. Dark Container Gradients -> Soft Matte Silk White */
@@ -226,12 +235,12 @@ html.light-theme :where(
   [class*="from-slate-900"],
   [class*="from-slate-950"]
 ):not(div.relative.overflow-hidden:has(> img) *):not([data-keep-dark="true"]):not([data-keep-dark="true"] *) {
-  --tw-gradient-from: #f8f8fa !important;
-  --tw-gradient-via: #f5f6f8 !important;
-  --tw-gradient-to: #f1f2f5 !important;
+  --tw-gradient-from: #fcfcfd !important;
+  --tw-gradient-via: #f8f9fb !important;
+  --tw-gradient-to: #f1f3f6 !important;
 }
 
-/* Brand Icon Pill Containers stay soft silk white with vibrant accent border & icon */
+/* Brand Icon Pill Containers stay crisp silk white with vibrant accent border & icon */
 html.light-theme :is([class*="bg-[#070b1a"], [class*="bg-[#070B1A"]):has(> img[src*="logo-mark"]) {
   background: transparent !important;
   border-color: transparent !important;
@@ -239,12 +248,12 @@ html.light-theme :is([class*="bg-[#070b1a"], [class*="bg-[#070B1A"]):has(> img[s
   padding: 0 !important;
 }
 html.light-theme :is([class*="bg-[#070b1a"], [class*="bg-[#070B1A"]):has(> svg) {
-  background-color: rgba(6, 182, 212, 0.1) !important;
+  background-color: rgba(6, 182, 212, 0.12) !important;
   border: 1px solid rgba(6, 182, 212, 0.35) !important;
   box-shadow: none !important;
 }
 html.light-theme :is([class*="bg-[#070b1a"], [class*="bg-[#070B1A"]):has(> svg) svg {
-  color: #0891b2 !important;
+  color: #0e7490 !important;
 }
 
 /* Keep photo cover overlays readable on top of university cover photos */
@@ -255,23 +264,23 @@ html.light-theme div.relative.overflow-hidden:has(> img) .text-white {
   color: #ffffff !important;
 }
 
-/* 5. Form Controls -> Soft Matte White Inputs (zero harsh glare) */
+/* 5. Form Controls -> Tactile Off-White Inputs (zero harsh glare) */
 html.light-theme :where(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([data-keep-dark="true"] *) {
-  background-color: #f4f5f7 !important;
+  background-color: #f1f3f6 !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 html.light-theme :where(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([data-keep-dark="true"] *):focus {
-  background-color: #fafbfc !important;
-  border-color: #06b6d4 !important;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16) !important;
+  background-color: #ffffff !important;
+  border-color: #0891b2 !important;
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.16) !important;
 }
 html.light-theme :where(input, textarea)::placeholder {
   color: #64748b !important;
 }
 html.light-theme select option {
-  background-color: #f8f8fa;
+  background-color: #fcfcfd;
   color: #0f172a;
 }
 
@@ -288,54 +297,54 @@ html.light-theme :where(
   .divide-slate-800 > :not(:first-child),
   .divide-slate-850 > :not(:first-child)
 ):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *) {
-  border-color: #dfe2e8 !important;
+  border-color: #d5dae3 !important;
 }
 
 html.light-theme thead tr {
-  background-color: #f1f2f5 !important;
+  background-color: #f1f3f6 !important;
 }
 
-/* 7. Clean Ink Typography + Vibrant Preserved Accent Colors */
-html.light-theme :where(.text-white:not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *):not(div.relative.overflow-hidden:has(> img) *)) {
+/* 7. Clean Ink Typography + High-Contrast Preserved Accent Colors (incl. -100/-200/-300 & /opacity!) */
+html.light-theme :where(.text-white, [class*="text-white/"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *):not(div.relative.overflow-hidden:has(> img) *) {
   color: #0f172a !important;
 }
-html.light-theme :where(.text-slate-100, .text-slate-200):not([data-keep-dark="true"] *) {
+html.light-theme :where([class*="text-slate-100"], [class*="text-slate-200"]):not([data-keep-dark="true"] *) {
   color: #1e293b !important;
 }
-html.light-theme :where(.text-slate-300):not([data-keep-dark="true"] *) {
+html.light-theme :where([class*="text-slate-300"]):not([data-keep-dark="true"] *) {
   color: #334155 !important;
 }
-html.light-theme :where(.text-slate-400):not([data-keep-dark="true"] *) {
+html.light-theme :where([class*="text-slate-400"]):not([data-keep-dark="true"] *) {
   color: #475569 !important;
 }
-html.light-theme :where(.text-slate-500):not([data-keep-dark="true"] *) {
-  color: #64748b !important;
+html.light-theme :where([class*="text-slate-500"]):not([data-keep-dark="true"] *) {
+  color: #475569 !important;
 }
 
-/* Keep All Accent Colors Bright & Vivid (Cyan, Emerald, Violet, Blue, Amber, Pink, Rose) */
-html.light-theme :where(.text-cyan-300, .text-cyan-400):not([data-keep-dark="true"] *):not(div.relative.overflow-hidden:has(> img) *) {
-  color: #0891b2 !important;
+/* Keep All Accent Colors Bright, Saturated & Readable (>= 4.5:1 on light cards & tinted pills!) */
+html.light-theme :where([class*="text-cyan-100"], [class*="text-cyan-200"], [class*="text-cyan-300"], [class*="text-cyan-400"], [class*="text-sky-100"], [class*="text-sky-200"], [class*="text-sky-300"], [class*="text-sky-400"]):not([data-keep-dark="true"] *):not(div.relative.overflow-hidden:has(> img) *) {
+  color: #0e7490 !important;
 }
-html.light-theme :where(.text-emerald-300, .text-emerald-400):not([data-keep-dark="true"] *) {
-  color: #059669 !important;
+html.light-theme :where([class*="text-emerald-100"], [class*="text-emerald-200"], [class*="text-emerald-300"], [class*="text-emerald-400"], [class*="text-green-200"], [class*="text-green-300"], [class*="text-green-400"], [class*="text-teal-200"], [class*="text-teal-300"], [class*="text-teal-400"]):not([data-keep-dark="true"] *) {
+  color: #047857 !important;
 }
-html.light-theme :where(.text-purple-300, .text-purple-400, .text-violet-300, .text-violet-400, .text-primary-300, .text-primary-400):not([data-keep-dark="true"] *) {
-  color: #7c3aed !important;
+html.light-theme :where([class*="text-purple-100"], [class*="text-purple-200"], [class*="text-purple-300"], [class*="text-purple-400"], [class*="text-violet-100"], [class*="text-violet-200"], [class*="text-violet-300"], [class*="text-violet-400"], [class*="text-primary-100"], [class*="text-primary-200"], [class*="text-primary-300"], [class*="text-primary-400"]):not([data-keep-dark="true"] *) {
+  color: #6d28d9 !important;
 }
-html.light-theme :where(.text-blue-300, .text-blue-400):not([data-keep-dark="true"] *) {
-  color: #2563eb !important;
+html.light-theme :where([class*="text-blue-100"], [class*="text-blue-200"], [class*="text-blue-300"], [class*="text-blue-400"]):not([data-keep-dark="true"] *) {
+  color: #1d4ed8 !important;
 }
-html.light-theme :where(.text-indigo-300, .text-indigo-400):not([data-keep-dark="true"] *) {
-  color: #4f46e5 !important;
+html.light-theme :where([class*="text-indigo-100"], [class*="text-indigo-200"], [class*="text-indigo-300"], [class*="text-indigo-400"]):not([data-keep-dark="true"] *) {
+  color: #4338ca !important;
 }
-html.light-theme :where(.text-amber-300, .text-amber-400):not([data-keep-dark="true"] *):not([data-theme-toggle="true"] *) {
-  color: #d97706 !important;
+html.light-theme :where([class*="text-amber-100"], [class*="text-amber-200"], [class*="text-amber-300"], [class*="text-amber-400"], [class*="text-yellow-200"], [class*="text-yellow-300"], [class*="text-yellow-400"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"] *) {
+  color: #b45309 !important;
 }
-html.light-theme :where(.text-pink-300, .text-pink-400):not([data-keep-dark="true"] *) {
-  color: #db2777 !important;
+html.light-theme :where([class*="text-pink-100"], [class*="text-pink-200"], [class*="text-pink-300"], [class*="text-pink-400"]):not([data-keep-dark="true"] *) {
+  color: #be185d !important;
 }
-html.light-theme :where(.text-rose-300, .text-rose-400, .text-red-300, .text-red-400):not([data-keep-dark="true"] *) {
-  color: #e11d48 !important;
+html.light-theme :where([class*="text-rose-100"], [class*="text-rose-200"], [class*="text-rose-300"], [class*="text-rose-400"], [class*="text-red-100"], [class*="text-red-200"], [class*="text-red-300"], [class*="text-red-400"]):not([data-keep-dark="true"] *) {
+  color: #be123c !important;
 }
 
 /* 8. Solid & Opaque Gradient CTA Buttons (NEVER match .bg-clip-text / .text-transparent!) */
@@ -421,20 +430,32 @@ html.light-theme .bg-clip-text:is(.from-purple-400, .from-indigo-600, .from-indi
   --tw-gradient-to: #2563eb !important;
 }
 
-/* Active Sidebar Link Pills (Vibrant Purple/Cyan/Blue on White) */
+/* Active & Hover Sidebar Link Pills across ALL 5 Portals */
+html.light-theme aside nav a:hover:not([class*="bg-violet-600/25"]):not([class*="from-purple-600/20"]):not([class*="bg-purple-600/15"]):not([class*="bg-cyan-600/25"]):not([class*="bg-indigo-50"]) {
+  background-color: #eaedf2 !important;
+  color: #0f172a !important;
+}
 html.light-theme aside nav a[class*="bg-violet-600/25"],
 html.light-theme aside nav a[class*="from-purple-600/20"],
-html.light-theme aside nav a[class*="bg-purple-600/15"],
-html.light-theme aside nav a[class*="bg-cyan-500/"] {
-  background: linear-gradient(90deg, rgba(124, 58, 237, 0.12), rgba(6, 182, 212, 0.10)) !important;
-  color: #6d28d9 !important;
-  border-color: rgba(124, 58, 237, 0.28) !important;
+html.light-theme aside nav a[class*="bg-purple-600/15"] {
+  background: #ede9fe !important;
+  color: #5b21b6 !important;
+  border-color: #c4b5fd !important;
 }
 html.light-theme aside nav a[class*="bg-violet-600/25"] *,
 html.light-theme aside nav a[class*="from-purple-600/20"] *,
-html.light-theme aside nav a[class*="bg-purple-600/15"] *,
+html.light-theme aside nav a[class*="bg-purple-600/15"] * {
+  color: #5b21b6 !important;
+}
+html.light-theme aside nav a[class*="bg-cyan-600/25"],
+html.light-theme aside nav a[class*="bg-cyan-500/"] {
+  background: #cffafe !important;
+  color: #0e7490 !important;
+  border-color: #67e8f9 !important;
+}
+html.light-theme aside nav a[class*="bg-cyan-600/25"] *,
 html.light-theme aside nav a[class*="bg-cyan-500/"] * {
-  color: #6d28d9 !important;
+  color: #0e7490 !important;
 }
 
 /* Balanced Desktop Container Breathing Room (Subtle Side Gaps Without Edge Crowding) */
