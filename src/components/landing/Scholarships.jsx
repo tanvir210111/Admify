@@ -37,8 +37,8 @@ const scholarships = [
 function Scholarships() {
   const { isLight } = useTheme();
   return (
-    <section className={`py-24 md:py-32 relative z-10 border-y backdrop-blur-md ${
-      isLight ? "bg-white border-slate-200" : "bg-[#07142D]/80 border-slate-800/80"
+    <section className={`py-24 md:py-32 relative z-10 border-y ${
+      isLight ? "bg-white border-slate-200" : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6 relative z-10">
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-center">
@@ -111,11 +111,11 @@ function Scholarships() {
             {scholarships.map((s, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, x: 14 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-                className={`p-6 sm:p-7 rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 border transition-all duration-300 group ${
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ delay: i * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className={`p-6 sm:p-7 rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 border transition-[border-color,background-color,box-shadow] duration-200 ease-out group ${
                   isLight
                     ? "border-slate-200 bg-[#F8FAFC] hover:bg-white hover:border-emerald-300 hover:shadow-[0_12px_30px_-8px_rgba(5,150,105,0.12)]"
                     : "border-slate-800 bg-[#0B1228] hover:border-emerald-500/40 hover:shadow-[0_0_25px_rgba(16,185,129,0.15)]"

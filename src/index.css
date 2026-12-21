@@ -21,13 +21,17 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-slate-950 text-slate-100 font-sans antialiased m-0 min-h-screen;
+    transition: background-color 180ms ease-out, color 180ms ease-out;
   }
 }
 
 .glass {
-  @apply bg-slate-900/50 backdrop-blur-md border border-slate-700/50;
+  @apply bg-slate-900/80 backdrop-blur-sm border border-slate-700/50;
 }
 
 @keyframes wave {

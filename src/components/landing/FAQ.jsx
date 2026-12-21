@@ -35,8 +35,8 @@ function FAQ() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className={`py-24 md:py-32 relative z-10 border-t backdrop-blur-md ${
-      isLight ? "bg-[#F4F7FB] border-slate-200" : "bg-[#07142D]/80 border-slate-800/80"
+    <section className={`py-24 md:py-32 relative z-10 border-t ${
+      isLight ? "bg-[#F4F7FB] border-slate-200" : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
@@ -68,11 +68,11 @@ function FAQ() {
           {faqs.map((faq, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-30px" }}
-              transition={{ delay: i * 0.08, duration: 0.4 }}
-              className={`rounded-2xl overflow-hidden border transition-all duration-300 ${
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: i * 0.04, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className={`rounded-2xl overflow-hidden border transition-[border-color,background-color,box-shadow] duration-200 ease-out ${
                 isLight
                   ? openIndex === i
                     ? "border-blue-300 bg-white shadow-[0_8px_24px_-6px_rgba(37,99,235,0.12)]"

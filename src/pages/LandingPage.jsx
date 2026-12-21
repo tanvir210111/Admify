@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, lazy, Suspense } from "react";
 import { AnimatePresence } from "framer-motion";
-import GlobalJourneyIntro from "../components/intro/GlobalJourneyIntro";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import Hero from "../components/landing/Hero";
@@ -15,6 +14,8 @@ import FAQ from "../components/landing/FAQ";
 import FinalCTA from "../components/landing/FinalCTA";
 import GlobalEducationBackground from "../components/landing/GlobalEducationBackground";
 import { useTheme } from "../context/ThemeContext";
+
+const GlobalJourneyIntro = lazy(() => import("../components/intro/GlobalJourneyIntro"));
 
 function LandingPage() {
   const { isLight } = useTheme();
@@ -38,7 +39,11 @@ function LandingPage() {
     <>
       <div data-keep-dark="true">
         <AnimatePresence>
-          {showIntro && <GlobalJourneyIntro onComplete={handleIntroComplete} />}
+          {showIntro && (
+            <Suspense fallback={<div className="fixed inset-0 bg-[#020614] z-[9999]" />}>
+              <GlobalJourneyIntro onComplete={handleIntroComplete} />
+            </Suspense>
+          )}
         </AnimatePresence>
       </div>
 

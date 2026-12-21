@@ -111,12 +111,12 @@ function Universities() {
           {universities.map((uni, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 25 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: i * 0.1, duration: 0.5 }}
-              whileHover={{ y: -6 }}
-              className={`rounded-3xl overflow-hidden group cursor-pointer border transition-all duration-300 flex flex-col justify-between ${
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: i * 0.05, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -4 }}
+              className={`rounded-3xl overflow-hidden group cursor-pointer border transition-[transform,border-color,box-shadow] duration-200 ease-out flex flex-col justify-between ${
                 isLight
                   ? "border-slate-200/90 bg-white shadow-[0_6px_24px_-6px_rgba(15,23,42,0.06)] hover:border-blue-300 hover:shadow-[0_16px_36px_-10px_rgba(37,99,235,0.16)]"
                   : "border-slate-800/80 bg-[#0B1228] shadow-xl hover:border-cyan-400/40 hover:shadow-[0_0_30px_rgba(6,182,212,0.2)]"
@@ -131,23 +131,25 @@ function Universities() {
                   <img
                     src={uni.img}
                     alt={uni.name}
-                    className={`w-full h-full group-hover:scale-105 transition-transform duration-500 ${
+                    loading="lazy"
+                    decoding="async"
+                    className={`w-full h-full group-hover:scale-105 transition-transform duration-300 ${
                       uni.name === "Stanford University"
                         ? "object-contain bg-white/95 p-6"
                         : "object-cover"
                     }`}
                   />
                   {/* AI Match Badge */}
-                  <div className={`absolute top-3.5 left-3.5 z-20 px-3 py-1 backdrop-blur-md text-[11px] font-bold rounded-full border shadow-sm flex items-center gap-1.5 ${
+                  <div className={`absolute top-3.5 left-3.5 z-20 px-3 py-1 text-[11px] font-bold rounded-full border shadow-sm flex items-center gap-1.5 ${
                     isLight
                       ? "bg-white/95 text-blue-700 border-sky-200"
                       : "bg-[#050B1F]/90 text-cyan-300 border-cyan-400/40 shadow-lg"
                   }`}>
-                    <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isLight ? "bg-blue-600" : "bg-cyan-400"}`} />
+                    <span className={`w-1.5 h-1.5 rounded-full ${isLight ? "bg-blue-600" : "bg-cyan-400"}`} />
                     {uni.match}
                   </div>
                   {/* Rank Badge */}
-                  <div className={`absolute top-3.5 right-3.5 z-20 px-2.5 py-1 backdrop-blur-md rounded-full text-[11px] font-bold border ${
+                  <div className={`absolute top-3.5 right-3.5 z-20 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
                     isLight
                       ? "bg-white/95 text-slate-800 border-slate-200 shadow-sm"
                       : "bg-slate-900/90 text-white border-slate-700"

@@ -1,153 +1,164 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "react-hot-toast";
-import ChatWidget from "./components/chat/ChatWidget";
 import LandingPage from "./pages/LandingPage";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import ActivateAgency from "./pages/ActivateAgency";
-import ActivateUniversityRep from "./pages/ActivateUniversityRep";
-import AdminLogin from "./pages/AdminLogin";
 
-import DashboardLayout from "./components/layout/DashboardLayout";
 import { AuthProvider } from "./context/AuthContext";
-import { ThemeProvider } from "./context/ThemeContext";
+import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
-import StudentDashboard from "./pages/dashboards/StudentDashboard";
-import AgentDashboard from "./pages/dashboards/AgentDashboard";
-import AdminDashboard from "./pages/dashboards/AdminDashboard";
+const ChatWidget = lazy(() => import("./components/chat/ChatWidget"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ActivateAgency = lazy(() => import("./pages/ActivateAgency"));
+const ActivateUniversityRep = lazy(() => import("./pages/ActivateUniversityRep"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+
+const DashboardLayout = lazy(() => import("./components/layout/DashboardLayout"));
+const StudentDashboard = lazy(() => import("./pages/dashboards/StudentDashboard"));
+const AgentDashboard = lazy(() => import("./pages/dashboards/AgentDashboard"));
+const AdminDashboard = lazy(() => import("./pages/dashboards/AdminDashboard"));
 
 // ── Agency Portal Layout and Page Imports ───────────────────────────────────
-import AgencyLayout from "./components/agency/AgencyLayout";
-import AgyDashboard from "./pages/agency/AgencyDashboard";
-import AgyAgents from "./pages/agency/AgencyAgents";
-import AgyStudents from "./pages/agency/AgencyStudents";
-import AgyApplications from "./pages/agency/AgencyApplications";
-import AgyServiceRequests from "./pages/agency/AgencyServiceRequests";
-import AgyUniversityPartnerships from "./pages/agency/AgencyUniversityPartnerships";
-import AgyMessages from "./pages/agency/AgencyMessages";
-import AgyDocuments from "./pages/agency/AgencyDocuments";
-import AgyPerformance from "./pages/agency/AgencyPerformance";
-import AgyNotifications from "./pages/agency/AgencyNotifications";
-import AgyReports from "./pages/agency/AgencyReports";
-import AgyServiceHistory from "./pages/agency/AgencyServiceHistory";
-import AgyProfile from "./pages/agency/AgencyProfile";
-import AgySettings from "./pages/agency/AgencySettings";
+const AgencyLayout = lazy(() => import("./components/agency/AgencyLayout"));
+const AgyDashboard = lazy(() => import("./pages/agency/AgencyDashboard"));
+const AgyAgents = lazy(() => import("./pages/agency/AgencyAgents"));
+const AgyStudents = lazy(() => import("./pages/agency/AgencyStudents"));
+const AgyApplications = lazy(() => import("./pages/agency/AgencyApplications"));
+const AgyServiceRequests = lazy(() => import("./pages/agency/AgencyServiceRequests"));
+const AgyUniversityPartnerships = lazy(() => import("./pages/agency/AgencyUniversityPartnerships"));
+const AgyMessages = lazy(() => import("./pages/agency/AgencyMessages"));
+const AgyDocuments = lazy(() => import("./pages/agency/AgencyDocuments"));
+const AgyPerformance = lazy(() => import("./pages/agency/AgencyPerformance"));
+const AgyNotifications = lazy(() => import("./pages/agency/AgencyNotifications"));
+const AgyReports = lazy(() => import("./pages/agency/AgencyReports"));
+const AgyServiceHistory = lazy(() => import("./pages/agency/AgencyServiceHistory"));
+const AgyProfile = lazy(() => import("./pages/agency/AgencyProfile"));
+const AgySettings = lazy(() => import("./pages/agency/AgencySettings"));
 
 // ── Admin Portal Layout and Page Imports ────────────────────────────────────
-import AdminLayout from "./components/admin/AdminLayout";
-import AdmDashboard from "./pages/admin/AdminDashboard";
-import AdmUsers from "./pages/admin/AdminUsers";
-import AdmStudents from "./pages/admin/AdminStudents";
-import AdmAgencies from "./pages/admin/AdminAgencies";
-import AdmAgents from "./pages/admin/AdminAgents";
-import AdmLiveAgents from "./pages/admin/AdminLiveAgents";
-import AdmUniReps from "./pages/admin/AdminUniReps";
-import AdmUniversities from "./pages/admin/AdminUniversities";
-import AdmScholarships from "./pages/admin/AdminScholarships";
-import AdmApplications from "./pages/admin/AdminApplications";
-import AdmPartnerships from "./pages/admin/AdminPartnerships";
-import AdmRecommendations from "./pages/admin/AdminRecommendations";
-import AdmSopLor from "./pages/admin/AdminSopLor";
-import AdmWallet from "./pages/admin/AdminWallet";
-import AdmCoupons from "./pages/admin/AdminCoupons";
-import AdmCountries from "./pages/admin/AdminCountries";
-import AdmPayments from "./pages/admin/AdminPayments";
-import AdmNotifications from "./pages/admin/AdminNotifications";
-import AdmReports from "./pages/admin/AdminReports";
-import AdmSupport from "./pages/admin/AdminSupport";
-import AdmConversations from "./pages/admin/AdminConversations";
-import AdmAI from "./pages/admin/AdminAI";
-import AdmAuditLogs from "./pages/admin/AdminAuditLogs";
-import AdmAdmins from "./pages/admin/AdminAdmins";
-import AdmSettings from "./pages/admin/AdminSettings";
+const AdminLayout = lazy(() => import("./components/admin/AdminLayout"));
+const AdmDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdmUsers = lazy(() => import("./pages/admin/AdminUsers"));
+const AdmStudents = lazy(() => import("./pages/admin/AdminStudents"));
+const AdmAgencies = lazy(() => import("./pages/admin/AdminAgencies"));
+const AdmAgents = lazy(() => import("./pages/admin/AdminAgents"));
+const AdmLiveAgents = lazy(() => import("./pages/admin/AdminLiveAgents"));
+const AdmUniReps = lazy(() => import("./pages/admin/AdminUniReps"));
+const AdmUniversities = lazy(() => import("./pages/admin/AdminUniversities"));
+const AdmScholarships = lazy(() => import("./pages/admin/AdminScholarships"));
+const AdmApplications = lazy(() => import("./pages/admin/AdminApplications"));
+const AdmPartnerships = lazy(() => import("./pages/admin/AdminPartnerships"));
+const AdmRecommendations = lazy(() => import("./pages/admin/AdminRecommendations"));
+const AdmSopLor = lazy(() => import("./pages/admin/AdminSopLor"));
+const AdmWallet = lazy(() => import("./pages/admin/AdminWallet"));
+const AdmCoupons = lazy(() => import("./pages/admin/AdminCoupons"));
+const AdmCountries = lazy(() => import("./pages/admin/AdminCountries"));
+const AdmPayments = lazy(() => import("./pages/admin/AdminPayments"));
+const AdmNotifications = lazy(() => import("./pages/admin/AdminNotifications"));
+const AdmReports = lazy(() => import("./pages/admin/AdminReports"));
+const AdmSupport = lazy(() => import("./pages/admin/AdminSupport"));
+const AdmConversations = lazy(() => import("./pages/admin/AdminConversations"));
+const AdmAI = lazy(() => import("./pages/admin/AdminAI"));
+const AdmAuditLogs = lazy(() => import("./pages/admin/AdminAuditLogs"));
+const AdmAdmins = lazy(() => import("./pages/admin/AdminAdmins"));
+const AdmSettings = lazy(() => import("./pages/admin/AdminSettings"));
 
 // ── Agent Portal Layout and Page Imports ────────────────────────────────────
-import AgentLayout from "./components/agent/AgentLayout";
-import AgeDashboard from "./pages/agent/AgentDashboard";
-import AgeStudents from "./pages/agent/AgentStudents";
-import AgeApplications from "./pages/agent/AgentApplications";
-import AgeDocuments from "./pages/agent/AgentDocuments";
-import AgeSopLor from "./pages/agent/AgentSopLor";
-import AgeUniversities from "./pages/agent/AgentUniversities";
-import AgeMessages from "./pages/agent/AgentMessages";
-import AgeTasks from "./pages/agent/AgentTasks";
-import AgePerformance from "./pages/agent/AgentPerformance";
-import AgeNotifications from "./pages/agent/AgentNotifications";
-import AgeReports from "./pages/agent/AgentReports";
-import AgeAgency from "./pages/agent/AgentAgency";
-import AgeProfile from "./pages/agent/AgentProfile";
-import AgeSettings from "./pages/agent/AgentSettings";
+const AgentLayout = lazy(() => import("./components/agent/AgentLayout"));
+const AgeDashboard = lazy(() => import("./pages/agent/AgentDashboard"));
+const AgeStudents = lazy(() => import("./pages/agent/AgentStudents"));
+const AgeApplications = lazy(() => import("./pages/agent/AgentApplications"));
+const AgeDocuments = lazy(() => import("./pages/agent/AgentDocuments"));
+const AgeSopLor = lazy(() => import("./pages/agent/AgentSopLor"));
+const AgeUniversities = lazy(() => import("./pages/agent/AgentUniversities"));
+const AgeMessages = lazy(() => import("./pages/agent/AgentMessages"));
+const AgeTasks = lazy(() => import("./pages/agent/AgentTasks"));
+const AgePerformance = lazy(() => import("./pages/agent/AgentPerformance"));
+const AgeNotifications = lazy(() => import("./pages/agent/AgentNotifications"));
+const AgeReports = lazy(() => import("./pages/agent/AgentReports"));
+const AgeAgency = lazy(() => import("./pages/agent/AgentAgency"));
+const AgeProfile = lazy(() => import("./pages/agent/AgentProfile"));
+const AgeSettings = lazy(() => import("./pages/agent/AgentSettings"));
 
 // ── University Representative Portal Layout and Page Imports ────────────────
-import UniRepLayout from "./components/university-rep/UniRepLayout";
-import UniRepDashboard from "./pages/university-rep/UniRepDashboard";
-import UniRepUniversity from "./pages/university-rep/UniRepUniversity";
-import UniRepPrograms from "./pages/university-rep/UniRepPrograms";
-import UniRepPartnerships from "./pages/university-rep/UniRepPartnerships";
-import UniRepAgencies from "./pages/university-rep/UniRepAgencies";
-import UniRepApplications from "./pages/university-rep/UniRepApplications";
-import UniRepDocuments from "./pages/university-rep/UniRepDocuments";
-import UniRepMessages from "./pages/university-rep/UniRepMessages";
-import UniRepAnnouncements from "./pages/university-rep/UniRepAnnouncements";
-import UniRepScholarships from "./pages/university-rep/UniRepScholarships";
-import UniRepIntakes from "./pages/university-rep/UniRepIntakes";
-import UniRepAnalytics from "./pages/university-rep/UniRepAnalytics";
-import UniRepNotifications from "./pages/university-rep/UniRepNotifications";
-import UniRepReports from "./pages/university-rep/UniRepReports";
-import UniRepProfile from "./pages/university-rep/UniRepProfile";
-import UniRepSettings from "./pages/university-rep/UniRepSettings";
+const UniRepLayout = lazy(() => import("./components/university-rep/UniRepLayout"));
+const UniRepDashboard = lazy(() => import("./pages/university-rep/UniRepDashboard"));
+const UniRepUniversity = lazy(() => import("./pages/university-rep/UniRepUniversity"));
+const UniRepPrograms = lazy(() => import("./pages/university-rep/UniRepPrograms"));
+const UniRepPartnerships = lazy(() => import("./pages/university-rep/UniRepPartnerships"));
+const UniRepAgencies = lazy(() => import("./pages/university-rep/UniRepAgencies"));
+const UniRepApplications = lazy(() => import("./pages/university-rep/UniRepApplications"));
+const UniRepDocuments = lazy(() => import("./pages/university-rep/UniRepDocuments"));
+const UniRepMessages = lazy(() => import("./pages/university-rep/UniRepMessages"));
+const UniRepAnnouncements = lazy(() => import("./pages/university-rep/UniRepAnnouncements"));
+const UniRepScholarships = lazy(() => import("./pages/university-rep/UniRepScholarships"));
+const UniRepIntakes = lazy(() => import("./pages/university-rep/UniRepIntakes"));
+const UniRepAnalytics = lazy(() => import("./pages/university-rep/UniRepAnalytics"));
+const UniRepNotifications = lazy(() => import("./pages/university-rep/UniRepNotifications"));
+const UniRepReports = lazy(() => import("./pages/university-rep/UniRepReports"));
+const UniRepProfile = lazy(() => import("./pages/university-rep/UniRepProfile"));
+const UniRepSettings = lazy(() => import("./pages/university-rep/UniRepSettings"));
 
-import RecommendationPage from "./pages/dashboards/RecommendationPage";
-import WalletPage from "./pages/dashboards/WalletPage";
-import UniversityPage from "./pages/dashboards/UniversityPage";
-import ScholarshipsPage from "./pages/dashboards/ScholarshipsPage";
-import ApplicationsPage from "./pages/dashboards/ApplicationsPage";
-import DocumentsPage from "./pages/dashboards/DocumentsPage";
-import NotificationsPage from "./pages/dashboards/NotificationsPage";
-import SettingsPage from "./pages/dashboards/SettingsPage";
+const SettingsPage = lazy(() => import("./pages/dashboards/SettingsPage"));
 
 // ── Redesigned Student Portal Pages ──────────────────────────────────────────
-import StudentProfilePage from "./pages/student/StudentProfilePage";
-import AcademicProfilePage from "./pages/student/AcademicProfilePage";
-import StudentDocumentsPage from "./pages/student/StudentDocumentsPage";
-import AIRecommendationsPage from "./pages/student/AIRecommendationsPage";
-import UniversityDiscoveryPage from "./pages/student/UniversityDiscoveryPage";
-import UniversityComparePage from "./pages/student/UniversityComparePage";
-import ScholarshipsSystemPage from "./pages/student/ScholarshipsSystemPage";
-import AdmissionProbabilityPage from "./pages/student/AdmissionProbabilityPage";
-import CostEstimatorPage from "./pages/student/CostEstimatorPage";
-import SopGeneratorPage from "./pages/student/SopGeneratorPage";
-import LorGeneratorPage from "./pages/student/LorGeneratorPage";
-import DirectApplicationsPage from "./pages/student/DirectApplicationsPage";
-import AgencyAssistancePage from "./pages/student/AgencyAssistancePage";
-import ApplicationTrackingPage from "./pages/student/ApplicationTrackingPage";
-import StudentMessagesPage from "./pages/student/StudentMessagesPage";
-import NotificationsCenterPage from "./pages/student/NotificationsCenterPage";
-import CreditsPremiumPage from "./pages/student/CreditsPremiumPage";
-import StudentReportsPage from "./pages/student/StudentReportsPage";
-import StudentChatbotPage from "./pages/student/StudentChatbotPage";
+const StudentProfilePage = lazy(() => import("./pages/student/StudentProfilePage"));
+const AcademicProfilePage = lazy(() => import("./pages/student/AcademicProfilePage"));
+const StudentDocumentsPage = lazy(() => import("./pages/student/StudentDocumentsPage"));
+const AIRecommendationsPage = lazy(() => import("./pages/student/AIRecommendationsPage"));
+const UniversityDiscoveryPage = lazy(() => import("./pages/student/UniversityDiscoveryPage"));
+const UniversityComparePage = lazy(() => import("./pages/student/UniversityComparePage"));
+const ScholarshipsSystemPage = lazy(() => import("./pages/student/ScholarshipsSystemPage"));
+const AdmissionProbabilityPage = lazy(() => import("./pages/student/AdmissionProbabilityPage"));
+const CostEstimatorPage = lazy(() => import("./pages/student/CostEstimatorPage"));
+const SopGeneratorPage = lazy(() => import("./pages/student/SopGeneratorPage"));
+const LorGeneratorPage = lazy(() => import("./pages/student/LorGeneratorPage"));
+const DirectApplicationsPage = lazy(() => import("./pages/student/DirectApplicationsPage"));
+const AgencyAssistancePage = lazy(() => import("./pages/student/AgencyAssistancePage"));
+const ApplicationTrackingPage = lazy(() => import("./pages/student/ApplicationTrackingPage"));
+const StudentMessagesPage = lazy(() => import("./pages/student/StudentMessagesPage"));
+const NotificationsCenterPage = lazy(() => import("./pages/student/NotificationsCenterPage"));
+const CreditsPremiumPage = lazy(() => import("./pages/student/CreditsPremiumPage"));
+const StudentReportsPage = lazy(() => import("./pages/student/StudentReportsPage"));
+const StudentChatbotPage = lazy(() => import("./pages/student/StudentChatbotPage"));
 
-import MarketingLayout from "./components/layout/MarketingLayout";
-import FeaturesPage from "./pages/marketing/FeaturesPage";
-import PricingPage from "./pages/marketing/PricingPage";
-import UniversitySearchPage from "./pages/marketing/UniversitySearchPage";
-import UniversityDetailPage from "./pages/marketing/UniversityDetailPage";
-import AIDocumentPrepPage from "./pages/marketing/AIDocumentPrepPage";
-import AboutUsPage from "./pages/marketing/AboutUsPage";
-import CareersPage from "./pages/marketing/CareersPage";
-import BlogPage from "./pages/marketing/BlogPage";
-import ContactPage from "./pages/marketing/ContactPage";
+const MarketingLayout = lazy(() => import("./components/layout/MarketingLayout"));
+const FeaturesPage = lazy(() => import("./pages/marketing/FeaturesPage"));
+const PricingPage = lazy(() => import("./pages/marketing/PricingPage"));
+const UniversitySearchPage = lazy(() => import("./pages/marketing/UniversitySearchPage"));
+const UniversityDetailPage = lazy(() => import("./pages/marketing/UniversityDetailPage"));
+const AIDocumentPrepPage = lazy(() => import("./pages/marketing/AIDocumentPrepPage"));
+const AboutUsPage = lazy(() => import("./pages/marketing/AboutUsPage"));
+const CareersPage = lazy(() => import("./pages/marketing/CareersPage"));
+const BlogPage = lazy(() => import("./pages/marketing/BlogPage"));
+const ContactPage = lazy(() => import("./pages/marketing/ContactPage"));
+
+function PageLoader() {
+  const { isLight } = useTheme();
+  return (
+    <div className={`min-h-screen flex items-center justify-center ${isLight ? "bg-[#F4F7FB]" : "bg-[#050B1F]"}`}>
+      <div className="flex flex-col items-center gap-3">
+        <div className={`w-9 h-9 rounded-full border-2 border-t-transparent animate-spin ${isLight ? "border-blue-600" : "border-cyan-400"}`} />
+        <span className={`text-xs font-semibold tracking-wider uppercase ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+          Loading...
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Toaster position="top-right" />
-        <Router>
-        <Routes>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AuthProvider>
+          <Toaster position="top-right" />
+          <Router>
+          <Suspense fallback={<PageLoader />}>
+          <Routes>
         <Route path="/" element={<LandingPage />} />
 
         {/* Marketing/Product pages wrapped in MarketingLayout */}
@@ -327,12 +338,16 @@ function App() {
         {/* Catch-all fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
 
         {/* Global 24/7 Chat Widget — visible on all pages */}
-        <ChatWidget />
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
       </Router>
       </AuthProvider>
     </ThemeProvider>
+    </MotionConfig>
   );
 }
 

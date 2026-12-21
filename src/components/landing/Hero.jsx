@@ -25,13 +25,13 @@ function Hero() {
             <div className="flex-1 text-center lg:text-left">
               {/* Badge: AI-POWERED GLOBAL STUDY GUIDANCE */}
               <motion.div
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border mb-6 text-xs sm:text-sm font-bold backdrop-blur-md ${
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border mb-6 text-xs sm:text-sm font-bold ${
                   isLight
-                    ? "bg-white/95 border-sky-200 shadow-sm"
-                    : "bg-[#0B1228]/90 border-cyan-400/35 shadow-[0_0_20px_rgba(6,182,212,0.18)]"
+                    ? "bg-white border-sky-200 shadow-sm"
+                    : "bg-[#0B1228] border-cyan-400/35 shadow-[0_0_20px_rgba(6,182,212,0.18)]"
                 }`}
               >
                 <span className="flex relative h-2.5 w-2.5">
@@ -78,7 +78,7 @@ function Hero() {
                 className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-5"
               >
                 <Link to="/register" className="w-full sm:w-auto">
-                  <button className={`w-full sm:w-auto flex justify-center items-center gap-2.5 px-8 py-4 rounded-xl text-white font-bold text-base md:text-lg hover:-translate-y-0.5 transition-all cursor-pointer ${
+                  <button className={`w-full sm:w-auto flex justify-center items-center gap-2.5 px-8 py-4 rounded-xl text-white font-bold text-base md:text-lg hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 ease-out cursor-pointer ${
                     isLight
                       ? "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] hover:shadow-[0_14px_28px_-6px_rgba(37,99,235,0.55)]"
                       : "bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.6)]"
@@ -88,10 +88,10 @@ function Hero() {
                   </button>
                 </Link>
                 <Link to="/university-search" className="w-full sm:w-auto">
-                  <button className={`w-full sm:w-auto flex justify-center items-center gap-2 px-8 py-4 rounded-xl border font-semibold text-base md:text-lg transition-all hover:-translate-y-0.5 cursor-pointer backdrop-blur-md ${
+                  <button className={`w-full sm:w-auto flex justify-center items-center gap-2 px-8 py-4 rounded-xl border font-semibold text-base md:text-lg transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 cursor-pointer ${
                     isLight
-                      ? "bg-white/95 border-slate-300 hover:border-blue-400 text-slate-800 hover:bg-slate-50 shadow-sm"
-                      : "bg-[#0B1228]/80 border-slate-700/70 hover:border-cyan-400/40 text-white hover:bg-slate-800/60"
+                      ? "bg-white border-slate-300 hover:border-blue-400 text-slate-800 hover:bg-slate-50 shadow-sm"
+                      : "bg-[#0B1228] border-slate-700/70 hover:border-cyan-400/40 text-white hover:bg-slate-800/60"
                   }`}>
                     <Compass className={`w-5 h-5 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />
                     <span>Explore Universities</span>
@@ -161,23 +161,16 @@ function Hero() {
 
             {/* ── Right Column: Authentic Admify AI Study Match Preview ── */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 20 }}
+              initial={{ opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="flex-1 w-full max-w-lg relative mt-6 lg:mt-0"
             >
-              {/* Radial Glow behind Card */}
-              <div className={`absolute -inset-4 blur-3xl rounded-3xl pointer-events-none ${
-                isLight
-                  ? "bg-gradient-to-r from-sky-200/50 via-blue-100/40 to-indigo-200/40 opacity-90"
-                  : "bg-gradient-to-r from-blue-600/20 via-cyan-500/20 to-purple-600/20 opacity-75"
-              }`} />
-
               {/* Card Container */}
-              <div className={`relative rounded-3xl p-6 sm:p-7 border backdrop-blur-2xl ${
+              <div className={`relative rounded-3xl p-6 sm:p-7 border ${
                 isLight
-                  ? "bg-white/95 border-slate-200/90 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)]"
-                  : "bg-[#0B1228]/95 border-cyan-500/30 shadow-[0_0_40px_rgba(0,0,0,0.8)]"
+                  ? "bg-white border-slate-200/90 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)]"
+                  : "bg-[#0B1228] border-cyan-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
               }`}>
                 {/* Header: AI Study Match & Live Pulse */}
                 <div className="flex items-center justify-between pb-5 border-b border-slate-800/80 mb-5">
@@ -296,7 +289,7 @@ function Hero() {
       </section>
 
       {/* ── Trust / University Discovery Strip ── */}
-      <section className={`py-10 border-y relative z-10 backdrop-blur-md ${isLight ? "border-slate-200 bg-white/85" : "border-slate-800/70 bg-[#07142D]/70"}`}>
+      <section className={`py-10 border-y relative z-10 ${isLight ? "border-slate-200 bg-white" : "border-slate-800/70 bg-[#07142D]"}`}>
         <div className="container mx-auto px-6 text-center">
           <p className={`text-xs font-extrabold mb-8 uppercase tracking-[0.25em] ${isLight ? "text-blue-600" : "text-cyan-400/90"}`}>
             Explore Universities Around the World

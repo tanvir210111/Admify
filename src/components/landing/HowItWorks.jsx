@@ -33,10 +33,10 @@ const steps = [
 function HowItWorks() {
   const { isLight } = useTheme();
   return (
-    <section className={`py-24 md:py-32 relative z-10 border-y backdrop-blur-md ${
+    <section className={`py-24 md:py-32 relative z-10 border-y ${
       isLight
         ? "bg-white border-slate-200"
-        : "bg-[#07142D]/80 border-slate-800/80"
+        : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
@@ -90,14 +90,14 @@ function HowItWorks() {
           {steps.map((item, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: i * 0.12, duration: 0.6 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: i * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-10 text-center group flex flex-col items-center"
             >
               {/* Node Badge with Step number */}
-              <div className={`w-24 h-24 rounded-3xl border-2 flex flex-col items-center justify-center mb-6 relative transition-all duration-300 ${
+              <div className={`w-24 h-24 rounded-3xl border-2 flex flex-col items-center justify-center mb-6 relative transition-[border-color,background-color,box-shadow] duration-200 ease-out ${
                 isLight
                   ? "bg-[#F8FAFC] border-slate-200 shadow-sm group-hover:border-blue-500 group-hover:bg-white group-hover:shadow-[0_12px_28px_-6px_rgba(37,99,235,0.2)]"
                   : "bg-[#0B1228] border-slate-700/80 shadow-xl group-hover:border-cyan-400/70 group-hover:shadow-[0_0_25px_rgba(34,211,238,0.3)]"

@@ -27,50 +27,21 @@ function AuthLayout({ children, title, subtitle }) {
         <ThemeToggle />
       </div>
       {" "}
-      {/* Animated Background */}{" "}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        {" "}
-        <motion.div
-          animate={{ x: [0, 40, 0], y: [0, -50, 0] }}
-          transition={{ repeat: Infinity, duration: 25, ease: "linear" }}
-          className={`absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full blur-[120px] ${isLight ? "bg-sky-200/45" : "bg-primary-900/20"}`}
-        />{" "}
-        <motion.div
-          animate={{ x: [0, -40, 0], y: [0, 50, 0] }}
-          transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-          className={`absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] rounded-full blur-[120px] ${isLight ? "bg-indigo-200/40" : "bg-blue-900/20"}`}
-        />{" "}
-        <div className={`absolute inset-0 bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_20%,transparent_100%)] pointer-events-none ${isLight ? "bg-[linear-gradient(rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.035)_1px,transparent_1px)]" : "bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)]"}`} />{" "}
-        {/* Floating Glowing Particles */}{" "}
-        {!isLight && particles.map((p) => (
-          <motion.div
-            key={p.id}
-            animate={{
-              y: [0, -30, 0],
-              x: [0, p.id % 2 === 0 ? 15 : -15, 0],
-              opacity: [0.1, 0.8, 0.1],
-              scale: [1, 1.5, 1],
-            }}
-            transition={{
-              duration: p.duration,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: p.delay,
-            }}
-            className={`absolute rounded-full blur-[1px] ${p.color}`}
-            style={{
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              top: `${p.top}%`,
-              left: `${p.left}%`,
-            }}
-          />
-        ))}{" "}
-      </div>{" "}
+      {/* Animated Background (lightweight GPU radial gradients, zero blur filter lag) */}
+      <div
+        className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
+        style={{
+          backgroundImage: isLight
+            ? "radial-gradient(50% 50% at 10% 10%, rgba(186, 230, 253, 0.5) 0%, transparent 70%), radial-gradient(45% 45% at 90% 90%, rgba(199, 210, 254, 0.45) 0%, transparent 70%)"
+            : "radial-gradient(50% 50% at 10% 10%, rgba(109, 40, 217, 0.16) 0%, transparent 70%), radial-gradient(45% 45% at 90% 90%, rgba(30, 58, 138, 0.18) 0%, transparent 70%)",
+        }}
+      >
+        <div className={`absolute inset-0 bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,#000_20%,transparent_100%)] pointer-events-none ${isLight ? "bg-[linear-gradient(rgba(15,23,42,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.035)_1px,transparent_1px)]" : "bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)]"}`} />
+      </div>
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-md relative z-10"
       >
         {" "}

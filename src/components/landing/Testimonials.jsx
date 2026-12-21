@@ -42,8 +42,8 @@ const testimonials = [
 function Testimonials() {
   const { isLight } = useTheme();
   return (
-    <section className={`py-24 md:py-32 relative z-10 border-y backdrop-blur-md ${
-      isLight ? "bg-white border-slate-200" : "bg-[#07142D]/80 border-slate-800/80"
+    <section className={`py-24 md:py-32 relative z-10 border-y ${
+      isLight ? "bg-white border-slate-200" : "bg-[#07142D] border-slate-800/80"
     }`}>
       <div className="container mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
@@ -81,12 +81,12 @@ function Testimonials() {
           {testimonials.map((t, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 25 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: i * 0.1, duration: 0.5 }}
-              whileHover={{ y: -6 }}
-              className={`p-7 sm:p-8 rounded-3xl relative border transition-all duration-300 flex flex-col justify-between ${
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: i * 0.05, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -4 }}
+              className={`p-7 sm:p-8 rounded-3xl relative border transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out flex flex-col justify-between ${
                 isLight
                   ? "bg-[#F8FAFC] border-slate-200 hover:bg-white hover:border-blue-300 hover:shadow-[0_14px_32px_-8px_rgba(37,99,235,0.12)]"
                   : "bg-[#0B1228] border-slate-800/80 hover:border-cyan-400/40 hover:shadow-[0_0_25px_rgba(6,182,212,0.15)]"

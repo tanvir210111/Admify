@@ -22,11 +22,7 @@ function AirplaneSilhouette({ size = 20, className = "", style = {} }) {
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}
-      style={{
-        filter:
-          "drop-shadow(0 0 6px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.8))",
-        ...style,
-      }}
+      style={style}
     >
       <path d="M12 1.5 C12.6 1.5 13.2 2.2 13.2 4.2 L13.2 9.2 L22.5 14.2 L22.5 16.2 L13.2 13.6 L13.2 18.2 L16.5 20.8 L16.5 22.4 L12 21.4 L7.5 22.4 L7.5 20.8 L10.8 18.2 L10.8 13.6 L1.5 16.2 L1.5 14.2 L10.8 9.2 L10.8 4.2 C10.8 2.2 11.4 1.5 12 1.5 Z" />
     </svg>
@@ -288,18 +284,18 @@ export default function GlobalJourneyIntro({ onComplete }) {
       {phase < 4 && (
         <motion.div
           key="map-scene"
-          initial={{ opacity: 1, filter: "blur(0px)" }}
+          initial={{ opacity: 1 }}
           animate={{
             opacity: phase === 5 ? 0 : 1,
-            scale: phase === 5 ? 1.025 : 1,
-            filter: phase === 5 ? "blur(8px)" : "blur(0px)",
+            scale: phase === 5 ? 1.02 : 1,
           }}
-          exit={{ opacity: 0, scale: 1.01 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
           className="fixed inset-0 h-screen h-[100dvh] w-screen flex flex-col md:flex-row items-stretch justify-between overflow-hidden select-none bg-[#020614] z-[9999]"
           style={{
             fontFamily:
               "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif",
+            willChange: "opacity, transform",
           }}
         >
       {/* ── Realistic Space & Atmospheric Background ── */}
@@ -312,9 +308,6 @@ export default function GlobalJourneyIntro({ onComplete }) {
               "radial-gradient(ellipse at 60% 48%, #08132D 0%, #03081A 55%, #01030D 100%)",
           }}
         />
-
-        {/* Atmospheric Cyan Glow behind World Map */}
-        <div className="absolute top-1/2 left-2/3 -translate-x-1/2 -translate-y-1/2 w-[65rem] h-[36rem] bg-blue-600/5 rounded-full blur-[140px] pointer-events-none" />
 
         {/* Starfield */}
         {[...Array(isMobile ? 14 : 28)].map((_, i) => (
@@ -543,9 +536,6 @@ export default function GlobalJourneyIntro({ onComplete }) {
                 strokeWidth="0.8"
                 strokeLinejoin="round"
                 strokeLinecap="round"
-                style={{
-                  filter: "drop-shadow(0 0 6px rgba(56, 189, 248, 0.45))",
-                }}
               />
             </motion.g>
 

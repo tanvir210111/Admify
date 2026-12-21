@@ -12,15 +12,15 @@ export default function FinalCTA() {
         ? "bg-white border-slate-200"
         : "bg-[#050B1F] border-slate-800/80"
     }`}>
-      {/* Background Horizon Glow & Earth Curvature Silhouette */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-[80rem] h-[22rem] bg-gradient-to-t rounded-t-full blur-3xl ${
-          isLight ? "from-sky-100/70 via-blue-50/40 to-transparent" : "from-cyan-500/10 via-blue-600/5 to-transparent"
-        }`} />
-        <div className={`absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40rem] h-[16rem] rounded-full blur-[120px] ${
-          isLight ? "bg-indigo-100/50" : "bg-purple-600/10"
-        }`} />
-      </div>
+      {/* Background Horizon Wash (zero heavy Gaussian blur) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: isLight
+            ? "radial-gradient(60% 60% at 50% 95%, rgba(186, 230, 253, 0.55) 0%, transparent 70%), radial-gradient(45% 40% at 50% 35%, rgba(199, 210, 254, 0.35) 0%, transparent 70%)"
+            : "radial-gradient(60% 60% at 50% 95%, rgba(6, 182, 212, 0.12) 0%, transparent 70%), radial-gradient(45% 40% at 50% 35%, rgba(147, 51, 234, 0.1) 0%, transparent 70%)",
+        }}
+      />
 
       <div className="container mx-auto px-6 relative z-10 text-center max-w-4xl">
         <motion.div
@@ -79,7 +79,7 @@ export default function FinalCTA() {
           </Link>
 
           <Link to="/university-search" className="w-full sm:w-auto">
-            <button className={`w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 rounded-xl border font-semibold text-base md:text-lg transition-all hover:-translate-y-0.5 cursor-pointer backdrop-blur-md ${
+            <button className={`w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 rounded-xl border font-semibold text-base md:text-lg transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 cursor-pointer ${
               isLight
                 ? "bg-white border-slate-300 hover:border-blue-400 text-slate-800 hover:bg-slate-50 shadow-sm"
                 : "bg-[#0B1228] border-slate-700/80 hover:border-cyan-400/40 text-white hover:bg-slate-800/60"

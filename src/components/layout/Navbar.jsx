@@ -15,14 +15,14 @@ function Navbar() {
   }, [scrollY]);
   return (
     <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 px-6 flex justify-between items-center transition-all duration-300 ${
+      initial={{ y: -64, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className={`fixed top-0 left-0 right-0 z-50 px-6 flex justify-between items-center transition-[background-color,padding,box-shadow,border-color] duration-200 ease-out ${
         scrolled
           ? isLight
-            ? "bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm py-3"
-            : "glass bg-slate-950 border-b border-slate-700/50 shadow-lg shadow-black/20 py-3"
+            ? "bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm py-3"
+            : "bg-slate-950/95 backdrop-blur-md border-b border-slate-800 shadow-lg shadow-black/20 py-3"
           : "bg-transparent py-5"
       }`}
     >
@@ -89,7 +89,7 @@ function Navbar() {
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className={`px-5 py-2 rounded-xl font-bold transition-all text-sm md:text-base cursor-pointer ${
+              className={`px-5 py-2 rounded-xl font-bold transition-[background-color,box-shadow,transform] duration-200 ease-out text-sm md:text-base cursor-pointer ${
                 isLight
                   ? "bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
                   : "bg-primary-600 text-white shadow-[0_0_15px_rgba(124,58,237,0.4)] hover:shadow-[0_0_25px_rgba(124,58,237,0.6)] border border-primary-500/50"

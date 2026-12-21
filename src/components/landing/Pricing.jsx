@@ -107,11 +107,11 @@ function Pricing() {
           {packages.map((pkg, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: i * 0.12, duration: 0.5 }}
-              className={`relative flex flex-col h-full rounded-3xl p-7 sm:p-8 transition-all duration-300 ${
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ delay: i * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className={`relative flex flex-col h-full rounded-3xl p-7 sm:p-8 transition-[transform,border-color,box-shadow] duration-200 ease-out ${
                 isLight
                   ? pkg.popular
                     ? "bg-white border-2 border-indigo-500 shadow-[0_24px_50px_-14px_rgba(79,70,229,0.18)] lg:-translate-y-3 z-10"
