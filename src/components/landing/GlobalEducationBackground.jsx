@@ -31,7 +31,7 @@ function GlobalEducationBackground() {
   if (isLight) {
     return (
       <div
-        className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-white"
+        className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-[#F3F4F6]"
         style={{ contain: "strict", transform: "translateZ(0)" }}
       >
         {/* Subtle Vibrant Ambient Daylight Washes on Pure White */}
