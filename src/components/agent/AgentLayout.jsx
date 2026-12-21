@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Outlet, NavLink, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
 import { AgentBadgeProvider, useAgentBadges, formatBadgeCount } from "../../context/AgentBadgeContext";
@@ -24,7 +25,6 @@ import {
   Menu,
   X,
   ChevronDown,
-  Clock,
   CheckCircle2,
 } from "lucide-react";
 
@@ -47,9 +47,9 @@ const NAV = [
 
 function AgentLayoutContent() {
   const { user, signOut } = useAuth();
+  const { isLight } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const { sidebarCounts } = useAgentBadges();
   const navigate = useNavigate();
@@ -60,7 +60,6 @@ function AgentLayoutContent() {
       try {
         const data = await api.get("/api/agent/notifications");
         if (data?.success && Array.isArray(data.data?.notifications)) {
-          setNotifications(data.data.notifications);
           setUnreadCount(data.data.notifications.filter((n) => !n.read).length);
         }
       } catch (err) {

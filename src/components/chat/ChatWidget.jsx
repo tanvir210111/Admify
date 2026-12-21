@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useDragControls } from "framer-motion";
 import {
@@ -6,14 +6,10 @@ import {
   MessageCircle,
   Send,
   Bot,
-  User,
   Sparkles,
-  Phone,
-  Mail,
   Clock,
   CheckCheck,
   Circle,
-  AlertCircle,
   Headphones,
   ArrowRight,
   ArrowLeft,
@@ -21,7 +17,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { api } from "../../services/api";
-import { initVisitorSocket, getVisitorSocket } from "../../lib/socket";
+import { initVisitorSocket } from "../../lib/socket";
 import SafeMarkdown from "./SafeMarkdown";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -90,7 +86,7 @@ function AgentTypingIndicator() {
   );
 }
 
-function MessageBubble({ msg, mode, onEscalateLive }) {
+function MessageBubble({ msg, onEscalateLive }) {
   const isUser = msg.from === "user" || msg.sender === "visitor";
   const isAI = msg.from === "ai" || msg.sender === "ai";
   const isSystem = msg.from === "system" || msg.sender === "system";
@@ -330,7 +326,9 @@ function ChatWidgetContent() {
           setAiCount(res.aiMessageCount || 4);
         }
       }
-    } catch {}
+    } catch {
+      // History fetch optional
+    }
   }, []);
 
   useEffect(() => {
@@ -429,7 +427,7 @@ function ChatWidgetContent() {
           sessionId: token,
           text,
         });
-      } catch (err) {
+      } catch {
         toast.error("Failed to deliver message to support desk.");
       }
     }
@@ -440,12 +438,6 @@ function ChatWidgetContent() {
       e.preventDefault();
       sendMessage();
     }
-  };
-
-  const switchMode = (newMode) => {
-    if (newMode === mode) return;
-    setMode(newMode);
-    setIsTyping(false);
   };
 
   // ── Live Agent Intake Form Submission ─────────────────────────────────────
@@ -877,7 +869,9 @@ export default function ChatWidget() {
       try {
         const seen = sessionStorage.getItem("admify_intro_seen") === "true";
         if (seen) setIntroActive(false);
-      } catch {}
+      } catch {
+        // Storage unavailable
+      }
     };
 
     const handleIntroEnd = () => setIntroActive(false);

@@ -1,7 +1,6 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Check, Zap, Sparkles, Coins, ArrowRight } from "lucide-react";
+import { Check, Zap, Coins, ArrowRight } from "lucide-react";
 import { CREDIT_PACKAGES, formatBDT } from "../../utils/creditConstants";
 import { useTheme } from "../../context/ThemeContext";
 

@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense } from "react";
+import { useState, lazy, Suspense } from "react";
 import { AnimatePresence } from "framer-motion";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -31,7 +31,9 @@ function LandingPage() {
     try {
       sessionStorage.setItem("admify_intro_seen", "true");
       window.dispatchEvent(new Event("admify_intro_finished"));
-    } catch {}
+    } catch {
+      // Storage unavailable
+    }
     setShowIntro(false);
   };
 

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "react-hot-toast";
@@ -18,8 +18,6 @@ const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 
 const DashboardLayout = lazy(() => import("./components/layout/DashboardLayout"));
 const StudentDashboard = lazy(() => import("./pages/dashboards/StudentDashboard"));
-const AgentDashboard = lazy(() => import("./pages/dashboards/AgentDashboard"));
-const AdminDashboard = lazy(() => import("./pages/dashboards/AdminDashboard"));
 
 // ── Agency Portal Layout and Page Imports ───────────────────────────────────
 const AgencyLayout = lazy(() => import("./components/agency/AgencyLayout"));

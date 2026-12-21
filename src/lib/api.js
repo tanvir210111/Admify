@@ -114,7 +114,8 @@ export async function apiRequest(endpoint, options = {}) {
   } catch (err) {
     if (err.name === 'TypeError' && err.message.includes('fetch')) {
       throw new Error(
-        `Unable to reach backend API at ${url}. Please verify that the API server is running and CORS is configured.`
+        `Unable to reach backend API at ${url}. Please verify that the API server is running and CORS is configured.`,
+        { cause: err }
       );
     }
     throw err;

@@ -1,4 +1,3 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { Star, Quote, Award } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";

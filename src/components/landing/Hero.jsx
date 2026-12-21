@@ -1,4 +1,3 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
@@ -7,7 +6,6 @@ import {
   Globe2,
   GraduationCap,
   Building2,
-  CheckCircle2,
   Plane,
   Compass,
 } from "lucide-react";

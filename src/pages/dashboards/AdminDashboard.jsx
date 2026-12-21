@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 import {
   LayoutDashboard, Users, UserCheck, Building2, Award, FileCheck,
   Sparkles, FileText, Wallet, CreditCard, Bell, BarChart3, Settings,
-  LogOut, Search, ChevronDown, TrendingUp, TrendingDown, Globe,
-  AlertTriangle, CheckCircle2, XCircle, Clock, Cpu, Activity,
+  LogOut, Search, ChevronDown, TrendingUp,
+  CheckCircle2, Activity,
   Server, Database, Plus, Download, Eye, MoreHorizontal, Filter,
   ShieldCheck, Zap, Target, GraduationCap, BookOpen, Star,
   ArrowUpRight, ArrowDownRight, RefreshCw, ChevronRight, X, Menu,
@@ -311,7 +311,6 @@ function AdminHeader({ onMenuClick }) {
 export default function AdminDashboard() {
   const [activeNav, setActiveNav] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [logFilter, setLogFilter] = useState("ALL");
 
   return (
     <div className="flex min-h-screen" style={{ background: "#050b1f", fontFamily: "'Inter', sans-serif" }}>

@@ -1,26 +1,9 @@
-import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import ThemeToggle from "../ui/ThemeToggle";
 import { useTheme } from "../../context/ThemeContext";
 function AuthLayout({ children, title, subtitle }) {
   const { isLight } = useTheme();
-  const particles = useMemo(() => {
-    return Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      size: Math.random() * 6 + 2,
-      top: Math.random() * 100,
-      left: Math.random() * 100,
-      duration: Math.random() * 4 + 3,
-      delay: Math.random() * 2,
-      color:
-        i % 3 === 0
-          ? "bg-primary-400"
-          : i % 3 === 1
-            ? "bg-blue-400"
-            : "bg-purple-400",
-    }));
-  }, []);
   return (
     <div className={`min-h-screen flex items-center justify-center p-4 md:p-6 relative overflow-hidden font-sans transition-colors duration-300 ${isLight ? "bg-[#F4F7FB]" : "bg-slate-950"}`}>
       <div className="fixed top-4 right-4 z-50">

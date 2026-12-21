@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import {
@@ -7,7 +7,6 @@ import {
   WORLD_LAND_PATH,
   BANGLADESH_BORDER_PATH,
   CITY_LIGHTS,
-  DESTINATION_COUNTRY_PATHS,
   getFlightArc,
 } from "./worldMapData";
 import CountryFlagPatterns from "./CountryFlagPatterns";
@@ -72,6 +71,7 @@ export default function GlobalJourneyIntro({ onComplete }) {
   const [phase, setPhase] = useState(1);
   const [flightsProgress, setFlightsProgress] = useState({}); // { [destId]: progress 0 to 1 }
   const [landedDestinations, setLandedDestinations] = useState({}); // { [destId]: boolean }
+  const [airplaneTransforms, setAirplaneTransforms] = useState([]);
   const [isMobile, setIsMobile] = useState(false);
 
   const pathRefs = useRef({});
@@ -116,17 +116,19 @@ export default function GlobalJourneyIntro({ onComplete }) {
   }, [landedDestinations]);
 
   // Handle Skip Intro
-  const handleSkip = () => {
+  const handleSkip = useCallback(() => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     try {
       sessionStorage.setItem("admify_intro_seen", "true");
       window.dispatchEvent(new Event("admify_intro_finished"));
-    } catch (e) {}
+    } catch {
+      // Storage unavailable
+    }
     setPhase(5);
     setTimeout(() => {
       if (onComplete) onComplete();
     }, 450);
-  };
+  }, [onComplete]);
 
   // Phase Orchestration
   useEffect(() => {
@@ -160,7 +162,7 @@ export default function GlobalJourneyIntro({ onComplete }) {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, []);
+  }, [handleSkip]);
 
   // SIMULTANEOUS FLIGHT ANIMATION LOOP (All 20 planes move concurrently)
   useEffect(() => {
@@ -178,6 +180,7 @@ export default function GlobalJourneyIntro({ onComplete }) {
       const elapsed = now - flightStartTimeRef.current;
       const newProgress = {};
       const newLanded = {};
+      const planes = [];
       let allLanded = true;
 
       DESTINATIONS.forEach((dest) => {
@@ -197,10 +200,43 @@ export default function GlobalJourneyIntro({ onComplete }) {
         } else {
           allLanded = false;
         }
+
+        const path = pathRefs.current[dest.id];
+        if (path && eased > 0) {
+          try {
+            let totalLen = pathLengthsRef.current[dest.id];
+            if (!totalLen) {
+              totalLen = path.getTotalLength();
+              pathLengthsRef.current[dest.id] = totalLen;
+            }
+            const curDist = Math.max(0, Math.min(totalLen, eased * totalLen));
+            const p1 = path.getPointAtLength(curDist);
+            const p2 = path.getPointAtLength(Math.min(totalLen, curDist + 2));
+            const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI) + 90;
+            planes.push({
+              id: dest.id,
+              name: dest.name,
+              x: p1.x,
+              y: p1.y,
+              angle,
+              scale:
+                eased < 0.08
+                  ? 0.7 + eased * 3.75
+                  : eased > 0.9
+                  ? 1.0 - (eased - 0.9) * 1.5
+                  : 1.0,
+              opacity: eased < 0.04 ? eased * 25 : 1,
+              isLanded: eased >= 1,
+            });
+          } catch {
+            // SVG path measurement skipped
+          }
+        }
       });
 
       setFlightsProgress(newProgress);
       setLandedDestinations(newLanded);
+      setAirplaneTransforms(planes);
 
       if (allLanded) {
         // All airplanes have reached their destination countries!
@@ -225,59 +261,14 @@ export default function GlobalJourneyIntro({ onComplete }) {
     try {
       sessionStorage.setItem("admify_intro_seen", "true");
       window.dispatchEvent(new Event("admify_intro_finished"));
-    } catch (e) {}
+    } catch {
+      // Storage unavailable
+    }
     setPhase(5);
     setTimeout(() => {
       if (onComplete) onComplete();
     }, 450);
   };
-
-  // Compute position and rotation for ALL 20 airplanes
-  const airplaneTransforms = useMemo(() => {
-    if (phase !== 3) return [];
-
-    const planes = [];
-
-    DESTINATIONS.forEach((dest) => {
-      const progress = flightsProgress[dest.id] || 0;
-      if (progress <= 0) return;
-
-      const path = pathRefs.current[dest.id];
-      if (!path) return;
-
-      try {
-        let totalLen = pathLengthsRef.current[dest.id];
-        if (!totalLen) {
-          totalLen = path.getTotalLength();
-          pathLengthsRef.current[dest.id] = totalLen;
-        }
-
-        const curDist = Math.max(0, Math.min(totalLen, progress * totalLen));
-        const p1 = path.getPointAtLength(curDist);
-        const p2 = path.getPointAtLength(Math.min(totalLen, curDist + 2));
-        // +90 degrees aligns aircraft nose with tangent path
-        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI) + 90;
-
-        planes.push({
-          id: dest.id,
-          name: dest.name,
-          x: p1.x,
-          y: p1.y,
-          angle: angle,
-          scale:
-            progress < 0.08
-              ? 0.7 + progress * 3.75
-              : progress > 0.90
-              ? 1.0 - (progress - 0.90) * 1.5 // gentle touch-down slowdown
-              : 1.0,
-          opacity: progress < 0.04 ? progress * 25 : 1, // Plane stays visible all the way to destination!
-          isLanded: progress >= 1,
-        });
-      } catch (e) {}
-    });
-
-    return planes;
-  }, [phase, flightsProgress]);
 
   return (
     <AnimatePresence>
@@ -632,10 +623,9 @@ export default function GlobalJourneyIntro({ onComplete }) {
                           stroke="url(#activeFlightTrail)"
                           strokeWidth="2.2"
                           strokeLinecap="round"
-                          strokeDasharray={pathLengthsRef.current[dest.id] || 1000}
-                          strokeDashoffset={
-                            (pathLengthsRef.current[dest.id] || 1000) * (1 - progress)
-                          }
+                          pathLength="100"
+                          strokeDasharray="100"
+                          strokeDashoffset={100 * (1 - progress)}
                           filter="url(#routeGlow)"
                         />
                       )}

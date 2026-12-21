@@ -1,6 +1,4 @@
-import React from "react";
-
-export const FLAG_BADGES = [
+const FLAG_BADGES = [
   { id: "uk", name: "United Kingdom" },
   { id: "ca", name: "Canada" },
   { id: "us", name: "United States" },

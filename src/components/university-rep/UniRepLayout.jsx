@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
 import {
@@ -31,10 +32,7 @@ import {
   X,
   ChevronDown,
   ShieldCheck,
-  Globe,
   MapPin,
-  Clock,
-  CheckCircle2,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -58,6 +56,7 @@ const NAV_ITEMS = [
 
 function UniRepLayoutContent() {
   const { user, signOut } = useAuth();
+  const { isLight } = useTheme();
   const { sidebarCounts } = useUniRepBadges();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);

@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { Globe, Mail, MessageCircle, ArrowRight } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";

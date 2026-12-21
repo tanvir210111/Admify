@@ -1,14 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { AdminBadgeProvider, useAdminBadges } from "../../context/AdminBadgeContext";
+import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
 import {
-  LayoutDashboard, Users, UserCheck, Headphones, Building2, Award,
-  FileCheck, Sparkles, FileText, Wallet, CreditCard, Bell, BarChart3,
-  Settings, LogOut, Search, ChevronDown, Menu, X, Activity, Server,
+  LayoutDashboard, Users, UserCheck, Building2, Award,
+  FileCheck, Sparkles, Wallet, CreditCard, Bell,
+  Settings, LogOut, Search, ChevronDown, Menu, X,
   ShieldCheck, Tag, Globe, MessageSquare, AlertCircle, ShieldAlert,
   Handshake, UserPlus,
 } from "lucide-react";
@@ -41,6 +42,7 @@ const NAV = [
 function AdminLayoutInner() {
   const { user, signOut } = useAuth();
   const { sidebarCounts, formatBadgeCount } = useAdminBadges();
+  const { isLight } = useTheme();
   const location = useLocation();
   const isSupportPage = location.pathname.startsWith("/admin/support");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -72,8 +74,6 @@ function AdminLayoutInner() {
   // Global search debouncing
   useEffect(() => {
     if (!search.trim() || search.trim().length < 2) {
-      setSearchResults([]);
-      setShowSearchDropdown(false);
       return;
     }
 

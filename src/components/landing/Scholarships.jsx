@@ -1,7 +1,6 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Award, GraduationCap, ArrowRight, Sparkles, Calendar, CheckCircle2 } from "lucide-react";
+import { Award, GraduationCap, ArrowRight, Sparkles, Calendar } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
 const scholarships = [

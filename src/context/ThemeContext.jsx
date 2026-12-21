@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext({
   theme: "light",
@@ -36,7 +36,9 @@ export function ThemeProvider({ children }) {
     applyHtmlThemeClass(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {}
+    } catch {
+      // Storage unavailable
+    }
   };
 
   const toggleTheme = () => {
@@ -57,6 +59,7 @@ export function ThemeProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
   return useContext(ThemeContext);
 }
