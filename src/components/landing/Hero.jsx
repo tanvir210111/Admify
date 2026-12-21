@@ -12,6 +12,18 @@ import {
 import AnimatedCounter from "../ui/AnimatedCounter";
 import { useTheme } from "../../context/ThemeContext";
 
+const TRUST_UNIVERSITIES = [
+  { code: "US", name: "Stanford University", style: "font-serif font-bold tracking-wide" },
+  { code: "UK", name: "University of Oxford", style: "font-serif font-bold tracking-wide" },
+  { code: "CH", name: "ETH Zürich", style: "font-sans font-bold tracking-wide" },
+  { code: "CA", name: "University of Toronto", style: "font-sans font-bold tracking-wide" },
+  { code: "US", name: "MIT", style: "font-sans font-black tracking-tight" },
+  { code: "DE", name: "TU Munich", style: "font-sans font-bold tracking-wide" },
+  { code: "IT", name: "Politecnico di Milano", style: "font-serif font-bold tracking-wide" },
+  { code: "AU", name: "University of Melbourne", style: "font-sans font-bold tracking-wide" },
+  { code: "JP", name: "University of Tokyo", style: "font-serif font-bold tracking-wide" },
+];
+
 function Hero() {
   const { isLight } = useTheme();
   return (
@@ -300,29 +312,51 @@ function Hero() {
         </div>
       </section>
 
-      {/* ── Trust / University Discovery Strip ── */}
-      <section className={`py-10 border-y relative z-10 ${isLight ? "border-slate-300 bg-[#E2EBF5]" : "border-slate-800/70 bg-[#07142D]"}`}>
+      {/* ── Trust / University Discovery Strip (Seamless Left -> Right Loop) ── */}
+      <section className={`py-10 border-y relative z-10 overflow-hidden ${isLight ? "border-slate-300 bg-[#E2EBF5]" : "border-slate-800/70 bg-[#07142D]"}`}>
         <div className="container mx-auto px-6 text-center">
-          <p className={`text-xs font-extrabold mb-8 uppercase tracking-[0.25em] ${isLight ? "text-blue-600" : "text-cyan-400/90"}`}>
+          <p className={`text-xs font-extrabold mb-7 uppercase tracking-[0.25em] ${isLight ? "text-blue-700" : "text-cyan-400/90"}`}>
             Explore Universities Around the World
           </p>
+        </div>
 
-          <div className={`flex flex-wrap justify-center items-center gap-8 sm:gap-14 md:gap-20 ${isLight ? "text-slate-700" : "text-slate-300"}`}>
-            <div className={`flex items-center gap-2.5 font-serif font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
-              <span className="text-sm">🇺🇸</span> Stanford University
-            </div>
-            <div className={`flex items-center gap-2.5 font-serif font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
-              <span className="text-sm">🇬🇧</span> University of Oxford
-            </div>
-            <div className={`flex items-center gap-2.5 font-sans font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
-              <span className="text-sm">🇨🇭</span> ETH Zürich
-            </div>
-            <div className={`flex items-center gap-2.5 font-sans font-bold text-lg sm:text-xl tracking-wide opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
-              <span className="text-sm">🇨🇦</span> University of Toronto
-            </div>
-            <div className={`flex items-center gap-2.5 font-sans font-black text-lg sm:text-xl tracking-tight opacity-80 hover:opacity-100 transition-opacity cursor-default ${isLight ? "hover:text-slate-900" : "hover:text-white"}`}>
-              <span className="text-sm">🇺🇸</span> MIT
-            </div>
+        <div
+          className="admify-marquee-wrapper relative w-full overflow-hidden select-none"
+          style={{
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
+            maskImage: "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
+          }}
+        >
+          <div className="admify-marquee-ltr">
+            {[0, 1].map((dupIndex) => (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1}
+                className={`flex items-center shrink-0 gap-10 sm:gap-14 md:gap-16 pr-10 sm:pr-14 md:pr-16 ${
+                  isLight ? "text-slate-800" : "text-slate-300"
+                }`}
+              >
+                {TRUST_UNIVERSITIES.map((uni, idx) => (
+                  <div
+                    key={`${dupIndex}-${idx}`}
+                    className={`flex items-center gap-2.5 text-base sm:text-lg md:text-xl whitespace-nowrap opacity-85 hover:opacity-100 transition-opacity cursor-default ${uni.style} ${
+                      isLight ? "hover:text-slate-950" : "hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-sans font-extrabold tracking-wider border ${
+                        isLight
+                          ? "bg-[#D1DFEF] border-slate-300 text-blue-800"
+                          : "bg-cyan-500/15 border-cyan-500/30 text-cyan-300"
+                      }`}
+                    >
+                      {uni.code}
+                    </span>
+                    <span>{uni.name}</span>
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </section>
