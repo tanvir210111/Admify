@@ -51,7 +51,7 @@ function LandingPage() {
 
       <div className={`min-h-screen font-sans relative transition-colors duration-300 ${
         isLight
-          ? "bg-[#E6EEF8] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900"
+          ? "bg-[#D7E1EE] text-slate-900 selection:bg-blue-500/20 selection:text-blue-950"
           : "bg-[#050B1F] text-slate-200 selection:bg-cyan-500/30 selection:text-cyan-200"
       }`}>
         <Navbar />

@@ -5,7 +5,10 @@ import { useTheme } from "../../context/ThemeContext";
 function Footer() {
   const { isLight } = useTheme();
   return (
-    <footer className={`relative z-10 border-t pt-20 pb-12 ${isLight ? "border-slate-300/80 bg-[#E0E9F5]" : "border-slate-700/50 bg-slate-950"}`}>
+    <footer
+      data-keep-dark="true"
+      className={`relative z-10 border-t pt-20 pb-12 ${isLight ? "border-slate-800 bg-[#0F172A] text-slate-200" : "border-slate-700/50 bg-slate-950"}`}
+    >
       {" "}
       <div className="container mx-auto px-6">
         {" "}
@@ -15,21 +18,15 @@ function Footer() {
             {" "}
             <Link
               to="/"
-              className={`text-3xl font-extrabold inline-flex items-center gap-2.5 mb-6 ${
-                isLight ? "text-slate-900" : "bg-gradient-to-r from-primary-400 to-blue-400 bg-clip-text text-transparent"
-              }`}
+              className="text-3xl font-extrabold inline-flex items-center gap-2.5 mb-6 text-white"
             >
-              {isLight ? (
-                <img src="/logo-mark-light.png" alt="Admify Logo" className="w-9 h-9 object-contain shrink-0" />
-              ) : (
-                <div className="w-9 h-9 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg p-1 overflow-hidden shrink-0">
-                  <img
-                    src="/logo-mark.png"
-                    alt="Admify Logo"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              )}
+              <div className="w-9 h-9 rounded-xl bg-[#070b1a] border border-cyan-500/35 flex items-center justify-center shadow-lg p-1 overflow-hidden shrink-0">
+                <img
+                  src="/logo-mark.png"
+                  alt="Admify Logo"
+                  className="w-full h-full object-contain"
+                />
+              </div>
               <span>Admify</span>
             </Link>{" "}
             <p className="text-slate-300 mb-8 leading-relaxed font-light text-lg">

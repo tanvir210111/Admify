@@ -21,7 +21,7 @@ function Navbar() {
       className={`fixed top-0 left-0 right-0 z-50 px-6 flex justify-between items-center transition-[background-color,padding,box-shadow,border-color] duration-200 ease-out ${
         scrolled
           ? isLight
-            ? "bg-[#F1F6FC]/95 backdrop-blur-md border-b border-slate-300/80 shadow-sm py-3"
+            ? "bg-[#DCE6F3]/95 backdrop-blur-md border-b border-slate-300 shadow-sm py-3"
             : "bg-slate-950/95 backdrop-blur-md border-b border-slate-800 shadow-lg shadow-black/20 py-3"
           : "bg-transparent py-5"
       }`}

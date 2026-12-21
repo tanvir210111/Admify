@@ -61,7 +61,7 @@ const packages = [
 function Pricing() {
   const { isLight } = useTheme();
   return (
-    <section id="pricing" className={`py-24 md:py-32 relative z-10 ${isLight ? "bg-[#E6EEF8]" : "bg-[#050B1F]"}`}>
+    <section id="pricing" className={`py-24 md:py-32 relative z-10 ${isLight ? "bg-[#D7E1EE]" : "bg-[#050B1F]"}`}>
       <div className="container mx-auto px-4 sm:px-6">
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
           <motion.div
@@ -113,8 +113,8 @@ function Pricing() {
               className={`relative flex flex-col h-full rounded-3xl p-7 sm:p-8 transition-[transform,border-color,box-shadow] duration-200 ease-out ${
                 isLight
                   ? pkg.popular
-                    ? "bg-white border-2 border-indigo-500 shadow-[0_24px_50px_-14px_rgba(79,70,229,0.18)] lg:-translate-y-3 z-10"
-                    : "bg-white border border-slate-200 hover:border-slate-300 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.06)]"
+                    ? "bg-[#F4F8FD] border-2 border-indigo-600 shadow-[0_24px_50px_-14px_rgba(79,70,229,0.22)] lg:-translate-y-3 z-10"
+                    : "bg-[#F2F6FB] border border-slate-300 hover:border-slate-400 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.10)]"
                   : pkg.popular
                     ? "bg-[#0B1228] border-2 border-purple-500 shadow-[0_0_35px_rgba(168,85,247,0.25)] lg:-translate-y-3 z-10"
                     : "bg-[#0B1228] border border-slate-800 hover:border-slate-700 shadow-xl"

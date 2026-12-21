@@ -69,7 +69,7 @@ function DashboardLayoutContent() {
   return (
     <div className={`flex min-h-screen relative overflow-hidden font-sans ${
       isLight
-        ? "bg-[#E8EFF7] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900"
+        ? "bg-[#D7E1EE] text-slate-900 selection:bg-blue-500/20 selection:text-blue-950"
         : "bg-[#050B1F] text-slate-100 selection:bg-cyan-500/30 selection:text-white"
     }`}>
       {/* Background ambient lighting (Dark Mode only, crisp radial for zero blur lag) */}
@@ -91,7 +91,7 @@ function DashboardLayoutContent() {
         {/* Top Sticky Header */}
         <header className={`h-20 border-b flex items-center justify-between px-4 lg:px-8 relative z-30 sticky top-0 ${
           isLight
-            ? "bg-[#F3F7FC]/95 backdrop-blur-md border-slate-300/80"
+            ? "bg-[#E2EBF5]/95 backdrop-blur-md border-slate-300"
             : "bg-[#07142D]/90 backdrop-blur-md border-slate-800/80"
         }`}>
           <div className="flex items-center gap-4">

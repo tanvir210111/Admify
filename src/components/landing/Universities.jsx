@@ -57,7 +57,7 @@ const universities = [
 function Universities() {
   const { isLight } = useTheme();
   return (
-    <section id="universities" className={`py-24 md:py-32 relative z-10 ${isLight ? "bg-[#E6EEF8]" : "bg-[#050B1F]"}`}>
+    <section id="universities" className={`py-24 md:py-32 relative z-10 ${isLight ? "bg-[#D7E1EE]" : "bg-[#050B1F]"}`}>
       <div className="container mx-auto px-6 relative z-10">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-6">
           <div className="max-w-2xl">
@@ -117,7 +117,7 @@ function Universities() {
               whileHover={{ y: -4 }}
               className={`rounded-3xl overflow-hidden group cursor-pointer border transition-[transform,border-color,box-shadow] duration-200 ease-out flex flex-col justify-between ${
                 isLight
-                  ? "border-slate-200/90 bg-white shadow-[0_6px_24px_-6px_rgba(15,23,42,0.06)] hover:border-blue-300 hover:shadow-[0_16px_36px_-10px_rgba(37,99,235,0.16)]"
+                  ? "border-slate-300 bg-[#F2F6FB] shadow-[0_6px_24px_-6px_rgba(15,23,42,0.10)] hover:border-blue-500 hover:shadow-[0_16px_36px_-10px_rgba(37,99,235,0.18)]"
                   : "border-slate-800/80 bg-[#0B1228] shadow-xl hover:border-cyan-400/40 hover:shadow-[0_0_30px_rgba(6,182,212,0.2)]"
               }`}
             >

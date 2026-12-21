@@ -31,15 +31,15 @@ function GlobalEducationBackground() {
   if (isLight) {
     return (
       <div
-        className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-[#E6EEF8]"
+        className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-[#D7E1EE]"
         style={{ contain: "strict", transform: "translateZ(0)" }}
       >
-        {/* Rich Daylight Sky & Indigo Washes (balanced depth, never stark white) */}
+        {/* Eye-comfortable Soft Slate-Sky Daylight Washes */}
         <div
           className="absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(65% 50% at 15% 12%, rgba(147, 197, 253, 0.36) 0%, transparent 72%), radial-gradient(55% 50% at 88% 24%, rgba(165, 180, 252, 0.30) 0%, transparent 70%), radial-gradient(60% 45% at 45% 92%, rgba(196, 181, 253, 0.25) 0%, transparent 72%)",
+              "radial-gradient(65% 50% at 15% 12%, rgba(96, 165, 250, 0.24) 0%, transparent 72%), radial-gradient(55% 50% at 88% 24%, rgba(129, 140, 248, 0.20) 0%, transparent 70%), radial-gradient(60% 45% at 45% 92%, rgba(148, 163, 184, 0.22) 0%, transparent 72%)",
           }}
         />
 
@@ -47,7 +47,7 @@ function GlobalEducationBackground() {
         <div
           className="absolute inset-0 opacity-65"
           style={{
-            backgroundImage: "radial-gradient(rgba(30, 58, 138, 0.085) 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px)",
             backgroundSize: "28px 28px",
           }}
         />
@@ -61,16 +61,16 @@ function GlobalEducationBackground() {
           >
             <defs>
               <linearGradient id="light-route-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#0284C7" stopOpacity="0.7" />
-                <stop offset="50%" stopColor="#2563EB" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#6D28D9" stopOpacity="0.7" />
+                <stop offset="0%" stopColor="#0369A1" stopOpacity="0.75" />
+                <stop offset="50%" stopColor="#1D4ED8" stopOpacity="0.6" />
+                <stop offset="100%" stopColor="#4338CA" stopOpacity="0.75" />
               </linearGradient>
             </defs>
 
             <path
               d={WORLD_LAND_PATH}
-              fill="#CFDCEB"
-              stroke="#94A3B8"
+              fill="#BFCFE2"
+              stroke="#8499B5"
               strokeWidth="0.65"
               opacity="0.72"
             />

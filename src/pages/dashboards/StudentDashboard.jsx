@@ -98,14 +98,14 @@ function StudentDashboard() {
       {/* ── Top Hero Greeting Section ────────────────────────────── */}
       <div className={`flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 p-6 sm:p-8 rounded-3xl border relative overflow-hidden ${
         isLight
-          ? "bg-gradient-to-br from-blue-50 via-white to-indigo-50/80 border-blue-200/80 shadow-sm"
+          ? "bg-gradient-to-br from-[#CFDCF0] via-[#E4ECF6] to-[#D6E1F2] border-slate-300 shadow-sm"
           : "bg-gradient-to-r from-[#07142D] via-[#0B1228] to-[#07142D] border-slate-800 shadow-xl"
       }`}>
         <div className="relative z-10 space-y-1">
           <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isLight ? "text-slate-900" : "text-white"}`}>
-            {greeting}, <span className={`text-transparent bg-clip-text bg-gradient-to-r ${isLight ? "from-blue-600 to-indigo-600" : "from-cyan-400 via-blue-400 to-purple-400"}`}>{firstName}</span> 👋
+            {greeting}, <span className={`text-transparent bg-clip-text bg-gradient-to-r ${isLight ? "from-blue-700 to-indigo-700" : "from-cyan-400 via-blue-400 to-purple-400"}`}>{firstName}</span> 👋
           </h1>
-          <p className={`text-xs sm:text-sm max-w-xl ${isLight ? "text-slate-600" : "text-slate-400"}`}>
+          <p className={`text-xs sm:text-sm max-w-xl ${isLight ? "text-slate-700 font-medium" : "text-slate-400"}`}>
             Track applications, discover universities, and manage your admissions progress.
           </p>
         </div>
@@ -113,7 +113,7 @@ function StudentDashboard() {
         {/* Profile Completion Card */}
         <div className={`relative z-10 w-full lg:w-80 p-4 sm:p-5 rounded-2xl border shrink-0 ${
           isLight
-            ? "bg-white border-slate-200 shadow-xs"
+            ? "bg-[#F2F6FB] border-slate-300 shadow-xs"
             : "bg-[#050B1F]/90 border-slate-800"
         }`}>
           <div className="flex justify-between items-center mb-2">
