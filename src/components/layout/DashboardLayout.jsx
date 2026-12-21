@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Outlet, useNavigate, Link } from "react-router-dom";
 import Sidebar from "./Sidebar";
-import { Bell, Search, Menu, Settings, LogOut, ChevronDown, Sparkles, ShieldCheck, User, Coins } from "lucide-react";
+import { Bell, Search, Menu, Settings, LogOut, ChevronDown, Sparkles, User, Coins } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { api } from "../../lib/api";
 import ThemeToggle from "../ui/ThemeToggle";
 import { StudentBadgeProvider, useStudentBadges, triggerStudentBadgeRefresh } from "../../context/StudentBadgeContext";
@@ -14,12 +14,12 @@ function DashboardLayoutContent() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const { isLight } = useTheme();
   
   // Real notifications state
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { sidebarCounts, markEntityAsSeen } = useStudentBadges();
@@ -67,11 +67,21 @@ function DashboardLayoutContent() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#050B1F] text-slate-100 relative overflow-hidden font-sans selection:bg-cyan-500/30 selection:text-white">
-      {/* Background ambient lighting */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/2 right-10 w-[300px] h-[300px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className={`flex min-h-screen relative overflow-hidden font-sans ${
+      isLight
+        ? "bg-[#F4F7FB] text-slate-900 selection:bg-blue-500/20 selection:text-blue-900"
+        : "bg-[#050B1F] text-slate-100 selection:bg-cyan-500/30 selection:text-white"
+    }`}>
+      {/* Background ambient lighting (Dark Mode only, crisp radial for zero blur lag) */}
+      {!isLight && (
+        <div
+          className="fixed inset-0 pointer-events-none"
+          style={{
+            backgroundImage:
+              "radial-gradient(45% 40% at 25% 10%, rgba(6, 182, 212, 0.08) 0%, transparent 70%), radial-gradient(45% 40% at 75% 75%, rgba(147, 51, 234, 0.08) 0%, transparent 70%)",
+          }}
+        />
+      )}
 
       {/* Sidebar Navigation */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
@@ -79,11 +89,19 @@ function DashboardLayoutContent() {
       {/* Main View Area */}
       <main className="flex-1 lg:pl-64 flex flex-col relative z-10 w-full overflow-hidden min-h-screen">
         {/* Top Sticky Header */}
-        <header className="h-20 bg-[#07142D]/80 backdrop-blur-xl border-b border-slate-800/80 flex items-center justify-between px-4 lg:px-8 relative z-30 sticky top-0">
+        <header className={`h-20 border-b flex items-center justify-between px-4 lg:px-8 relative z-30 sticky top-0 ${
+          isLight
+            ? "bg-white/95 backdrop-blur-md border-slate-200"
+            : "bg-[#07142D]/90 backdrop-blur-md border-slate-800/80"
+        }`}>
           <div className="flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 text-slate-400 hover:text-white rounded-xl bg-slate-800/40 hover:bg-slate-800 transition-colors border border-slate-700/50"
+              className={`lg:hidden p-2 rounded-xl border transition-colors ${
+                isLight
+                  ? "text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border-slate-200"
+                  : "text-slate-400 hover:text-white bg-slate-800/40 hover:bg-slate-800 border-slate-700/50"
+              }`}
               aria-label="Open Navigation"
             >
               <Menu className="w-5 h-5" />
@@ -94,13 +112,17 @@ function DashboardLayoutContent() {
               onSubmit={handleSearch}
               className="relative w-48 sm:w-72 md:w-96 hidden sm:block"
             >
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isLight ? "text-slate-500" : "text-slate-400"}`} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search universities, programs, scholarships..."
-                className="w-full bg-[#0B1228]/90 border border-slate-700/60 rounded-xl py-2.5 pl-10 pr-4 text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20 transition-all text-xs"
+                className={`w-full border rounded-xl py-2.5 pl-10 pr-4 focus:outline-none transition-colors text-xs ${
+                  isLight
+                    ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+                    : "bg-[#0B1228]/90 border-slate-700/60 text-slate-200 placeholder:text-slate-500 focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20"
+                }`}
               />
             </form>
           </div>
@@ -110,9 +132,13 @@ function DashboardLayoutContent() {
             {/* Quick Actions / Free Application Indicator */}
             <Link
               to="/student/direct-applications"
-              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold hover:border-cyan-400 transition-all shadow-sm hover:shadow-[0_0_15px_rgba(34,211,238,0.2)]"
+              className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${
+                isLight
+                  ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300"
+                  : "bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border-cyan-500/30 text-cyan-300 hover:border-cyan-400 shadow-sm hover:shadow-[0_0_15px_rgba(34,211,238,0.2)]"
+              }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+              <Sparkles className={`w-3.5 h-3.5 ${isLight ? "text-blue-600" : "text-cyan-400"}`} />
               <span>Apply Directly (1 Free)</span>
             </Link>
 
@@ -180,7 +206,9 @@ function DashboardLayoutContent() {
                                   if (notif.actionUrl) {
                                     navigate(notif.actionUrl);
                                   }
-                                } catch {}
+                                } catch {
+                                  // Notification mark-read skipped
+                                }
                               }}
                               className={`p-3.5 transition-colors cursor-pointer flex gap-3 items-start ${
                                 !notif.read ? 'bg-violet-950/20 border-l-2 border-l-violet-400' : 'hover:bg-[#0B1228]'

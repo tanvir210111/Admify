@@ -171,55 +171,69 @@ function Hero() {
                   : "bg-[#0B1228] border-cyan-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
               }`}>
                 {/* Header: AI Study Match & Live Pulse */}
-                <div className="flex items-center justify-between pb-5 border-b border-slate-800/80 mb-5">
+                <div className={`flex items-center justify-between pb-5 border-b mb-5 ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center p-0.5 shadow-md shadow-cyan-500/30">
-                      <div className="w-full h-full rounded-[10px] bg-[#070b1a] flex items-center justify-center">
-                        <Sparkles className="w-5 h-5 text-cyan-400" />
+                    {isLight ? (
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm">
+                        <Sparkles className="w-5 h-5 text-white" />
                       </div>
-                    </div>
+                    ) : (
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center p-0.5 shadow-md shadow-cyan-500/30">
+                        <div className="w-full h-full rounded-[10px] bg-[#070b1a] flex items-center justify-center">
+                          <Sparkles className="w-5 h-5 text-cyan-400" />
+                        </div>
+                      </div>
+                    )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-white font-black text-base tracking-wide uppercase">AI Study Match</h3>
-                        <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-bold text-cyan-300">
+                        <h3 className={`font-black text-base tracking-wide uppercase ${isLight ? "text-slate-900" : "text-white"}`}>AI Study Match</h3>
+                        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                          isLight
+                            ? "bg-sky-50 border-sky-200 text-blue-700"
+                            : "bg-cyan-500/15 border-cyan-400/30 text-cyan-300"
+                        }`}>
                           LIVE
                         </span>
                       </div>
-                      <p className="text-slate-400 text-xs flex items-center gap-1.5 mt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+                      <p className={`text-xs flex items-center gap-1.5 mt-0.5 ${isLight ? "text-slate-600" : "text-slate-400"}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isLight ? "bg-emerald-500" : "bg-green-400"}`} />
                         <span>Analyzing student profile...</span>
                       </p>
                     </div>
                   </div>
 
                   {/* Top Match Rate */}
-                  <div className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-sm tracking-wide shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                  <div className={`px-3.5 py-1.5 rounded-full border font-extrabold text-sm tracking-wide ${
+                    isLight
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                      : "bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border-emerald-400/40 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
+                  }`}>
                     92% Match
                   </div>
                 </div>
 
                 {/* Profile Data Snapshot Chips */}
                 <div className="mb-5">
-                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2 font-semibold">
+                  <div className={`flex items-center justify-between text-xs mb-2 font-semibold ${isLight ? "text-slate-600" : "text-slate-400"}`}>
                     <span className="uppercase tracking-wider">Candidate Profile</span>
-                    <span className="text-[11px] text-cyan-400 font-medium">Verified Parameters</span>
+                    <span className={`text-[11px] font-semibold ${isLight ? "text-blue-600" : "text-cyan-400"}`}>Verified Parameters</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2.5 rounded-xl bg-[#070e22] border border-slate-800 flex items-center justify-between">
-                      <span className="text-slate-400">Target Field</span>
-                      <span className="text-white font-bold">Comp Science</span>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Target Field</span>
+                      <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Comp Science</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#070e22] border border-slate-800 flex items-center justify-between">
-                      <span className="text-slate-400">CGPA Score</span>
-                      <span className="text-cyan-300 font-bold">3.42 / 4.0</span>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>CGPA Score</span>
+                      <span className={`font-bold ${isLight ? "text-blue-700" : "text-cyan-300"}`}>3.42 / 4.0</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#070e22] border border-slate-800 flex items-center justify-between">
-                      <span className="text-slate-400">IELTS Band</span>
-                      <span className="text-white font-bold">7.0 Overall</span>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>IELTS Band</span>
+                      <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>7.0 Overall</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#070e22] border border-slate-800 flex items-center justify-between">
-                      <span className="text-slate-400">Max Budget</span>
-                      <span className="text-emerald-400 font-bold">$25,000 / yr</span>
+                    <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Max Budget</span>
+                      <span className={`font-bold ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>$25,000 / yr</span>
                     </div>
                   </div>
                 </div>

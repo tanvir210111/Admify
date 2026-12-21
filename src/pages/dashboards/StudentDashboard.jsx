@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { studentService, calculateProfileStrength } from "../../services/studentService";
 import { convertTextToDual } from "../../utils/currency";
 import {
@@ -11,33 +12,22 @@ import {
   Award,
   Calculator,
   FileEdit,
-  ScrollText,
   Send,
   Users2,
   FileCheck2,
   ArrowRight,
-  TrendingUp,
-  ShieldCheck,
   ChevronRight,
   Wallet,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  ExternalLink,
-  PlusCircle,
   Zap,
   Bot,
-  MessageCircle,
   MessageSquare,
-  Lock,
-  Crown,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
 function StudentDashboard() {
   const { user } = useAuth();
+  const { isLight } = useTheme();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
   const [profileStrength, setProfileStrength] = useState(() => calculateProfileStrength(user));
   const [applications, setApplications] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
@@ -46,7 +36,6 @@ function StudentDashboard() {
   const [agencyState, setAgencyState] = useState(null);
   const [freeAppStatus, setFreeAppStatus] = useState({ freeAvailable: true, usedCount: 0 });
 
-  const credits = user?.walletCredits ?? 0;
   const fullName = user?.user_metadata?.full_name || user?.name || "Student";
   const firstName = fullName.split(" ")[0];
 
@@ -58,7 +47,6 @@ function StudentDashboard() {
     let isMounted = true;
     async function loadDashboardData() {
       try {
-        setLoading(true);
         // Calculate profile strength
         const strength = calculateProfileStrength(user);
         if (isMounted) setProfileStrength(strength);
@@ -85,8 +73,6 @@ function StudentDashboard() {
         }
       } catch (err) {
         console.warn("[StudentDashboard] Data load warning:", err);
-      } finally {
-        if (isMounted) setLoading(false);
       }
     }
 
@@ -110,40 +96,45 @@ function StudentDashboard() {
   return (
     <div className="max-w-[1600px] mx-auto space-y-8 pb-16">
       {/* ── Top Hero Greeting Section ────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#07142D] via-[#0B1228] to-[#07142D] border border-slate-800 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-
+      <div className={`flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 p-6 sm:p-8 rounded-3xl border relative overflow-hidden ${
+        isLight
+          ? "bg-gradient-to-br from-blue-50 via-white to-indigo-50/80 border-blue-200/80 shadow-sm"
+          : "bg-gradient-to-r from-[#07142D] via-[#0B1228] to-[#07142D] border-slate-800 shadow-xl"
+      }`}>
         <div className="relative z-10 space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            {greeting}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400">{firstName}</span> 👋
+          <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isLight ? "text-slate-900" : "text-white"}`}>
+            {greeting}, <span className={`text-transparent bg-clip-text bg-gradient-to-r ${isLight ? "from-blue-600 to-indigo-600" : "from-cyan-400 via-blue-400 to-purple-400"}`}>{firstName}</span> 👋
           </h1>
-          <p className="text-slate-400 text-xs sm:text-sm max-w-xl">
+          <p className={`text-xs sm:text-sm max-w-xl ${isLight ? "text-slate-600" : "text-slate-400"}`}>
             Track applications, discover universities, and manage your admissions progress.
           </p>
         </div>
 
         {/* Profile Completion Card */}
-        <div className="relative z-10 w-full lg:w-80 p-4 sm:p-5 rounded-2xl bg-[#050B1F]/90 border border-slate-800 backdrop-blur-md shrink-0">
+        <div className={`relative z-10 w-full lg:w-80 p-4 sm:p-5 rounded-2xl border shrink-0 ${
+          isLight
+            ? "bg-white border-slate-200 shadow-xs"
+            : "bg-[#050B1F]/90 border-slate-800"
+        }`}>
           <div className="flex justify-between items-center mb-2">
-            <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">Profile Strength</span>
-            <span className="text-sm font-extrabold text-cyan-400">{profileStrength.percentage}%</span>
+            <span className={`text-xs font-bold uppercase tracking-wider ${isLight ? "text-slate-600" : "text-slate-300"}`}>Profile Strength</span>
+            <span className={`text-sm font-extrabold ${isLight ? "text-blue-600" : "text-cyan-400"}`}>{profileStrength.percentage}%</span>
           </div>
-          <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-[2px] mb-3">
+          <div className={`w-full h-2.5 rounded-full overflow-hidden p-[2px] mb-3 ${isLight ? "bg-slate-200" : "bg-slate-800"}`}>
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${profileStrength.percentage}%` }}
-              transition={{ duration: 1, ease: "easeOut" }}
-              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 shadow-[0_0_12px_rgba(34,211,238,0.5)]"
+              transition={{ duration: 0.9, ease: "easeOut" }}
+              className={`h-full rounded-full bg-gradient-to-r ${isLight ? "from-blue-600 to-indigo-600" : "from-cyan-400 via-blue-500 to-purple-500 shadow-[0_0_12px_rgba(34,211,238,0.5)]"}`}
             />
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400 truncate max-w-[170px]">
+            <span className={`truncate max-w-[170px] ${isLight ? "text-slate-600" : "text-slate-400"}`}>
               {profileStrength.missingItems.length > 0
                 ? `Missing: ${profileStrength.missingItems[0].label}`
                 : "Profile complete"}
             </span>
-            <Link to="/student/academic-profile" className="text-cyan-400 hover:text-cyan-300 font-bold hover:underline">
+            <Link to="/student/academic-profile" className={`font-bold hover:underline ${isLight ? "text-blue-600 hover:text-blue-700" : "text-cyan-400 hover:text-cyan-300"}`}>
               Complete →
             </Link>
           </div>

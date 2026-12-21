@@ -4,11 +4,13 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import AuthLayout from "../components/layout/AuthLayout";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { getRoleDashboard, isPathAllowedForRole } from "../components/auth/ProtectedRoute";
 import toast from "react-hot-toast";
 
 function Login() {
   const { user, login } = useAuth();
+  const { isLight } = useTheme();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState("");
@@ -110,22 +112,32 @@ function Login() {
     >
       <form onSubmit={handleLogin} className="space-y-5">
         {/* Role Selection */}
-        <div className="flex bg-slate-800/50 p-1.5 rounded-xl border border-slate-700/50 mb-6 overflow-x-auto custom-scrollbar relative">
+        <div className={`flex p-1.5 rounded-xl border mb-6 overflow-x-auto custom-scrollbar relative ${
+          isLight ? "bg-slate-100 border-slate-200" : "bg-slate-800/50 border-slate-700/50"
+        }`}>
           {roles.map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => setRole(r)}
-              className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg capitalize whitespace-nowrap transition-colors relative z-10 ${
-                role === r
-                  ? "text-white"
-                  : "text-slate-400 hover:text-slate-200"
+              className={`flex-1 py-2 px-3 text-sm rounded-lg capitalize whitespace-nowrap transition-colors relative z-10 cursor-pointer ${
+                isLight
+                  ? role === r
+                    ? "text-blue-700 font-bold"
+                    : "text-slate-600 hover:text-slate-900 font-medium"
+                  : role === r
+                    ? "text-white font-semibold"
+                    : "text-slate-400 hover:text-slate-200 font-medium"
               }`}
             >
               {role === r && (
                 <motion.div
                   layoutId="active-login-role"
-                  className="absolute inset-0 bg-primary-600 rounded-lg shadow-md z-0"
+                  className={`absolute inset-0 rounded-lg z-0 ${
+                    isLight
+                      ? "bg-white border border-slate-200/90 shadow-xs"
+                      : "bg-primary-600 shadow-md"
+                  }`}
                   transition={{ type: "spring", stiffness: 300, damping: 30 }}
                 />
               )}
@@ -136,32 +148,46 @@ function Login() {
 
         {/* Inputs */}
         <div className="space-y-4">
-          <motion.div whileTap={{ scale: 0.99 }} className="relative group">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-400 transition-colors z-10" />
+          <div className="relative group">
+            <Mail className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors z-10 ${
+              isLight ? "text-slate-500 group-focus-within:text-blue-600" : "text-slate-500 group-focus-within:text-primary-400"
+            }`} />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email address"
-              className="w-full relative z-0 bg-slate-800/50 border border-slate-700/50 rounded-xl py-3.5 pl-12 pr-4 text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:bg-slate-800/50 transition-all shadow-inner"
+              className={`w-full relative z-0 border rounded-xl py-3.5 pl-12 pr-4 focus:outline-none transition-colors ${
+                isLight
+                  ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15"
+                  : "bg-slate-800/50 border-slate-700/50 text-white placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 shadow-inner"
+              }`}
             />
-          </motion.div>
+          </div>
 
-          <motion.div whileTap={{ scale: 0.99 }} className="relative group">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-400 transition-colors z-10" />
+          <div className="relative group">
+            <Lock className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors z-10 ${
+              isLight ? "text-slate-500 group-focus-within:text-blue-600" : "text-slate-500 group-focus-within:text-primary-400"
+            }`} />
             <input
               type={showPassword ? "text" : "password"}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full relative z-0 bg-slate-800/50 border border-slate-700/50 rounded-xl py-3.5 pl-12 pr-12 text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:bg-slate-800/50 transition-all shadow-inner"
+              className={`w-full relative z-0 border rounded-xl py-3.5 pl-12 pr-12 focus:outline-none transition-colors ${
+                isLight
+                  ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15"
+                  : "bg-slate-800/50 border-slate-700/50 text-white placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 shadow-inner"
+              }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary-400 transition-colors z-10 p-1"
+              className={`absolute right-4 top-1/2 -translate-y-1/2 transition-colors z-10 p-1 cursor-pointer ${
+                isLight ? "text-slate-500 hover:text-blue-600" : "text-slate-500 hover:text-primary-400"
+              }`}
             >
               {showPassword ? (
                 <EyeOff className="w-5 h-5" />
@@ -169,7 +195,7 @@ function Login() {
                 <Eye className="w-5 h-5" />
               )}
             </button>
-          </motion.div>
+          </div>
         </div>
 
         {/* Options */}
@@ -180,19 +206,27 @@ function Login() {
               id="remember-me"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 rounded border-slate-600 text-primary-500 focus:ring-primary-500 focus:ring-offset-slate-900 bg-slate-800/50 transition-all cursor-pointer"
+              className={`w-4 h-4 rounded cursor-pointer ${
+                isLight
+                  ? "border-slate-300 text-blue-600 focus:ring-blue-500 bg-white"
+                  : "border-slate-600 text-primary-500 focus:ring-primary-500 focus:ring-offset-slate-900 bg-slate-800/50"
+              }`}
             />
             <label
               htmlFor="remember-me"
               onClick={(e) => e.stopPropagation()}
-              className="text-slate-400 hover:text-slate-200 transition-colors cursor-pointer select-none"
+              className={`transition-colors cursor-pointer select-none ${
+                isLight ? "text-slate-700 hover:text-slate-900 font-medium" : "text-slate-400 hover:text-slate-200"
+              }`}
             >
               Remember me
             </label>
           </div>
           <Link
             to="/forgot-password"
-            className="text-primary-400 hover:text-primary-300 transition-colors font-medium hover:underline underline-offset-4"
+            className={`transition-colors font-semibold hover:underline underline-offset-4 ${
+              isLight ? "text-blue-600 hover:text-blue-700" : "text-primary-400 hover:text-primary-300"
+            }`}
           >
             Forgot Password?
           </Link>
@@ -204,7 +238,11 @@ function Login() {
           whileTap={{ scale: 0.98 }}
           type="submit"
           disabled={isLoading}
-          className="w-full py-3.5 mt-2 bg-gradient-to-r from-primary-600 to-blue-600 hover:from-primary-500 hover:to-blue-500 text-white rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(124,58,237,0.3)] hover:shadow-[0_0_25px_rgba(124,58,237,0.5)] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden relative border border-primary-500/30"
+          className={`w-full py-3.5 mt-2 text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden relative cursor-pointer ${
+            isLight
+              ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg"
+              : "bg-gradient-to-r from-primary-600 to-blue-600 hover:from-primary-500 hover:to-blue-500 shadow-[0_0_20px_rgba(124,58,237,0.3)] hover:shadow-[0_0_25px_rgba(124,58,237,0.5)] border border-primary-500/30"
+          }`}
         >
           <AnimatePresence mode="wait">
             {isLoading ? (
@@ -231,11 +269,11 @@ function Login() {
 
         {/* Divider */}
         <div className="relative my-6 flex items-center py-2">
-          <div className="flex-grow border-t border-slate-800"></div>
-          <span className="flex-shrink-0 mx-4 text-slate-500 text-sm">
+          <div className={`flex-grow border-t ${isLight ? "border-slate-200" : "border-slate-800"}`}></div>
+          <span className={`flex-shrink-0 mx-4 text-sm ${isLight ? "text-slate-500 font-medium" : "text-slate-500"}`}>
             Or continue with
           </span>
-          <div className="flex-grow border-t border-slate-800"></div>
+          <div className={`flex-grow border-t ${isLight ? "border-slate-200" : "border-slate-800"}`}></div>
         </div>
 
         {/* Social Logins */}
@@ -244,7 +282,11 @@ function Login() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             type="button"
-            className="flex items-center justify-center gap-2 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl text-slate-400 hover:bg-slate-800 hover:border-slate-500 hover:text-white transition-all"
+            className={`flex items-center justify-center gap-2 py-3 border rounded-xl transition-colors cursor-pointer ${
+              isLight
+                ? "bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 shadow-xs"
+                : "bg-slate-800/50 border-slate-700/50 text-slate-400 hover:bg-slate-800 hover:border-slate-500 hover:text-white"
+            }`}
           >
             <svg
               viewBox="0 0 24 24"
@@ -259,7 +301,11 @@ function Login() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             type="button"
-            className="flex items-center justify-center gap-2 py-3 bg-slate-800/50 border border-slate-700/50 rounded-xl text-slate-400 hover:bg-slate-800 hover:border-slate-500 hover:text-white transition-all"
+            className={`flex items-center justify-center gap-2 py-3 border rounded-xl transition-colors cursor-pointer ${
+              isLight
+                ? "bg-white border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 shadow-xs"
+                : "bg-slate-800/50 border-slate-700/50 text-slate-400 hover:bg-slate-800 hover:border-slate-500 hover:text-white"
+            }`}
           >
             <svg
               viewBox="0 0 24 24"
@@ -273,11 +319,13 @@ function Login() {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-slate-500 text-sm mt-8">
+        <p className={`text-center text-sm mt-8 ${isLight ? "text-slate-600" : "text-slate-500"}`}>
           Don't have an account?{" "}
           <Link
             to="/register"
-            className="text-primary-400 hover:text-primary-300 font-bold transition-colors hover:underline underline-offset-4"
+            className={`font-bold transition-colors hover:underline underline-offset-4 ${
+              isLight ? "text-blue-600 hover:text-blue-700" : "text-primary-400 hover:text-primary-300"
+            }`}
           >
             Create account
           </Link>

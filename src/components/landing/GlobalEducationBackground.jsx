@@ -45,15 +45,15 @@ function GlobalEducationBackground() {
 
         {/* Crisp Architectural Dot Matrix */}
         <div
-          className="absolute inset-0 opacity-60"
+          className="absolute inset-0 opacity-50"
           style={{
-            backgroundImage: "radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px)",
             backgroundSize: "28px 28px",
           }}
         />
 
-        {/* Clean Vector World Map + Flight Network */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-75 select-none">
+        {/* Clean Vector World Map + Flight Network (softly faded so Hero typography stays ultra crisp) */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-50 select-none">
           <svg
             viewBox="0 0 1000 500"
             className="w-full h-full object-cover max-w-none"

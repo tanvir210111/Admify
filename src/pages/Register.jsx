@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Mail,
@@ -15,6 +15,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import AuthLayout from "../components/layout/AuthLayout";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { api } from "../lib/api";
 import AgencyVerificationModal from "../components/agency/AgencyVerificationModal";
 import AgentVerificationModal from "../components/agent/AgentVerificationModal";
@@ -23,6 +24,7 @@ import toast from "react-hot-toast";
 
 function Register() {
   const { register } = useAuth();
+  const { isLight } = useTheme();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   // Form State
@@ -110,31 +112,15 @@ function Register() {
       if (sessionStorage.getItem("admify_pending_unirep_reg_token")) {
         return "university";
       }
-    } catch {}
+    } catch {
+      // Storage unavailable
+    }
     return "student";
   });
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
-
-  // Restore pending registration modal if user refreshed during verification
-  React.useEffect(() => {
-    try {
-      const token = sessionStorage.getItem("admify_pending_agency_reg_token");
-      const appData = sessionStorage.getItem("admify_pending_agency_data");
-      if (token && appData) {
-        setRole("agency");
-        setIsVerificationModalOpen(true);
-      }
-      const unirepToken = sessionStorage.getItem("admify_pending_unirep_reg_token");
-      const unirepData = sessionStorage.getItem("admify_pending_unirep_data");
-      if (unirepToken && unirepData) {
-        setRole("university");
-        setIsUniRepModalOpen(true);
-      }
-    } catch {}
-  }, []);
 
   const handleRegister = async (e) => {
     if (e) {
@@ -352,13 +338,17 @@ function Register() {
                 key={r.id}
                 type="button"
                 onClick={() => setRole(r.id)}
-                className={`flex flex-col items-start p-3 rounded-xl border text-left transition-colors relative z-10 overflow-hidden ${
-                  role === r.id
-                    ? "border-primary-500 text-white"
-                    : "bg-slate-800/50 border-slate-700/50 hover:bg-slate-800/50 text-slate-400"
+                className={`flex flex-col items-start p-3 rounded-xl border text-left transition-colors relative z-10 overflow-hidden cursor-pointer ${
+                  isLight
+                    ? role === r.id
+                      ? "bg-blue-50 border-blue-600 text-blue-950 shadow-xs"
+                      : "bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-slate-100/70 text-slate-700"
+                    : role === r.id
+                      ? "border-primary-500 text-white"
+                      : "bg-slate-800/50 border-slate-700/50 hover:bg-slate-800/50 text-slate-400"
                 }`}
               >
-                {role === r.id && (
+                {role === r.id && !isLight && (
                   <motion.div
                     layoutId="active-register-role"
                     className="absolute inset-0 bg-primary-900/30 shadow-[0_0_15px_rgba(124,58,237,0.2)] -z-10"
@@ -368,7 +358,9 @@ function Register() {
                 <span className="text-sm font-bold mb-1">{r.label}</span>
                 <span
                   className={`text-[10px] leading-tight hidden sm:block ${
-                    role === r.id ? "text-primary-200" : "text-slate-500"
+                    isLight
+                      ? role === r.id ? "text-blue-700 font-medium" : "text-slate-500"
+                      : role === r.id ? "text-primary-200" : "text-slate-500"
                   }`}
                 >
                   {r.desc}
@@ -380,11 +372,11 @@ function Register() {
           {/* Inputs */}
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-4">
-              <motion.div whileTap={{ scale: 0.99 }} className="relative group flex-1">
+              <div className="relative group flex-1">
                 {role === "agency" ? (
-                  <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-400 transition-colors z-10" />
+                  <Building2 className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors z-10 ${isLight ? "text-slate-500 group-focus-within:text-blue-600" : "text-slate-500 group-focus-within:text-primary-400"}`} />
                 ) : (
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-400 transition-colors z-10" />
+                  <User className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors z-10 ${isLight ? "text-slate-500 group-focus-within:text-blue-600" : "text-slate-500 group-focus-within:text-primary-400"}`} />
                 )}
                 <input
                   type="text"
@@ -402,25 +394,33 @@ function Register() {
                       ? "Full Name *"
                       : "Full Name"
                   }
-                  className="w-full relative z-0 bg-slate-800/50 border border-slate-700/50 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:bg-slate-800/50 transition-all shadow-inner text-sm"
+                  className={`w-full relative z-0 border rounded-xl py-3 pl-12 pr-4 focus:outline-none transition-colors text-sm ${
+                    isLight
+                      ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15"
+                      : "bg-slate-800/50 border-slate-700/50 text-white placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 shadow-inner"
+                  }`}
                 />
-              </motion.div>
+              </div>
 
-              <motion.div whileTap={{ scale: 0.99 }} className="relative group flex-1">
-                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-400 transition-colors z-10" />
+              <div className="relative group flex-1">
+                <Phone className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors z-10 ${isLight ? "text-slate-500 group-focus-within:text-blue-600" : "text-slate-500 group-focus-within:text-primary-400"}`} />
                 <input
                   type="tel"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Phone Number *"
-                  className="w-full relative z-0 bg-slate-800/50 border border-slate-700/50 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:bg-slate-800/50 transition-all shadow-inner text-sm"
+                  className={`w-full relative z-0 border rounded-xl py-3 pl-12 pr-4 focus:outline-none transition-colors text-sm ${
+                    isLight
+                      ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15"
+                      : "bg-slate-800/50 border-slate-700/50 text-white placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 shadow-inner"
+                  }`}
                 />
-              </motion.div>
+              </div>
             </div>
 
-            <motion.div whileTap={{ scale: 0.99 }} className="relative group">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-400 transition-colors z-10" />
+            <div className="relative group">
+              <Mail className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors z-10 ${isLight ? "text-slate-500 group-focus-within:text-blue-600" : "text-slate-500 group-focus-within:text-primary-400"}`} />
               <input
                 type="email"
                 required
@@ -433,24 +433,34 @@ function Register() {
                     ? "Official University Email *"
                     : "Email address"
                 }
-                className="w-full relative z-0 bg-slate-800/50 border border-slate-700/50 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:bg-slate-800/50 transition-all shadow-inner text-sm"
+                className={`w-full relative z-0 border rounded-xl py-3 pl-12 pr-4 focus:outline-none transition-colors text-sm ${
+                  isLight
+                    ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15"
+                    : "bg-slate-800/50 border-slate-700/50 text-white placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 shadow-inner"
+                }`}
               />
-            </motion.div>
+            </div>
 
-            <motion.div whileTap={{ scale: 0.99 }} className="relative group">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-400 transition-colors z-10" />
+            <div className="relative group">
+              <Lock className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors z-10 ${isLight ? "text-slate-500 group-focus-within:text-blue-600" : "text-slate-500 group-focus-within:text-primary-400"}`} />
               <input
                 type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={role === "agency" || role === "university" || role === "university_rep" ? "Password *" : "Create Password"}
-                className="w-full relative z-0 bg-slate-800/50 border border-slate-700/50 rounded-xl py-3 pl-12 pr-12 text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:bg-slate-800/50 transition-all shadow-inner text-sm"
+                className={`w-full relative z-0 border rounded-xl py-3 pl-12 pr-12 focus:outline-none transition-colors text-sm ${
+                  isLight
+                    ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15"
+                    : "bg-slate-800/50 border-slate-700/50 text-white placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 shadow-inner"
+                }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary-400 transition-colors z-10 p-1"
+                className={`absolute right-4 top-1/2 -translate-y-1/2 transition-colors z-10 p-1 cursor-pointer ${
+                  isLight ? "text-slate-500 hover:text-blue-600" : "text-slate-500 hover:text-primary-400"
+                }`}
               >
                 {showPassword ? (
                   <EyeOff className="w-5 h-5" />
@@ -458,7 +468,7 @@ function Register() {
                   <Eye className="w-5 h-5" />
                 )}
               </button>
-            </motion.div>
+            </div>
 
             {/* Confirm Password for Agency and Uni Rep */}
             {(role === "agency" || role === "university" || role === "university_rep") && (
@@ -468,19 +478,25 @@ function Register() {
                 exit={{ opacity: 0, height: 0 }}
                 className="relative group"
               >
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-primary-400 transition-colors z-10" />
+                <Lock className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors z-10 ${isLight ? "text-slate-500 group-focus-within:text-blue-600" : "text-slate-500 group-focus-within:text-primary-400"}`} />
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm Password *"
-                  className="w-full relative z-0 bg-slate-800/50 border border-slate-700/50 rounded-xl py-3 pl-12 pr-12 text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:bg-slate-800/50 transition-all shadow-inner text-sm"
+                  className={`w-full relative z-0 border rounded-xl py-3 pl-12 pr-12 focus:outline-none transition-colors text-sm ${
+                    isLight
+                      ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15"
+                      : "bg-slate-800/50 border-slate-700/50 text-white placeholder:text-slate-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 shadow-inner"
+                  }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary-400 transition-colors z-10 p-1"
+                  className={`absolute right-4 top-1/2 -translate-y-1/2 transition-colors z-10 p-1 cursor-pointer ${
+                    isLight ? "text-slate-500 hover:text-blue-600" : "text-slate-500 hover:text-primary-400"
+                  }`}
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="w-5 h-5" />
@@ -499,21 +515,23 @@ function Register() {
               whileTap={{ scale: 0.9 }}
               type="button"
               onClick={() => setTermsAccepted(!termsAccepted)}
-              className="mt-1 flex-shrink-0 text-slate-500 hover:text-primary-400 transition-colors"
+              className={`mt-1 flex-shrink-0 transition-colors cursor-pointer ${
+                isLight ? "text-slate-400 hover:text-blue-600" : "text-slate-500 hover:text-primary-400"
+              }`}
             >
               {termsAccepted ? (
-                <CheckSquare className="w-5 h-5 text-primary-500" />
+                <CheckSquare className={`w-5 h-5 ${isLight ? "text-blue-600" : "text-primary-500"}`} />
               ) : (
                 <Square className="w-5 h-5" />
               )}
             </motion.button>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className={`text-xs leading-relaxed ${isLight ? "text-slate-600" : "text-slate-500"}`}>
               I agree to Admify's{" "}
-              <a href="#" className="text-primary-400 hover:underline">
+              <a href="#" className={`font-semibold hover:underline ${isLight ? "text-blue-600" : "text-primary-400"}`}>
                 Terms of Service
               </a>{" "}
               and{" "}
-              <a href="#" className="text-primary-400 hover:underline">
+              <a href="#" className={`font-semibold hover:underline ${isLight ? "text-blue-600" : "text-primary-400"}`}>
                 Privacy Policy
               </a>
               .
@@ -526,7 +544,11 @@ function Register() {
             whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={isLoading}
-            className="w-full py-3.5 mt-2 bg-gradient-to-r from-primary-600 text-white rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(124,58,237,0.3)] hover:shadow-[0_0_25px_rgba(124,58,237,0.5)] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none relative overflow-hidden"
+            className={`w-full py-3.5 mt-2 text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden cursor-pointer ${
+              isLight
+                ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg"
+                : "bg-gradient-to-r from-primary-600 shadow-[0_0_20px_rgba(124,58,237,0.3)] hover:shadow-[0_0_25px_rgba(124,58,237,0.5)]"
+            }`}
           >
             <AnimatePresence mode="wait">
               {isLoading ? (
@@ -582,7 +604,9 @@ function Register() {
               sessionStorage.removeItem("admify_pending_agency_app_id");
               sessionStorage.removeItem("admify_pending_agency_reg_token");
               sessionStorage.removeItem("admify_pending_agency_data");
-            } catch {}
+            } catch {
+              // Storage unavailable
+            }
             navigate("/login");
           }}
           onSubmitted={() => {
@@ -604,7 +628,9 @@ function Register() {
               sessionStorage.removeItem("admify_pending_unirep_app_id");
               sessionStorage.removeItem("admify_pending_unirep_reg_token");
               sessionStorage.removeItem("admify_pending_unirep_data");
-            } catch {}
+            } catch {
+              // Storage unavailable
+            }
             navigate("/login");
           }}
           onSubmitted={() => {

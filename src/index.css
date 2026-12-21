@@ -144,15 +144,17 @@ html.light-theme :where(
   .bg-white\/5,
   .bg-white\/8,
   .bg-white\/\[0\.04\],
+  .bg-white\/\[0\.03\],
   [style*="rgba(255,255,255,0.02)"],
   [style*="rgba(255,255,255,0.03)"]
 ):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *) {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
 }
 
-/* Nested sub-cards inside white elevated cards */
-html.light-theme :where([class*="bg-[#0B1228"] [class*="bg-[#070e22"], [class*="bg-[#0B1228"] [class*="bg-[#07142D"], [class*="bg-[#07142D"] [class*="bg-[#0B1228"]) {
-  background-color: #f8fafc !important;
+/* Nested sub-cards inside white elevated cards stay clearly separated */
+html.light-theme :where([class*="bg-[#0B1228"] [class*="bg-[#070e22"], [class*="bg-[#0B1228"] [class*="bg-[#07142D"], [class*="bg-[#07142D"] [class*="bg-[#0B1228"], .bg-slate-900 [class*="bg-[#0B1228"]) {
+  background-color: #f1f5f9 !important;
   box-shadow: none !important;
 }
 
@@ -210,11 +212,17 @@ html.light-theme div.relative.overflow-hidden:has(> img) .text-white {
   color: #ffffff !important;
 }
 
-/* 5. Form Controls */
+/* 5. Form Controls — Tactile Borders & Clear Focus Halos */
 html.light-theme :where(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([data-keep-dark="true"] *) {
-  background-color: #ffffff !important;
+  background-color: #f8fafc !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+html.light-theme :where(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([data-keep-dark="true"] *):focus {
+  background-color: #ffffff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 html.light-theme :where(input, textarea)::placeholder {
   color: #64748b !important;
@@ -237,11 +245,11 @@ html.light-theme :where(
   .divide-slate-800 > :not(:first-child),
   .divide-slate-850 > :not(:first-child)
 ):not([data-keep-dark="true"]):not([data-keep-dark="true"] *):not([data-theme-toggle="true"]):not([data-theme-toggle="true"] *) {
-  border-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
 }
 
 html.light-theme thead tr {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important;
 }
 
 /* 7. High-Contrast Ink Typography */
@@ -258,7 +266,7 @@ html.light-theme :where(.text-slate-400):not([data-keep-dark="true"] *) {
   color: #475569 !important;
 }
 html.light-theme :where(.text-slate-500):not([data-keep-dark="true"] *) {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 /* Rich Editorial Accent Typography on Light Surfaces */
