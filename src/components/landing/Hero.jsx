@@ -312,7 +312,7 @@ function Hero() {
         </div>
       </section>
 
-      {/* ── Trust / University Discovery Strip (Seamless Left -> Right Loop) ── */}
+      {/* ── Trust / University Discovery Strip (Seamless Right -> Left Loop) ── */}
       <section className={`py-10 border-y relative z-10 overflow-hidden ${isLight ? "border-slate-300 bg-[#E2EBF5]" : "border-slate-800/70 bg-[#07142D]"}`}>
         <div className="container mx-auto px-6 text-center">
           <p className={`text-xs font-extrabold mb-7 uppercase tracking-[0.25em] ${isLight ? "text-blue-700" : "text-cyan-400/90"}`}>
@@ -327,7 +327,7 @@ function Hero() {
             maskImage: "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
           }}
         >
-          <div className="admify-marquee-ltr">
+          <div className="admify-marquee-rtl">
             {[0, 1].map((dupIndex) => (
               <div
                 key={dupIndex}

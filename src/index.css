@@ -54,28 +54,28 @@
   100% { transform: rotate(0deg); }
 }
 
-@keyframes admify-marquee-ltr {
+@keyframes admify-marquee-rtl {
   0% {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translate3d(0%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-.admify-marquee-ltr {
+.admify-marquee-rtl {
   display: flex;
   width: max-content;
-  animation: admify-marquee-ltr 32s linear infinite;
+  animation: admify-marquee-rtl 32s linear infinite;
   will-change: transform;
 }
 
-.admify-marquee-wrapper:hover .admify-marquee-ltr {
+.admify-marquee-wrapper:hover .admify-marquee-rtl {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .admify-marquee-ltr {
+  .admify-marquee-rtl {
     animation: none;
     transform: none;
   }
