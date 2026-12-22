@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { studentService } from "../../services/studentService";
-import { getApiUrl } from "../../lib/api";
 import { useStudentBadges } from "../../context/StudentBadgeContext";
+import StudentApplicationDocsBar from "../../components/applications/StudentApplicationDocsBar";
 import {
   FileCheck2,
   Clock,
@@ -286,26 +286,15 @@ function ApplicationTrackingPage() {
               ))}
             </div>
 
-            {/* Attached Documents Preview (if uploaded) */}
-            {Array.isArray(app.documents) && app.documents.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  Submitted Documents ({app.documents.length}):
-                </span>
-                {app.documents.map((doc, dIdx) => (
-                  <a
-                    key={dIdx}
-                    href={getApiUrl(doc.url || doc.fileUrl || "#")}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300 transition-colors"
-                  >
-                    <span>{doc.name}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                ))}
-              </div>
-            )}
+            {/* Attached Documents Status & Re-upload Controls */}
+            <StudentApplicationDocsBar
+              application={app}
+              onApplicationUpdated={(updatedApp) =>
+                setApplications((prev) =>
+                  prev.map((a) => ((a._id || a.id) === updatedApp._id ? { ...a, ...updatedApp } : a))
+                )
+              }
+            />
 
             {/* Bottom Actions */}
             <div className="flex flex-wrap items-center justify-between pt-4 border-t border-slate-800 text-xs">

@@ -22,6 +22,11 @@ import PlatformSetting from '../models/PlatformSetting.js';
 import ChatMessage from '../models/ChatMessage.js';
 import Task from '../models/Task.js';
 import devStore, { getDefaultPlatformSettings } from '../utils/devStore.js';
+import {
+  updateApplicationStageHelper,
+  reviewApplicationDocumentHelper,
+  aiVerifyApplicationDocumentsHelper,
+} from '../utils/applicationReviewHelper.js';
 import emailService from '../services/emailService.js';
 import { getActiveCreditsBreakdown } from './walletController.js';
 import {
@@ -2282,54 +2287,21 @@ export const updateAdminApplication = async (req, res, next) => {
     const { id } = req.params;
     const { stage, progress, assignedAgent, notes, stepLabel } = req.body;
 
-    let app = null;
-    let prevStage = '';
+    const result = await updateApplicationStageHelper({
+      appId: id,
+      stage,
+      progress,
+      assignedAgent,
+      notes,
+      stepLabel,
+      actorUser: req.user,
+    });
 
-    if (mongoose.connection.readyState === 1) {
-      app = await Application.findById(id);
-      if (!app) return res.status(404).json({ success: false, message: 'Application not found' });
-
-      prevStage = app.stage;
-      if (stage) app.stage = stage;
-      if (progress !== undefined) app.progress = Number(progress);
-      if (assignedAgent !== undefined) app.assignedAgent = assignedAgent;
-      app.isSeenByAdmin = true;
-      app.adminSeenAt = new Date();
-      if (notes !== undefined) app.notes = notes;
-
-      if (stepLabel) {
-        if (!Array.isArray(app.steps)) app.steps = [];
-        app.steps.push({
-          label: stepLabel,
-          date: new Date().toLocaleDateString(),
-          status: 'completed',
-        });
-      }
-
-      await app.save();
-    } else {
-      app = await devStore.findApplicationById(id);
-      if (!app) return res.status(404).json({ success: false, message: 'Application not found' });
-
-      prevStage = app.stage;
-      const updates = {};
-      if (stage) updates.stage = stage;
-      if (progress !== undefined) updates.progress = Number(progress);
-      if (assignedAgent !== undefined) updates.assignedAgent = assignedAgent;
-      if (notes !== undefined) updates.notes = notes;
-
-      if (stepLabel) {
-        const steps = Array.isArray(app.steps) ? [...app.steps] : [];
-        steps.push({
-          label: stepLabel,
-          date: new Date().toLocaleDateString(),
-          status: 'completed',
-        });
-        updates.steps = steps;
-      }
-
-      app = await devStore.updateApplication(id, updates);
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Application not found' });
     }
+
+    const { app, prevStage } = result;
 
     await recordAuditLog({
       req,
@@ -2339,13 +2311,78 @@ export const updateAdminApplication = async (req, res, next) => {
       targetId: id,
       targetName: `${app.university} - ${app.program}`,
       previousValue: { stage: prevStage },
-      newValue: { stage: app.stage, progress: app.progress },
+      newValue: { stage: app.stage, progress: app.progress, assignedAgent: app.assignedAgent },
       reason: notes || 'Admin updated application',
     });
 
     return res.status(200).json({
       success: true,
       message: 'Application updated successfully',
+      data: { application: app },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Verify or reject an individual application document
+// @route   PUT /api/admin/applications/:id/documents/:docId
+// @access  Private (Admin)
+export const reviewAdminApplicationDocument = async (req, res, next) => {
+  try {
+    const { id, docId } = req.params;
+    const { status, reviewNote = '' } = req.body;
+
+    const result = await reviewApplicationDocumentHelper({
+      appId: id,
+      docId,
+      status,
+      reviewNote,
+      actorUser: req.user,
+    });
+
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Application not found' });
+    }
+    if (result.notFoundDoc) {
+      return res.status(404).json({ success: false, message: 'Document record not found' });
+    }
+
+    await recordAuditLog({
+      req,
+      action: `DOCUMENT_${String(status || '').toUpperCase()}`,
+      module: 'applications',
+      targetType: 'Application',
+      targetId: id,
+      targetName: `${result.app.university} — ${result.doc.name}`,
+      newValue: { status: result.doc.status, reviewNote },
+      reason: reviewNote || `Admin marked document as ${status}`,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Document marked as ${result.doc.status}`,
+      data: { application: result.app, document: result.doc },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Run Gemini AI multimodal screening on an application's uploaded documents
+// @route   POST /api/admin/applications/:id/ai-verify
+// @access  Private (Admin)
+export const aiVerifyAdminApplicationDocuments = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const app = await aiVerifyApplicationDocumentsHelper({ appId: id });
+    if (!app) {
+      return res.status(404).json({ success: false, message: 'Application not found' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'AI document verification screening completed',
       data: { application: app },
     });
   } catch (error) {

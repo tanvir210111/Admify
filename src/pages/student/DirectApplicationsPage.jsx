@@ -5,6 +5,7 @@ import { useStudentBadges } from "../../context/StudentBadgeContext";
 import { api, getApiUrl } from "../../lib/api";
 import { studentService } from "../../services/studentService";
 import { universityDatabase } from "../../data/universityDetails";
+import StudentApplicationDocsBar from "../../components/applications/StudentApplicationDocsBar";
 import {
   Send,
   Building2,
@@ -755,26 +756,14 @@ function DirectApplicationsPage() {
                           Fee Clearance Agent: <span className="text-slate-200 font-semibold">{app.assignedFeeAgent}</span> (Admin Panel)
                         </p>
                       )}
-                      {Array.isArray(app.documents) && app.documents.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                            Uploaded Docs ({app.documents.length}):
-                          </span>
-                          {app.documents.map((doc, dIdx) => (
-                            <a
-                              key={dIdx}
-                              href={getApiUrl(doc.url || doc.fileUrl || "#")}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-semibold text-emerald-300 transition-colors"
-                            >
-                              <FileText className="w-3 h-3" />
-                              <span className="max-w-[140px] truncate">{doc.name}</span>
-                            </a>
-                          ))}
-                        </div>
-                      )}
+                      <StudentApplicationDocsBar
+                        application={app}
+                        onApplicationUpdated={(updatedApp) =>
+                          setApplications((prev) =>
+                            prev.map((a) => ((a._id || a.id) === updatedApp._id ? { ...a, ...updatedApp } : a))
+                          )
+                        }
+                      />
                     </div>
                   </div>
 

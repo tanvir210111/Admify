@@ -22,6 +22,7 @@ import {
 import { api } from "../../lib/api";
 import toast from "react-hot-toast";
 import { useUniRepBadges, formatBadgeCount } from "../../context/UniRepBadgeContext";
+import ApplicationDocumentsReviewPanel from "../../components/applications/ApplicationDocumentsReviewPanel";
 
 const STAGES = [
   "All Stages",
@@ -48,6 +49,19 @@ export default function UniRepApplications() {
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("All Stages");
   const [selectedApp, setSelectedApp] = useState(null);
+  const [decisionStage, setDecisionStage] = useState("In Review");
+  const [decisionNote, setDecisionNote] = useState("");
+  const [updatingDecision, setUpdatingDecision] = useState(false);
+
+  const syncUpdatedApp = (updated) => {
+    if (!updated?._id) return;
+    setApplications((prev) =>
+      prev.map((a) => (a._id === updated._id ? { ...a, ...updated, student: a.student } : a))
+    );
+    setSelectedApp((prev) =>
+      prev && prev._id === updated._id ? { ...prev, ...updated, student: prev.student } : prev
+    );
+  };
 
   const handleViewApplication = (app) => {
     if (app.isSeenByUniRep === false) {
@@ -57,7 +71,29 @@ export default function UniRepApplications() {
         prev.map((a) => (a._id === app._id ? { ...a, isSeenByUniRep: true } : a))
       );
     }
+    setDecisionStage(app.stage || "In Review");
+    setDecisionNote("");
     setSelectedApp(app);
+  };
+
+  const handleUpdateDecision = async () => {
+    if (!selectedApp?._id) return;
+    setUpdatingDecision(true);
+    try {
+      const res = await api.put(`/api/university-rep/applications/${selectedApp._id}/status`, {
+        stage: decisionStage,
+        notes: decisionNote.trim(),
+        stepLabel: decisionNote.trim() || `University Decision: ${decisionStage}`,
+      });
+      if (res?.success && res?.data?.application) {
+        syncUpdatedApp(res.data.application);
+        toast.success(`Application updated to "${decisionStage}" (Student notified)`);
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to update application decision");
+    } finally {
+      setUpdatingDecision(false);
+    }
   };
 
   const fetchApplications = async () => {
@@ -341,34 +377,48 @@ export default function UniRepApplications() {
                   </div>
                 </div>
 
-                {/* Submitted Documents */}
-                <div className="p-4 rounded-xl bg-[#050B1F] border border-white/5 space-y-3">
-                  <h4 className="font-bold text-white uppercase tracking-wider text-[11px] text-amber-400">
-                    Attached Application Documents ({selectedApp.documents?.length || 0})
+                {/* Submitted Documents with AI Pre-Check & Verify/Reject */}
+                <ApplicationDocumentsReviewPanel
+                  application={selectedApp}
+                  apiPrefix="/api/university-rep/applications"
+                  onApplicationUpdated={syncUpdatedApp}
+                />
+
+                {/* University Official Decision Control */}
+                <div className="p-4 rounded-xl bg-[#050B1F] border border-purple-500/25 space-y-3">
+                  <h4 className="font-bold uppercase tracking-wider text-[11px] text-purple-300">
+                    University Admission Decision
                   </h4>
-                  {(!selectedApp.documents || selectedApp.documents.length === 0) ? (
-                    <p className="text-slate-500">No documents attached to this application record.</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {selectedApp.documents.map((doc, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between p-2.5 rounded-lg bg-white/[0.02] border border-white/5"
-                        >
-                          <div className="flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-purple-400" />
-                            <div>
-                              <p className="font-semibold text-white">{doc.name || "Document"}</p>
-                              <p className="text-[10px] text-slate-500">{doc.type || "Academic"}</p>
-                            </div>
-                          </div>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white/5 text-slate-300">
-                            Available in Docs Hub
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <select
+                      value={decisionStage}
+                      onChange={(e) => setDecisionStage(e.target.value)}
+                      className="bg-[#0B1228] border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-purple-500"
+                    >
+                      <option value="In Review">In Review</option>
+                      <option value="Documents Pending">Documents Pending (Re-upload)</option>
+                      <option value="Waitlisted">Waitlisted</option>
+                      <option value="Accepted">Accepted (Offer Approved)</option>
+                      <option value="Rejected">Rejected</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={decisionNote}
+                      onChange={(e) => setDecisionNote(e.target.value)}
+                      placeholder="Decision / evaluation remarks for student..."
+                      className="bg-[#0B1228] border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-purple-500"
+                    />
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      disabled={updatingDecision}
+                      onClick={handleUpdateDecision}
+                      className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition disabled:opacity-50"
+                    >
+                      {updatingDecision ? "Updating..." : "Save University Decision"}
+                    </button>
+                  </div>
                 </div>
               </div>
 

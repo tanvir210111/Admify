@@ -15,6 +15,7 @@ import {
   Filter,
 } from "lucide-react";
 import api from "../../services/api";
+import { getApiUrl } from "../../lib/api";
 import toast from "react-hot-toast";
 import { useAgentBadges } from "../../context/AgentBadgeContext";
 
@@ -369,7 +370,7 @@ export default function AgentDocuments() {
                 <div className="text-xs font-bold text-slate-300">File Access</div>
                 {selectedDoc.fileUrl ? (
                   <a
-                    href={selectedDoc.fileUrl}
+                    href={getApiUrl(selectedDoc.fileUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs transition-colors"
@@ -397,15 +398,58 @@ export default function AgentDocuments() {
                 </ul>
               </div>
 
-              <button
-                onClick={() => {
-                  toast.success("Document verified as authentic.");
-                  setSelectedDoc(null);
-                }}
-                className="w-full py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-xs transition-colors shadow-md shadow-emerald-600/20"
-              >
-                Mark Document as Reviewed
-              </button>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={reviewNote}
+                  onChange={(e) => setReviewNote(e.target.value)}
+                  placeholder="Optional review note or rejection reason..."
+                  className="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={async () => {
+                      try {
+                        await api.put(
+                          `/api/agent/applications/${selectedDoc.applicationId}/documents/${selectedDoc.docId || selectedDoc.id}`,
+                          { status: "VERIFIED", reviewNote }
+                        );
+                        toast.success("Document marked as Verified!");
+                        setSelectedDoc(null);
+                        setReviewNote("");
+                        fetchDocuments();
+                      } catch (err) {
+                        toast.error(err.message || "Failed to verify document");
+                      }
+                    }}
+                    className="py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white text-xs transition-colors shadow-md shadow-emerald-600/20"
+                  >
+                    Verify Document ✓
+                  </button>
+                  <button
+                    onClick={async () => {
+                      try {
+                        await api.put(
+                          `/api/agent/applications/${selectedDoc.applicationId}/documents/${selectedDoc.docId || selectedDoc.id}`,
+                          {
+                            status: "REJECTED",
+                            reviewNote: reviewNote.trim() || "Document is unclear or incorrect. Please re-upload.",
+                          }
+                        );
+                        toast.success("Document rejected (Student notified to re-upload)");
+                        setSelectedDoc(null);
+                        setReviewNote("");
+                        fetchDocuments();
+                      } catch (err) {
+                        toast.error(err.message || "Failed to reject document");
+                      }
+                    }}
+                    className="py-2.5 rounded-xl font-bold bg-rose-600 hover:bg-rose-500 text-white text-xs transition-colors"
+                  >
+                    Reject / Re-upload
+                  </button>
+                </div>
+              </div>
             </motion.div>
           </div>
         )}

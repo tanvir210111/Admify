@@ -20,6 +20,9 @@ import {
   getUniRepApplications,
   getUniRepApplicationById,
   getUniRepDocuments,
+  updateUniRepApplicationStatus,
+  reviewUniRepApplicationDocument,
+  aiVerifyUniRepApplicationDocuments,
   getUniRepMessages,
   sendUniRepMessage,
   getUniRepAnnouncements,
@@ -134,6 +137,9 @@ router.post('/connections/:id/block', blockAgencyConnection);
 // Applications & Documents
 router.get('/applications', getUniRepApplications);
 router.get('/applications/:id', getUniRepApplicationById);
+router.put('/applications/:id/status', updateUniRepApplicationStatus);
+router.put('/applications/:id/documents/:docId', reviewUniRepApplicationDocument);
+router.post('/applications/:id/ai-verify', aiVerifyUniRepApplicationDocuments);
 router.get('/documents', getUniRepDocuments);
 
 // Messages

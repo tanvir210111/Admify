@@ -7,6 +7,7 @@ import {
 import toast from "react-hot-toast";
 import { api } from "../../lib/api";
 import { triggerAdminBadgeRefresh, useAdminBadges } from "../../context/AdminBadgeContext";
+import ApplicationDocumentsReviewPanel from "../../components/applications/ApplicationDocumentsReviewPanel";
 
 const STAGES = ["Submitted", "Documents Pending", "In Review", "Accepted", "Rejected", "Waitlisted"];
 
@@ -26,12 +27,34 @@ export default function AdminApplications() {
     }
   };
 
-  // Status update modal
+  // Status & Assignment modal
   const [editModal, setEditModal] = useState(null); // application object
   const [targetStage, setTargetStage] = useState("In Review");
   const [progress, setProgress] = useState(50);
   const [stepNote, setStepNote] = useState("");
+  const [assignedAgentId, setAssignedAgentId] = useState("");
+  const [agentsList, setAgentsList] = useState([]);
   const [actionLoading, setActionLoading] = useState(false);
+
+  const fetchAgents = async () => {
+    try {
+      const res = await api.get("/api/admin/users?role=agent");
+      const users = res?.data?.users || res?.users || [];
+      if (Array.isArray(users)) setAgentsList(users);
+    } catch {
+      // ignore optional agent lookup error
+    }
+  };
+
+  const syncUpdatedApplication = (updatedApp) => {
+    if (!updatedApp?._id) return;
+    setApplications((prev) =>
+      prev.map((a) => (a._id === updatedApp._id ? { ...a, ...updatedApp, user: a.user || updatedApp.user } : a))
+    );
+    setSelectedApp((prev) =>
+      prev && prev._id === updatedApp._id ? { ...prev, ...updatedApp, user: prev.user || updatedApp.user } : prev
+    );
+  };
 
   const fetchApplications = async () => {
     setLoading(true);
@@ -55,6 +78,7 @@ export default function AdminApplications() {
 
   useEffect(() => {
     fetchApplications();
+    fetchAgents();
   }, [stageFilter]);
 
   const handleUpdateApplication = async (e) => {
@@ -66,23 +90,45 @@ export default function AdminApplications() {
       const data = await api.put(`/api/admin/applications/${editModal._id}`, {
         stage: targetStage,
         progress,
+        assignedAgent: assignedAgentId || undefined,
         notes: stepNote.trim(),
-        stepLabel: stepNote ? `Admin Stage Update: ${targetStage}` : undefined,
+        stepLabel: stepNote ? `Admin Update: ${targetStage}` : undefined,
       });
 
       if (data?.success) {
-        toast.success("Application status updated");
+        toast.success("Application updated and student notified");
         setEditModal(null);
         setStepNote("");
         fetchApplications();
-        if (selectedApp && selectedApp._id === editModal._id) {
-          setSelectedApp(data.data.application);
+        if (data.data?.application) {
+          syncUpdatedApplication(data.data.application);
         }
       } else {
         toast.error(data.message || "Update failed");
       }
     } catch (err) {
       toast.error("Error updating application");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleQuickDecision = async (app, nextStage, nextProgress, noteText) => {
+    if (!app?._id) return;
+    setActionLoading(true);
+    try {
+      const data = await api.put(`/api/admin/applications/${app._id}`, {
+        stage: nextStage,
+        progress: nextProgress,
+        notes: noteText,
+        stepLabel: noteText,
+      });
+      if (data?.success && data.data?.application) {
+        syncUpdatedApplication(data.data.application);
+        toast.success(`Application moved to "${nextStage}" (Student & University Rep notified)`);
+      }
+    } catch (err) {
+      toast.error(err.message || "Action failed");
     } finally {
       setActionLoading(false);
     }
@@ -187,6 +233,7 @@ export default function AdminApplications() {
               <tr className="border-b border-white/8 text-[11px] text-slate-400 uppercase tracking-widest bg-white/2">
                 <th className="px-4 py-3 font-bold">Student Applicant</th>
                 <th className="px-4 py-3 font-bold">Target Institution & Program</th>
+                <th className="px-4 py-3 font-bold">Type &amp; Documents</th>
                 <th className="px-4 py-3 font-bold">Current Stage</th>
                 <th className="px-4 py-3 font-bold">Progress</th>
                 <th className="px-4 py-3 font-bold">Applied Date</th>
@@ -232,7 +279,39 @@ export default function AdminApplications() {
                     </td>
                     <td className="px-4 py-3.5">
                       <p className="font-bold text-white text-xs">{app.university}</p>
-                      <p className="text-slate-400 text-[11px]">{app.program}</p>
+                      <p className="text-slate-400 text-[11px]">
+                        {app.program}
+                        {app.country ? ` • ${app.country}` : ""}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex flex-col gap-1">
+                        <span className="inline-flex w-fit px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 text-[10px] font-bold uppercase">
+                          {app.applicationType === "agency" ? "Agency" : "Direct"}
+                        </span>
+                        {(() => {
+                          const docs = Array.isArray(app.documents) ? app.documents : [];
+                          const verifiedCnt = docs.filter(
+                            (d) => (d.status || (d.verified ? "VERIFIED" : "PENDING")) === "VERIFIED"
+                          ).length;
+                          const rejectedCnt = docs.filter((d) => d.status === "REJECTED").length;
+                          return (
+                            <span
+                              className={`text-[10px] font-semibold ${
+                                rejectedCnt > 0
+                                  ? "text-rose-400"
+                                  : docs.length > 0 && verifiedCnt === docs.length
+                                  ? "text-emerald-400"
+                                  : "text-amber-300"
+                              }`}
+                            >
+                              {docs.length === 0
+                                ? "0 Docs"
+                                : `${verifiedCnt}/${docs.length} Docs Verified${rejectedCnt > 0 ? ` • ${rejectedCnt} Rejected` : ""}`}
+                            </span>
+                          );
+                        })()}
+                      </div>
                     </td>
                     <td className="px-4 py-3.5">
                       <span
@@ -276,10 +355,12 @@ export default function AdminApplications() {
                           <Eye className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             setEditModal(app);
                             setTargetStage(app.stage || "In Review");
                             setProgress(app.progress || 50);
+                            setAssignedAgentId(app.assignedAgent?._id || app.assignedAgent || "");
                             setStepNote("");
                           }}
                           className="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-[10px] font-bold transition-colors"
@@ -352,6 +433,44 @@ export default function AdminApplications() {
                   </div>
                 </div>
 
+                {/* Application Metadata & Fee Clearance */}
+                <div className="p-3.5 rounded-xl border border-white/6 bg-white/2 space-y-2 text-xs">
+                  <p className="text-[11px] font-bold uppercase text-slate-400">Application &amp; Fee Details</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <span className="text-slate-500 text-[10px] block">Channel</span>
+                      <span className="text-cyan-300 font-semibold uppercase">{selectedApp.applicationType || "direct"}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 text-[10px] block">Country &amp; Intake</span>
+                      <span className="text-white font-semibold">
+                        {selectedApp.country || "—"} • {selectedApp.intake || "—"}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 text-[10px] block">Fee / Credit Status</span>
+                      <span className="text-emerald-300 font-semibold">{selectedApp.applicationFeeStatus || "20 CR Direct"}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 text-[10px] block">Assigned Counselor</span>
+                      <span className="text-white font-semibold">{selectedApp.assignedAgent?.name || "Unassigned"}</span>
+                    </div>
+                  </div>
+                  {selectedApp.notes && (
+                    <div className="pt-2 border-t border-white/6">
+                      <span className="text-slate-500 text-[10px] block">Applicant Statement / Notes</span>
+                      <p className="text-slate-300 text-[11px] mt-0.5 whitespace-pre-wrap">{selectedApp.notes}</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Uploaded Documents & Gemini AI Screening */}
+                <ApplicationDocumentsReviewPanel
+                  application={selectedApp}
+                  apiPrefix="/api/admin/applications"
+                  onApplicationUpdated={syncUpdatedApplication}
+                />
+
                 {/* Status & Progress */}
                 <div className="p-3.5 rounded-xl border border-white/6 bg-white/2 space-y-2.5 text-xs">
                   <div className="flex justify-between items-center">
@@ -388,17 +507,50 @@ export default function AdminApplications() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/8">
+              <div className="pt-4 border-t border-white/8 space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() =>
+                      handleQuickDecision(
+                        selectedApp,
+                        "In Review",
+                        65,
+                        "Documents screened by Admin & forwarded for University Review"
+                      )
+                    }
+                    className="py-2 px-3 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-200 font-bold text-[11px] transition-colors"
+                  >
+                    Forward to In Review
+                  </button>
+                  <button
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() =>
+                      handleQuickDecision(
+                        selectedApp,
+                        "Accepted",
+                        100,
+                        "Admission approved & finalized"
+                      )
+                    }
+                    className="py-2 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 font-bold text-[11px] transition-colors"
+                  >
+                    Approve / Accept
+                  </button>
+                </div>
                 <button
                   onClick={() => {
                     setEditModal(selectedApp);
                     setTargetStage(selectedApp.stage || "In Review");
                     setProgress(selectedApp.progress || 50);
+                    setAssignedAgentId(selectedApp.assignedAgent?._id || selectedApp.assignedAgent || "");
                     setStepNote("");
                   }}
                   className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors"
                 >
-                  Modify Application Stage
+                  Modify Application Stage / Assign Agent
                 </button>
               </div>
             </motion.div>
@@ -451,6 +603,22 @@ export default function AdminApplications() {
                     onChange={(e) => setProgress(Number(e.target.value))}
                     className="w-full"
                   />
+                </div>
+
+                <div>
+                  <label className="text-slate-400 block mb-1 font-semibold">Assign Counselor / Agent (Optional)</label>
+                  <select
+                    value={assignedAgentId}
+                    onChange={(e) => setAssignedAgentId(e.target.value)}
+                    className="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="">-- No Agent Assigned --</option>
+                    {agentsList.map((ag) => (
+                      <option key={ag._id} value={ag._id}>
+                        {ag.name} ({ag.email})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>

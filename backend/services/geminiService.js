@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 
@@ -381,6 +382,98 @@ Provide balanced, authoritative study abroad guidance. Clearly clarify that admi
   return guidance;
 }
 
+// ── 10. Multimodal Application Document Screening (Gemini Vision / PDF) ──────
+
+export async function analyzeApplicationDocument({
+  filePath,
+  mimeType = 'application/pdf',
+  expectedLabel = 'Supporting Document',
+  expectedType = 'Academic Record',
+  studentProfile = {},
+  university = '',
+  program = '',
+}) {
+  const client = getAIClient();
+  if (!filePath || !fs.existsSync(filePath)) {
+    return {
+      verdict: 'WARNING',
+      confidence: 30,
+      summary: 'Uploaded file could not be read from disk for automated screening. Please inspect manually.',
+    };
+  }
+
+  const stat = fs.statSync(filePath);
+  if (stat.size > 8 * 1024 * 1024) {
+    return {
+      verdict: 'WARNING',
+      confidence: 50,
+      summary: 'File exceeds 8MB inline AI inspection limit. Please review manually via preview.',
+    };
+  }
+
+  if (!client) {
+    return {
+      verdict: 'WARNING',
+      confidence: 40,
+      summary: 'AI screening skipped (Gemini API key unavailable). Please preview document manually.',
+    };
+  }
+
+  const base64Data = fs.readFileSync(filePath).toString('base64');
+  const prompt = `You are Admify's document compliance pre-screener.
+Inspect the attached file carefully and compare it against:
+- Expected Document Title: "${sanitizeInput(expectedLabel, 120)}"
+- Expected Category: "${sanitizeInput(expectedType, 80)}"
+- Target University & Program: "${sanitizeInput(university, 120)}" / "${sanitizeInput(program, 120)}"
+- Student Profile: Name="${sanitizeInput(studentProfile?.name || 'Unknown', 80)}", GPA="${sanitizeInput(studentProfile?.gpa || 'N/A', 30)}", IELTS="${sanitizeInput(studentProfile?.ielts || 'N/A', 30)}"
+
+Check:
+1. Does this file actually look like the expected document type (${expectedLabel}) and is it readable (not blank, random image, or corrupted)?
+2. Does any visible applicant name / academic grade / English score conflict with the student profile?
+
+Reply strictly with valid JSON only (no markdown fences):
+{"verdict":"MATCH"|"WARNING"|"MISMATCH","confidence":0-100,"summary":"1-2 concise sentences explaining what you observed."}`;
+
+  for (const model of GEMINI_MODELS) {
+    try {
+      const response = await client.models.generateContent({
+        model,
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { inlineData: { data: base64Data, mimeType: mimeType || 'application/pdf' } },
+              { text: prompt },
+            ],
+          },
+        ],
+        config: { temperature: 0.2 },
+      });
+
+      const raw = (response?.text || '').trim().replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        const verdict = ['MATCH', 'WARNING', 'MISMATCH'].includes(String(parsed.verdict || '').toUpperCase())
+          ? String(parsed.verdict).toUpperCase()
+          : 'WARNING';
+        const confidence = Math.max(0, Math.min(100, Number(parsed.confidence) || 70));
+        const summary = String(parsed.summary || 'Automated inspection completed.').slice(0, 320);
+        return { verdict, confidence, summary };
+      }
+    } catch (err) {
+      const status = err.status || err.code || 'UNKNOWN';
+      console.warn(`[Gemini Doc Screen] Model ${model} failed (${status}). Trying fallback...`);
+    }
+  }
+
+  return {
+    verdict: 'WARNING',
+    confidence: 45,
+    summary: 'Automated AI scan was temporarily unavailable. Please verify the attached file manually.',
+  };
+}
+
 export default {
   generateChatResponse,
   generateSOP,
@@ -391,4 +484,5 @@ export default {
   generateProfileStrength,
   generateUniversityComparison,
   generateStudyGuidance,
+  analyzeApplicationDocument,
 };

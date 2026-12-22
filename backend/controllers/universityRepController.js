@@ -14,6 +14,11 @@ import UniRepSeenItem from '../models/UniRepSeenItem.js';
 import bcrypt from 'bcryptjs';
 import devStore from '../utils/devStore.js';
 import {
+  updateApplicationStageHelper,
+  reviewApplicationDocumentHelper,
+  aiVerifyApplicationDocumentsHelper,
+} from '../utils/applicationReviewHelper.js';
+import {
   resolveConversation,
   createMessage,
   verifyMessagingPermission,
@@ -2250,6 +2255,8 @@ export const getUniRepDocuments = async (req, res, next) => {
         const docId = doc._id ? doc._id.toString() : `${app._id}-${idx}`;
         documentRepository.push({
           id: docId,
+          docId: doc._id ? doc._id.toString() : String(idx),
+          rawApplicationId: app._id ? app._id.toString() : '',
           isSeenByUniRep: isUniRepDocSeen('document', docId, seenMap),
           applicationId: app.applicationId || app._id,
           studentName: app.user?.name || 'Applicant',
@@ -2257,8 +2264,11 @@ export const getUniRepDocuments = async (req, res, next) => {
           program: app.program,
           documentName: doc.name || doc.title || 'Document',
           documentType: doc.type || 'Academic / Identity',
-          url: doc.url || doc.fileData || '',
+          url: doc.url || doc.fileUrl || doc.fileData || '',
           verified: Boolean(doc.verified),
+          status: doc.status || (doc.verified ? 'VERIFIED' : 'PENDING'),
+          reviewNote: doc.reviewNote || '',
+          aiVerification: doc.aiVerification || null,
           uploadedAt: doc.uploadedAt || app.createdAt,
         });
       });
@@ -2268,6 +2278,157 @@ export const getUniRepDocuments = async (req, res, next) => {
       success: true,
       count: documentRepository.length,
       data: { documents: documentRepository },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Update admission stage / decision on an application belonging to this university
+// @route   PUT /api/university-rep/applications/:id/status
+// @access  Private (University Rep)
+export const updateUniRepApplicationStatus = async (req, res, next) => {
+  try {
+    const university = await resolveUniversityForUser(req.user);
+    if (!university) {
+      return res.status(404).json({ success: false, message: 'University record not found.' });
+    }
+
+    const { id } = req.params;
+    const application = mongoose.connection.readyState === 1
+      ? await Application.findById(id)
+      : await devStore.findApplicationById(id);
+
+    if (!application) {
+      return res.status(404).json({ success: false, message: 'Application not found.' });
+    }
+    if (!doesAppBelongToUniversity(application, university)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access Denied: You can only review applications belonging to your verified university.',
+      });
+    }
+
+    const { stage, progress, notes, stepLabel } = req.body;
+    const result = await updateApplicationStageHelper({
+      appId: id,
+      stage,
+      progress,
+      notes,
+      stepLabel,
+      actorUser: req.user,
+    });
+
+    await recordUniRepAuditLog({
+      req,
+      action: 'UPDATE_APPLICATION_STATUS',
+      module: 'applications',
+      targetType: 'Application',
+      targetId: id,
+      targetName: `${application.university} - ${application.program}`,
+      previousValue: { stage: result.prevStage },
+      newValue: { stage: result.app.stage, progress: result.app.progress },
+      reason: notes || 'University Representative updated admission decision',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Application updated to ${result.app.stage}`,
+      data: { application: result.app },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Verify or reject an applicant document (University Representative)
+// @route   PUT /api/university-rep/applications/:id/documents/:docId
+// @access  Private (University Rep)
+export const reviewUniRepApplicationDocument = async (req, res, next) => {
+  try {
+    const university = await resolveUniversityForUser(req.user);
+    if (!university) {
+      return res.status(404).json({ success: false, message: 'University record not found.' });
+    }
+
+    const { id, docId } = req.params;
+    const application = mongoose.connection.readyState === 1
+      ? await Application.findById(id)
+      : await devStore.findApplicationById(id);
+
+    if (!application) {
+      return res.status(404).json({ success: false, message: 'Application not found.' });
+    }
+    if (!doesAppBelongToUniversity(application, university)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access Denied: You can only verify documents for your verified university.',
+      });
+    }
+
+    const { status, reviewNote = '' } = req.body;
+    const result = await reviewApplicationDocumentHelper({
+      appId: id,
+      docId,
+      status,
+      reviewNote,
+      actorUser: req.user,
+    });
+    if (result?.notFoundDoc) {
+      return res.status(404).json({ success: false, message: 'Document record not found.' });
+    }
+
+    await recordUniRepAuditLog({
+      req,
+      action: `DOCUMENT_${String(status || '').toUpperCase()}`,
+      module: 'documents',
+      targetType: 'Application',
+      targetId: id,
+      targetName: `${application.university} — ${result.doc.name}`,
+      newValue: { status: result.doc.status, reviewNote },
+      reason: reviewNote || 'University Representative reviewed applicant document',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Document marked as ${result.doc.status}`,
+      data: { application: result.app, document: result.doc },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Run Gemini AI screening on an application's documents (University Representative)
+// @route   POST /api/university-rep/applications/:id/ai-verify
+// @access  Private (University Rep)
+export const aiVerifyUniRepApplicationDocuments = async (req, res, next) => {
+  try {
+    const university = await resolveUniversityForUser(req.user);
+    if (!university) {
+      return res.status(404).json({ success: false, message: 'University record not found.' });
+    }
+
+    const { id } = req.params;
+    const application = mongoose.connection.readyState === 1
+      ? await Application.findById(id)
+      : await devStore.findApplicationById(id);
+
+    if (!application) {
+      return res.status(404).json({ success: false, message: 'Application not found.' });
+    }
+    if (!doesAppBelongToUniversity(application, university)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access Denied: You can only scan applications for your verified university.',
+      });
+    }
+
+    const updatedApp = await aiVerifyApplicationDocumentsHelper({ appId: id });
+    return res.status(200).json({
+      success: true,
+      message: 'AI document verification screening completed',
+      data: { application: updatedApp },
     });
   } catch (error) {
     next(error);

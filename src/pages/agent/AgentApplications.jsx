@@ -21,6 +21,7 @@ import {
 import api from "../../services/api";
 import toast from "react-hot-toast";
 import { useAgentBadges } from "../../context/AgentBadgeContext";
+import ApplicationDocumentsReviewPanel from "../../components/applications/ApplicationDocumentsReviewPanel";
 
 const fade = {
   hidden: { opacity: 0, y: 12 },
@@ -524,35 +525,19 @@ export default function AgentApplications() {
                 )}
               </div>
 
-              {/* Supporting Documents Attached */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Dossier Documents
-                </h4>
-                {selectedApp.documents && selectedApp.documents.length > 0 ? (
-                  <div className="space-y-2">
-                    {selectedApp.documents.map((doc, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/60 border border-white/5 text-xs"
-                      >
-                        <div className="flex items-center gap-2">
-                          <FileText className="w-3.5 h-3.5 text-violet-400" />
-                          <div>
-                            <div className="text-white font-medium">{doc.name}</div>
-                            <div className="text-[10px] text-slate-500">{doc.type || "Document"}</div>
-                          </div>
-                        </div>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10">
-                          {doc.status || "PENDING"}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-500 italic">No files attached to this application.</p>
-                )}
-              </div>
+              {/* Supporting Documents Attached with AI Verification */}
+              <ApplicationDocumentsReviewPanel
+                application={selectedApp}
+                apiPrefix="/api/agent/applications"
+                onApplicationUpdated={(updatedApp) => {
+                  setApplications((prev) =>
+                    prev.map((a) => (a._id === updatedApp._id ? { ...a, ...updatedApp, user: a.user } : a))
+                  );
+                  setSelectedApp((prev) =>
+                    prev && prev._id === updatedApp._id ? { ...prev, ...updatedApp, user: prev.user } : prev
+                  );
+                }}
+              />
 
               {/* Internal Counselor Notes */}
               {selectedApp.notes && (

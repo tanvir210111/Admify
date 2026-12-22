@@ -15,6 +15,11 @@ import AuditLog from '../models/AuditLog.js';
 import AgentSeenItem from '../models/AgentSeenItem.js';
 import devStore from '../utils/devStore.js';
 import {
+  updateApplicationStageHelper,
+  reviewApplicationDocumentHelper,
+  aiVerifyApplicationDocumentsHelper,
+} from '../utils/applicationReviewHelper.js';
+import {
   resolveConversation,
   createMessage,
   verifyMessagingPermission,
@@ -733,46 +738,22 @@ export const updateAgentApplication = async (req, res, next) => {
     const { stage, progress, notes, stepLabel } = req.body;
     const agentIdStr = req.user._id.toString();
 
-    let application = null;
+    const existing = mongoose.connection.readyState === 1
+      ? await Application.findOne({ _id: id, assignedAgent: req.user._id })
+      : await devStore.findApplicationById(id);
 
-    if (mongoose.connection.readyState === 1) {
-      application = await Application.findOne({ _id: id, assignedAgent: req.user._id });
-      if (!application) {
-        return res.status(404).json({ success: false, message: 'Application not found or unauthorized.' });
-      }
-
-      if (stage) application.stage = stage;
-      if (progress !== undefined) application.progress = Number(progress);
-      if (notes) application.notes = notes;
-
-      if (stepLabel) {
-        if (!Array.isArray(application.steps)) application.steps = [];
-        application.steps.push({
-          label: stepLabel,
-          date: new Date().toLocaleDateString(),
-          status: 'completed',
-        });
-      }
-
-      await application.save();
-    } else {
-      application = await devStore.findApplicationById(id);
-      if (!application || application.assignedAgent?.toString() !== agentIdStr) {
-        return res.status(404).json({ success: false, message: 'Application not found or unauthorized.' });
-      }
-
-      const updates = {};
-      if (stage) updates.stage = stage;
-      if (progress !== undefined) updates.progress = Number(progress);
-      if (notes) updates.notes = notes;
-      if (stepLabel) {
-        const steps = Array.isArray(application.steps) ? [...application.steps] : [];
-        steps.push({ label: stepLabel, date: new Date().toLocaleDateString(), status: 'completed' });
-        updates.steps = steps;
-      }
-
-      application = await devStore.updateApplication(id, updates);
+    if (!existing || (mongoose.connection.readyState !== 1 && existing.assignedAgent?.toString() !== agentIdStr)) {
+      return res.status(404).json({ success: false, message: 'Application not found or unauthorized.' });
     }
+
+    const result = await updateApplicationStageHelper({
+      appId: id,
+      stage,
+      progress,
+      notes,
+      stepLabel,
+      actorUser: req.user,
+    });
 
     await recordAgentAuditLog({
       req,
@@ -780,15 +761,91 @@ export const updateAgentApplication = async (req, res, next) => {
       module: 'applications',
       targetType: 'Application',
       targetId: id,
-      targetName: `${application.university} - ${application.program}`,
-      newValue: { stage: application.stage, progress: application.progress },
+      targetName: `${result.app.university} - ${result.app.program}`,
+      newValue: { stage: result.app.stage, progress: result.app.progress },
       reason: notes || 'Agent updated application progress',
     });
 
     return res.status(200).json({
       success: true,
       message: 'Application progress updated successfully.',
-      data: { application },
+      data: { application: result.app },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Verify or reject an assigned application document
+// @route   PUT /api/agent/applications/:id/documents/:docId
+// @access  Private (Agent)
+export const reviewAgentApplicationDocument = async (req, res, next) => {
+  try {
+    const { id, docId } = req.params;
+    const { status, reviewNote = '' } = req.body;
+    const agentIdStr = req.user._id.toString();
+
+    const existing = mongoose.connection.readyState === 1
+      ? await Application.findOne({ _id: id, assignedAgent: req.user._id })
+      : await devStore.findApplicationById(id);
+
+    if (!existing || (mongoose.connection.readyState !== 1 && existing.assignedAgent?.toString() !== agentIdStr)) {
+      return res.status(404).json({ success: false, message: 'Application not found or unauthorized.' });
+    }
+
+    const result = await reviewApplicationDocumentHelper({
+      appId: id,
+      docId,
+      status,
+      reviewNote,
+      actorUser: req.user,
+    });
+    if (result?.notFoundDoc) {
+      return res.status(404).json({ success: false, message: 'Document record not found.' });
+    }
+
+    await recordAgentAuditLog({
+      req,
+      action: `DOCUMENT_${String(status || '').toUpperCase()}`,
+      module: 'documents',
+      targetType: 'Application',
+      targetId: id,
+      targetName: `${existing.university} — ${result.doc.name}`,
+      newValue: { status: result.doc.status, reviewNote },
+      reason: reviewNote || 'Agent reviewed applicant document',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Document marked as ${result.doc.status}`,
+      data: { application: result.app, document: result.doc },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Run Gemini AI verification on an assigned application's documents
+// @route   POST /api/agent/applications/:id/ai-verify
+// @access  Private (Agent)
+export const aiVerifyAgentApplicationDocuments = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const agentIdStr = req.user._id.toString();
+
+    const existing = mongoose.connection.readyState === 1
+      ? await Application.findOne({ _id: id, assignedAgent: req.user._id })
+      : await devStore.findApplicationById(id);
+
+    if (!existing || (mongoose.connection.readyState !== 1 && existing.assignedAgent?.toString() !== agentIdStr)) {
+      return res.status(404).json({ success: false, message: 'Application not found or unauthorized.' });
+    }
+
+    const updatedApp = await aiVerifyApplicationDocumentsHelper({ appId: id });
+    return res.status(200).json({
+      success: true,
+      message: 'AI document verification screening completed',
+      data: { application: updatedApp },
     });
   } catch (error) {
     next(error);
@@ -824,6 +881,7 @@ export const getAgentDocuments = async (req, res, next) => {
         a.documents.forEach((d, idx) => {
           docs.push({
             id: `${a._id}-${idx}`,
+            docId: d._id ? d._id.toString() : String(idx),
             applicationId: a._id,
             university: a.university,
             program: a.program,
@@ -831,8 +889,10 @@ export const getAgentDocuments = async (req, res, next) => {
             studentEmail: a.user?.email,
             name: d.name || 'Document',
             type: d.type || 'Supporting Document',
-            fileUrl: d.fileUrl || '',
-            status: d.status || 'PENDING',
+            fileUrl: d.fileUrl || d.url || '',
+            status: d.status || (d.verified ? 'VERIFIED' : 'PENDING'),
+            reviewNote: d.reviewNote || '',
+            aiVerification: d.aiVerification || null,
             uploadedAt: d.uploadedAt || a.createdAt,
           });
         });

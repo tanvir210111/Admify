@@ -11,6 +11,7 @@ import University from '../models/University.js';
 import PaymentOrder from '../models/PaymentOrder.js';
 import devStore from '../utils/devStore.js';
 import { APPLICATION_DOCS_DIR } from '../middleware/applicationDocMiddleware.js';
+import { buildApplicationStepsForStage } from '../utils/applicationReviewHelper.js';
 
 // @desc    Get current user applications
 // @route   GET /api/applications/my
@@ -144,6 +145,126 @@ export const serveApplicationDocument = async (req, res) => {
   res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(filename)}"`);
   res.setHeader('Cache-Control', 'private, max-age=86400');
   return res.sendFile(resolved);
+};
+
+// @desc    Student re-uploads/replaces a supporting document on an existing application
+// @route   PUT /api/applications/:id/documents/:docId
+// @access  Private (Student owner)
+export const reuploadApplicationDocument = async (req, res, next) => {
+  try {
+    const { id, docId } = req.params;
+    const { name, type, url, fileUrl, originalName, mimeType, size } = req.body || {};
+    const docUrl = String(url || fileUrl || '').trim();
+    if (!docUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'Uploaded document file URL is required.',
+      });
+    }
+
+    let application = null;
+    if (mongoose.connection.readyState === 1) {
+      application = await Application.findOne({ _id: id, user: req.user._id });
+      if (!application) {
+        return res.status(404).json({ success: false, message: 'Application not found.' });
+      }
+      const docs = Array.isArray(application.documents) ? application.documents : [];
+      const idx = docs.findIndex(
+        (d, i) => (d._id && String(d._id) === String(docId)) || String(i) === String(docId)
+      );
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: 'Document field not found.' });
+      }
+      docs[idx].url = docUrl;
+      docs[idx].fileUrl = docUrl;
+      if (name) docs[idx].name = String(name).trim();
+      if (type) docs[idx].type = String(type).trim();
+      if (originalName) docs[idx].originalName = String(originalName).trim();
+      if (mimeType) docs[idx].mimeType = String(mimeType).trim();
+      if (size !== undefined) docs[idx].size = Number(size) || 0;
+      docs[idx].status = 'PENDING';
+      docs[idx].verified = false;
+      docs[idx].reviewNote = '';
+      docs[idx].aiVerification = { verdict: 'UNSCANNED', summary: '', confidence: 0, checkedAt: null };
+      docs[idx].uploadedAt = new Date();
+
+      const hasOtherRejected = docs.some((d, i) => i !== idx && d.status === 'REJECTED');
+      if (!hasOtherRejected && application.stage === 'Documents Pending') {
+        application.stage = 'Submitted';
+        application.progress = 35;
+        application.steps = buildApplicationStepsForStage('Submitted', 'Updated Documents Re-uploaded');
+      }
+      application.isSeenByAdmin = false;
+      application.markModified('documents');
+      await application.save();
+
+      // Notify Admins & assigned Agent / Uni Rep
+      const admins = await User.find({ role: 'admin' }).select('_id');
+      for (const a of admins) {
+        await Notification.create({
+          user: a._id,
+          title: 'Student Re-uploaded Document',
+          message: `${req.user.name || 'Student'} re-uploaded "${docs[idx].name}" for ${application.university}.`,
+          type: 'info',
+          link: '/admin/applications',
+          actionUrl: '/admin/applications',
+          relatedEntityType: 'application',
+          relatedEntityId: application._id.toString(),
+        }).catch(() => {});
+      }
+      if (application.assignedAgent) {
+        await Notification.create({
+          user: application.assignedAgent,
+          title: 'Updated Document Uploaded',
+          message: `${req.user.name || 'Student'} re-uploaded "${docs[idx].name}" for ${application.university}.`,
+          type: 'info',
+          link: '/agent/documents',
+          actionUrl: '/agent/documents',
+          relatedEntityType: 'application',
+          relatedEntityId: application._id.toString(),
+        }).catch(() => {});
+      }
+    } else {
+      application = await devStore.findApplicationById(id);
+      if (!application || String(application.user) !== String(req.user._id)) {
+        return res.status(404).json({ success: false, message: 'Application not found.' });
+      }
+      const docs = Array.isArray(application.documents) ? [...application.documents] : [];
+      const idx = docs.findIndex(
+        (d, i) => (d._id && String(d._id) === String(docId)) || String(i) === String(docId)
+      );
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: 'Document field not found.' });
+      }
+      docs[idx] = {
+        ...docs[idx],
+        url: docUrl,
+        fileUrl: docUrl,
+        name: name ? String(name).trim() : docs[idx].name,
+        type: type ? String(type).trim() : docs[idx].type,
+        originalName: originalName ? String(originalName).trim() : docs[idx].originalName,
+        mimeType: mimeType ? String(mimeType).trim() : docs[idx].mimeType,
+        size: size !== undefined ? Number(size) || 0 : docs[idx].size,
+        status: 'PENDING',
+        verified: false,
+        reviewNote: '',
+        uploadedAt: new Date().toISOString(),
+      };
+      application = await devStore.updateApplication(id, {
+        documents: docs,
+        isSeenByAdmin: false,
+        stage: application.stage === 'Documents Pending' ? 'Submitted' : application.stage,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Document updated and submitted for review.',
+      data: { application },
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 // @desc    Submit a new university application

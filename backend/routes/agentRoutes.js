@@ -5,6 +5,8 @@ import {
   getAgentStudentById,
   getAgentApplications,
   updateAgentApplication,
+  reviewAgentApplicationDocument,
+  aiVerifyAgentApplicationDocuments,
   getAgentDocuments,
   getAgentSopLor,
   updateAgentSopLor,
@@ -81,6 +83,8 @@ router.get('/students/:id', getAgentStudentById);
 // Applications
 router.get('/applications', getAgentApplications);
 router.put('/applications/:id', updateAgentApplication);
+router.put('/applications/:id/documents/:docId', reviewAgentApplicationDocument);
+router.post('/applications/:id/ai-verify', aiVerifyAgentApplicationDocuments);
 
 // Documents
 router.get('/documents', getAgentDocuments);

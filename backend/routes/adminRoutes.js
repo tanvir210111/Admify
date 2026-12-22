@@ -14,6 +14,8 @@ import {
   syncWelcomeCreditLedger,
   getAdminApplications,
   updateAdminApplication,
+  reviewAdminApplicationDocument,
+  aiVerifyAdminApplicationDocuments,
   getAdminPartnerships,
   updateAdminPartnershipStatus,
   getAdminUniversities,
@@ -105,6 +107,8 @@ router.post('/credits/sync-welcome-ledger', syncWelcomeCreditLedger);
 // Applications Management
 router.get('/applications', getAdminApplications);
 router.put('/applications/:id', updateAdminApplication);
+router.put('/applications/:id/documents/:docId', reviewAdminApplicationDocument);
+router.post('/applications/:id/ai-verify', aiVerifyAdminApplicationDocuments);
 
 // Agency <-> University Partnerships
 router.get('/partnerships', getAdminPartnerships);

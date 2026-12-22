@@ -487,6 +487,12 @@ export const studentService = {
     return doc;
   },
 
+  async reuploadDirectApplicationDocument(applicationId, docId, file, { label = '', type = 'Supporting Document' } = {}) {
+    const uploaded = await this.uploadDirectApplicationDocument(file, { label, type });
+    const res = await api.put(`/api/applications/${applicationId}/documents/${docId}`, uploaded);
+    return res?.data?.application || null;
+  },
+
   async submitDirectApplication(applicationData) {
     const status = this.getFreeApplicationStatus();
     const isFreeApplication = status.freeAvailable;
