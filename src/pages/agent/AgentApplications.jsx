@@ -630,13 +630,22 @@ export default function AgentApplications() {
                     <p className="text-[11px] text-slate-300 leading-relaxed">
                       This university has a verified representative on Admify. Once documents are verified, forward this application directly to their admission desk.
                     </p>
+                    {selectedApp.forwardedToRole === "university_rep" && (
+                      <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 font-semibold">
+                        ✓ Forwarded to University Rep: <strong className="text-white">{selectedApp.forwardedToName || selectedApp.linkedUniRepName || selectedApp.university}</strong>
+                      </div>
+                    )}
                     <button
                       type="button"
                       disabled={forwardingCase}
                       onClick={() => handleForwardOrExternalApply(selectedApp)}
                       className="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-all disabled:opacity-50"
                     >
-                      {forwardingCase ? "Forwarding..." : "Verify & Forward to University Rep (In Review)"}
+                      {forwardingCase
+                        ? "Forwarding..."
+                        : selectedApp.forwardedToRole === "university_rep"
+                        ? "Forwarded ✓ (Re-notify University Rep)"
+                        : "Verify & Forward to University Rep (In Review)"}
                     </button>
                   </div>
                 ) : (
