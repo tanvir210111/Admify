@@ -5,6 +5,7 @@ import Application from '../models/Application.js';
 import Notification from '../models/Notification.js';
 import StudentSeenItem from '../models/StudentSeenItem.js';
 import AdminSeenItem from '../models/AdminSeenItem.js';
+import AgentSeenItem from '../models/AgentSeenItem.js';
 import UniRepSeenItem from '../models/UniRepSeenItem.js';
 import University from '../models/University.js';
 import User from '../models/User.js';
@@ -159,9 +160,14 @@ export const enrichApplicationsWithUniRepStatus = async (applications = []) => {
         role: { $in: ['university_rep', 'university representative', 'university'] },
         universityId: { $ne: null },
       })
-        .select('universityId')
+        .select('universityId name email')
         .lean();
-      const repUniIdSet = new Set(repUsers.map((u) => String(u.universityId)));
+      const repByUniId = new Map();
+      repUsers.forEach((u) => {
+        const key = String(u.universityId);
+        if (!repByUniId.has(key)) repByUniId.set(key, []);
+        repByUniId.get(key).push(u);
+      });
       const uniDocs = await University.find({}).select('name website').lean();
       const uniById = new Map();
       const uniByName = new Map();
@@ -176,9 +182,12 @@ export const enrichApplicationsWithUniRepStatus = async (applications = []) => {
           (item.university && uniByName.get(String(item.university).toLowerCase().trim())) ||
           null;
         const resolvedUniId = item.universityId || matchedUni?._id;
+        const reps = resolvedUniId ? (repByUniId.get(String(resolvedUniId)) || []) : [];
         return {
           ...item,
-          hasLinkedUniRep: Boolean(resolvedUniId && repUniIdSet.has(String(resolvedUniId))),
+          hasLinkedUniRep: reps.length > 0,
+          linkedUniRepName: reps[0]?.name || '',
+          linkedUniRepEmail: reps[0]?.email || '',
           universityWebsite: matchedUni?.website || item.universityWebsite || '',
         };
       });
@@ -221,6 +230,7 @@ export const updateApplicationStageHelper = async ({
   stage,
   progress,
   assignedAgent,
+  forwardTarget,
   notes,
   stepLabel,
   externalPortalRef,
@@ -231,6 +241,8 @@ export const updateApplicationStageHelper = async ({
   let app = null;
   let prevStage = '';
   let prevAgent = '';
+  let repsForApp = [];
+  let assignedAgentDoc = null;
 
   if (mongoose.connection.readyState === 1) {
     app = await Application.findById(appId);
@@ -266,6 +278,32 @@ export const updateApplicationStageHelper = async ({
 
     if (stage || stepLabel) {
       app.steps = buildApplicationStepsForStage(stage || app.stage, stepLabel || '');
+    }
+
+    repsForApp = await findLinkedUniReps(app);
+    const effectiveAgentId = assignedAgent || app.assignedAgent;
+    if (effectiveAgentId) {
+      assignedAgentDoc = await User.findById(effectiveAgentId).select('_id name email').lean().catch(() => null);
+    }
+
+    if (app.stage === 'In Review' && (actorRole === 'admin' || actorRole === 'agent')) {
+      const targetMode = String(forwardTarget || '').toLowerCase().trim();
+      if (actorRole === 'admin' && (targetMode === 'agent' || (effectiveAgentId && targetMode !== 'university_rep' && repsForApp.length === 0))) {
+        app.forwardedToRole = 'agent';
+        app.forwardedToName = assignedAgentDoc?.name || 'Assigned Counselor';
+        app.forwardedAt = new Date();
+        app.forwardedBy = actorName;
+      } else if (repsForApp.length > 0 && targetMode !== 'agent') {
+        app.forwardedToRole = 'university_rep';
+        app.forwardedToName = repsForApp.map((r) => r.name).join(', ');
+        app.forwardedAt = new Date();
+        app.forwardedBy = actorName;
+      } else if (actorRole === 'agent') {
+        app.forwardedToRole = 'external_portal';
+        app.forwardedToName = `${app.university}${app.externalPortalRef ? ` (Ref: ${app.externalPortalRef})` : ''}`;
+        app.forwardedAt = new Date();
+        app.forwardedBy = actorName;
+      }
     }
 
     if (actorRole === 'admin') {
@@ -324,12 +362,17 @@ export const updateApplicationStageHelper = async ({
     entityId: app._id || appId,
   });
 
-  // Notify newly assigned Agent
-  if (assignedAgent && String(assignedAgent) !== prevAgent) {
+  // Notify newly assigned Agent (and clear seen marker when Admin forwards to Agent)
+  const targetModeClean = String(forwardTarget || '').toLowerCase().trim();
+  const targetAgentId = assignedAgent || (targetModeClean === 'agent' ? app.assignedAgent : null);
+  if (targetAgentId && (String(targetAgentId) !== prevAgent || (actorRole === 'admin' && targetModeClean === 'agent'))) {
+    if (mongoose.connection.readyState === 1) {
+      await AgentSeenItem.deleteMany({ agent: targetAgentId, entityType: 'application', entityId: String(app._id) }).catch(() => {});
+    }
     await notifyUser({
-      userId: assignedAgent,
-      title: 'Application Assigned for Verification',
-      message: `${app.university} (${app.program}) was assigned to you by ${actorName}.`,
+      userId: targetAgentId,
+      title: targetModeClean === 'agent' ? 'Application Forwarded to You (In Review)' : 'Application Assigned for Verification',
+      message: `${app.university} (${app.program}) was ${targetModeClean === 'agent' ? 'forwarded to you for processing' : 'assigned to you'} by ${actorName}.`,
       type: 'info',
       link: '/agent/applications',
       entityId: app._id || appId,
@@ -338,19 +381,22 @@ export const updateApplicationStageHelper = async ({
 
   // Forward / notify University Rep OR Admins
   if (app.stage === 'In Review' && (actorRole === 'admin' || actorRole === 'agent')) {
-    const reps = await findLinkedUniReps(app);
-    for (const rep of reps) {
-      if (mongoose.connection.readyState === 1) {
-        await UniRepSeenItem.deleteMany({ user: rep._id, entityType: 'application', entityId: String(app._id) }).catch(() => {});
+    const reps = repsForApp.length > 0 ? repsForApp : await findLinkedUniReps(app);
+    const shouldNotifyUniRep = actorRole === 'agent' || targetModeClean === 'university_rep' || (targetModeClean !== 'agent' && reps.length > 0);
+    if (shouldNotifyUniRep) {
+      for (const rep of reps) {
+        if (mongoose.connection.readyState === 1) {
+          await UniRepSeenItem.deleteMany({ user: rep._id, entityType: 'application', entityId: String(app._id) }).catch(() => {});
+        }
+        await notifyUser({
+          userId: rep._id,
+          title: 'Verified Application Ready for Admission Review',
+          message: `${app.program} candidate documents were verified by ${actorName} (${actorRole}) and forwarded to In Review.`,
+          type: 'info',
+          link: '/university-rep/applications',
+          entityId: app._id || appId,
+        });
       }
-      await notifyUser({
-        userId: rep._id,
-        title: 'Verified Application Ready for Admission Review',
-        message: `${app.program} candidate documents were verified by ${actorName} (${actorRole}) and forwarded to In Review.`,
-        type: 'info',
-        link: '/university-rep/applications',
-        entityId: app._id || appId,
-      });
     }
 
     if (actorRole === 'agent' && mongoose.connection.readyState === 1) {

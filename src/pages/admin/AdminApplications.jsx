@@ -20,11 +20,23 @@ export default function AdminApplications() {
   const [search, setSearch] = useState("");
   const [selectedApp, setSelectedApp] = useState(null);
 
+  const [forwardTargetMode, setForwardTargetMode] = useState("agent");
+  const [forwardAgentId, setForwardAgentId] = useState("");
+  const [showForwardPicker, setShowForwardPicker] = useState(false);
+
   const handleOpenApp = (app) => {
     setSelectedApp(app);
-    if (app && !app.isSeenByAdmin) {
-      app.isSeenByAdmin = true;
-      markEntityAsSeen("application", app._id);
+    if (app) {
+      const hasRep = Boolean(app.hasLinkedUniRep);
+      const currentAgentId = app.assignedAgent?._id || app.assignedAgent || "";
+      setForwardAgentId(currentAgentId || agentsList[0]?._id || "");
+      setForwardTargetMode(hasRep && !currentAgentId ? "university_rep" : "agent");
+      const alreadyForwarded = Boolean(app.forwardedAt || app.stage === "In Review" || app.stage === "Accepted");
+      setShowForwardPicker(!alreadyForwarded);
+      if (!app.isSeenByAdmin) {
+        app.isSeenByAdmin = true;
+        markEntityAsSeen("application", app._id);
+      }
     }
   };
 
@@ -114,6 +126,49 @@ export default function AdminApplications() {
     }
   };
 
+  const handleForwardApplication = async (app) => {
+    if (!app?._id) return;
+    if (forwardTargetMode === "agent" && !forwardAgentId) {
+      toast.error("Please select an Agent / Counselor to forward this application to.");
+      return;
+    }
+    if (forwardTargetMode === "university_rep" && !app.hasLinkedUniRep) {
+      toast.error("This university has no active University Rep on Admify. Forward to a Counselor/Agent instead.");
+      return;
+    }
+
+    const chosenAgent = agentsList.find((ag) => String(ag._id) === String(forwardAgentId));
+    const noteText =
+      forwardTargetMode === "agent"
+        ? `Documents screened by Admin & forwarded to Counselor ${chosenAgent?.name || "Agent"}`
+        : `Documents screened by Admin & forwarded directly to University Rep (${app.linkedUniRepName || app.university})`;
+
+    setActionLoading(true);
+    try {
+      const data = await api.put(`/api/admin/applications/${app._id}`, {
+        stage: "In Review",
+        progress: 65,
+        forwardTarget: forwardTargetMode,
+        assignedAgent: forwardTargetMode === "agent" ? forwardAgentId : (app.assignedAgent?._id || app.assignedAgent || undefined),
+        notes: noteText,
+        stepLabel: noteText,
+      });
+      if (data?.success && data.data?.application) {
+        syncUpdatedApplication(data.data.application);
+        setShowForwardPicker(false);
+        toast.success(
+          forwardTargetMode === "agent"
+            ? `Forwarded to Counselor ${chosenAgent?.name || "Agent"} (In Review)`
+            : `Forwarded directly to ${app.linkedUniRepName || app.university} Uni Rep (In Review)`
+        );
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to forward application");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleQuickDecision = async (app, nextStage, nextProgress, noteText) => {
     if (!app?._id) return;
     setActionLoading(true);
@@ -126,7 +181,7 @@ export default function AdminApplications() {
       });
       if (data?.success && data.data?.application) {
         syncUpdatedApplication(data.data.application);
-        toast.success(`Application moved to "${nextStage}" (Student & University Rep notified)`);
+        toast.success(`Application moved to "${nextStage}" (Student notified)`);
       }
     } catch (err) {
       toast.error(err.message || "Action failed");
@@ -349,7 +404,10 @@ export default function AdminApplications() {
                     <td className="px-4 py-3.5 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
-                          onClick={() => setSelectedApp(app)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenApp(app);
+                          }}
                           className="p-1.5 bg-white/4 hover:bg-white/10 rounded-lg text-slate-300 hover:text-white transition-colors"
                           title="Inspect Details"
                         >
@@ -544,23 +602,154 @@ export default function AdminApplications() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/8 space-y-2">
+              <div className="pt-4 border-t border-white/8 space-y-3">
+                {/* Forward Status Banner OR Destination Selector */}
+                {(selectedApp.forwardedAt || selectedApp.stage === "In Review") && !showForwardPicker ? (
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-emerald-300 flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Forwarded</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowForwardPicker(true)}
+                        className="text-[10px] font-bold text-cyan-300 hover:underline"
+                      >
+                        Change / Re-forward
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-slate-200 leading-snug">
+                      {selectedApp.forwardedToRole === "university_rep" ? (
+                        <>
+                          Forwarded to <strong>University Rep</strong>:{" "}
+                          <span className="text-purple-300 font-semibold">
+                            {selectedApp.forwardedToName || selectedApp.linkedUniRepName || selectedApp.university}
+                          </span>
+                        </>
+                      ) : selectedApp.forwardedToRole === "external_portal" ? (
+                        <>
+                          Applied Externally by Agent:{" "}
+                          <span className="text-cyan-300 font-semibold">{selectedApp.forwardedToName || selectedApp.university}</span>
+                        </>
+                      ) : selectedApp.forwardedToName || selectedApp.assignedAgent?.name ? (
+                        <>
+                          Forwarded to <strong>Counselor / Agent</strong>:{" "}
+                          <span className="text-cyan-300 font-semibold">
+                            {selectedApp.forwardedToName || selectedApp.assignedAgent?.name}
+                          </span>
+                        </>
+                      ) : selectedApp.hasLinkedUniRep ? (
+                        <>
+                          Forwarded to <strong>University Review</strong> ({selectedApp.linkedUniRepName || selectedApp.university})
+                        </>
+                      ) : (
+                        <>
+                          Marked <strong>In Review</strong> — select an Agent below if counselor submission is needed
+                        </>
+                      )}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-xl bg-[#0B1228] border border-indigo-500/35 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase text-indigo-300">
+                        Select Where to Forward (In Review)
+                      </span>
+                      {(selectedApp.forwardedAt || selectedApp.stage === "In Review") && (
+                        <button
+                          type="button"
+                          onClick={() => setShowForwardPicker(false)}
+                          className="text-[10px] text-slate-400 hover:text-white"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2">
+                      <label
+                        className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
+                          forwardTargetMode === "agent"
+                            ? "bg-indigo-600/15 border-indigo-400/50 text-white"
+                            : "bg-white/3 border-white/10 text-slate-300"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="forwardTarget"
+                          checked={forwardTargetMode === "agent"}
+                          onChange={() => setForwardTargetMode("agent")}
+                          className="mt-0.5"
+                        />
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <span className="font-bold block text-[11px]">
+                            Forward to Counselor / Agent
+                          </span>
+                          <select
+                            value={forwardAgentId}
+                            onChange={(e) => {
+                              setForwardTargetMode("agent");
+                              setForwardAgentId(e.target.value);
+                            }}
+                            className="w-full bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-white text-[11px] focus:outline-none focus:border-indigo-400"
+                          >
+                            <option value="">-- Select Counselor / Agent --</option>
+                            {agentsList.map((ag) => (
+                              <option key={ag._id} value={ag._id}>
+                                {ag.name} ({ag.email})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </label>
+
+                      <label
+                        className={`flex items-start gap-2.5 p-2.5 rounded-xl border transition-all ${
+                          !selectedApp.hasLinkedUniRep
+                            ? "opacity-50 cursor-not-allowed bg-white/2 border-white/5 text-slate-500"
+                            : forwardTargetMode === "university_rep"
+                            ? "bg-purple-600/15 border-purple-400/50 text-white cursor-pointer"
+                            : "bg-white/3 border-white/10 text-slate-300 cursor-pointer"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="forwardTarget"
+                          disabled={!selectedApp.hasLinkedUniRep}
+                          checked={forwardTargetMode === "university_rep"}
+                          onChange={() => setForwardTargetMode("university_rep")}
+                          className="mt-0.5"
+                        />
+                        <div className="min-w-0">
+                          <span className="font-bold block text-[11px]">
+                            Forward Directly to University Rep
+                          </span>
+                          <span className="text-[10px] text-slate-400 block">
+                            {selectedApp.hasLinkedUniRep
+                              ? `${selectedApp.linkedUniRepName || "Active Rep"} (${selectedApp.linkedUniRepEmail || selectedApp.university})`
+                              : `No Uni Rep account linked for ${selectedApp.university} — use Counselor/Agent above`}
+                          </span>
+                        </div>
+                      </label>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={() => handleForwardApplication(selectedApp)}
+                      className="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-colors disabled:opacity-50"
+                    >
+                      {actionLoading
+                        ? "Forwarding..."
+                        : forwardTargetMode === "agent"
+                        ? "Confirm & Forward to Agent (In Review) →"
+                        : "Confirm & Forward to University Rep (In Review) →"}
+                    </button>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    disabled={actionLoading}
-                    onClick={() =>
-                      handleQuickDecision(
-                        selectedApp,
-                        "In Review",
-                        65,
-                        "Documents screened by Admin & forwarded for University Review"
-                      )
-                    }
-                    className="py-2 px-3 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-200 font-bold text-[11px] transition-colors"
-                  >
-                    Forward to In Review
-                  </button>
                   <button
                     type="button"
                     disabled={actionLoading}
@@ -576,19 +765,19 @@ export default function AdminApplications() {
                   >
                     Approve / Accept
                   </button>
+                  <button
+                    onClick={() => {
+                      setEditModal(selectedApp);
+                      setTargetStage(selectedApp.stage || "In Review");
+                      setProgress(selectedApp.progress || 50);
+                      setAssignedAgentId(selectedApp.assignedAgent?._id || selectedApp.assignedAgent || "");
+                      setStepNote("");
+                    }}
+                    className="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] transition-colors"
+                  >
+                    Modify Stage / Assign
+                  </button>
                 </div>
-                <button
-                  onClick={() => {
-                    setEditModal(selectedApp);
-                    setTargetStage(selectedApp.stage || "In Review");
-                    setProgress(selectedApp.progress || 50);
-                    setAssignedAgentId(selectedApp.assignedAgent?._id || selectedApp.assignedAgent || "");
-                    setStepNote("");
-                  }}
-                  className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors"
-                >
-                  Modify Application Stage / Assign Agent
-                </button>
               </div>
             </motion.div>
           </>

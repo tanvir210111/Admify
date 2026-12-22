@@ -121,6 +121,22 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    forwardedToRole: {
+      type: String,
+      default: '',
+    },
+    forwardedToName: {
+      type: String,
+      default: '',
+    },
+    forwardedAt: {
+      type: Date,
+      default: null,
+    },
+    forwardedBy: {
+      type: String,
+      default: '',
+    },
     documents: [
       {
         name: String,

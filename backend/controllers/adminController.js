@@ -2289,13 +2289,14 @@ export const getAdminApplications = async (req, res, next) => {
 export const updateAdminApplication = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { stage, progress, assignedAgent, notes, stepLabel } = req.body;
+    const { stage, progress, assignedAgent, forwardTarget, notes, stepLabel } = req.body;
 
     const result = await updateApplicationStageHelper({
       appId: id,
       stage,
       progress,
       assignedAgent,
+      forwardTarget,
       notes,
       stepLabel,
       actorUser: req.user,
@@ -2306,6 +2307,17 @@ export const updateAdminApplication = async (req, res, next) => {
     }
 
     const { app, prevStage } = result;
+    let finalApp = app;
+    if (mongoose.connection.readyState === 1) {
+      const populated = await Application.findById(app._id)
+        .populate('user', 'name email phone gpa ielts targetCountry')
+        .populate('assignedAgent', 'name email phone')
+        .lean();
+      if (populated) {
+        const [enriched] = await enrichApplicationsWithUniRepStatus([populated]);
+        finalApp = enriched || populated;
+      }
+    }
 
     await recordAuditLog({
       req,
@@ -2313,16 +2325,22 @@ export const updateAdminApplication = async (req, res, next) => {
       module: 'applications',
       targetType: 'Application',
       targetId: id,
-      targetName: `${app.university} - ${app.program}`,
+      targetName: `${finalApp.university} - ${finalApp.program}`,
       previousValue: { stage: prevStage },
-      newValue: { stage: app.stage, progress: app.progress, assignedAgent: app.assignedAgent },
+      newValue: {
+        stage: finalApp.stage,
+        progress: finalApp.progress,
+        assignedAgent: finalApp.assignedAgent?._id || finalApp.assignedAgent,
+        forwardedToRole: finalApp.forwardedToRole,
+        forwardedToName: finalApp.forwardedToName,
+      },
       reason: notes || 'Admin updated application',
     });
 
     return res.status(200).json({
       success: true,
       message: 'Application updated successfully',
-      data: { application: app },
+      data: { application: finalApp },
     });
   } catch (error) {
     next(error);
