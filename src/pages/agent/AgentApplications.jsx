@@ -708,10 +708,10 @@ export default function AgentApplications() {
                 }}
               />
 
-              {/* Internal Counselor Notes */}
+              {/* Internal Agent Notes */}
               {selectedApp.notes && (
                 <div className="p-3 rounded-xl bg-violet-950/20 border border-violet-500/20">
-                  <div className="text-[11px] font-bold text-violet-300">Counselor Case Notes:</div>
+                  <div className="text-[11px] font-bold text-violet-300">Agent Case Notes:</div>
                   <p className="text-xs text-slate-300 mt-1 whitespace-pre-wrap">{selectedApp.notes}</p>
                 </div>
               )}
@@ -809,11 +809,11 @@ export default function AgentApplications() {
                 {/* Notes */}
                 <div>
                   <label className="block text-slate-400 font-semibold mb-1">
-                    Internal Counselor Notes
+                    Internal Agent Notes
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Add internal counsel notes regarding this admission case..."
+                    placeholder="Add internal agent notes regarding this admission case..."
                     value={newNotes}
                     onChange={(e) => setNewNotes(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
