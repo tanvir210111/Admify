@@ -11,11 +11,13 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('admify_theme') || 'light';
-        document.documentElement.classList.add(t === 'dark' ? 'dark-theme' : 'light-theme');
-        document.documentElement.style.colorScheme = t === 'dark' ? 'dark' : 'light';
+        var t = localStorage.getItem('admify_theme') || 'dark';
+        var isLight = t === 'light';
+        document.documentElement.classList.add(isLight ? 'light-theme' : 'dark-theme');
+        document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
       } catch (e) {
-        document.documentElement.classList.add('light-theme');
+        document.documentElement.classList.add('dark-theme');
+        document.documentElement.style.colorScheme = 'dark';
       }
     })();
   </script>

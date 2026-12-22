@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext({
-  theme: "light",
-  isLight: true,
+  theme: "dark",
+  isLight: false,
   toggleTheme: () => {},
   setTheme: () => {},
 });
@@ -20,9 +20,9 @@ export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      return saved === "dark" ? "dark" : "light";
+      return saved === "light" ? "light" : "dark";
     } catch {
-      return "light";
+      return "dark";
     }
   });
 
@@ -31,7 +31,7 @@ export function ThemeProvider({ children }) {
   }, [theme]);
 
   const setTheme = (target) => {
-    const next = target === "dark" ? "dark" : "light";
+    const next = target === "light" ? "light" : "dark";
     setThemeState(next);
     applyHtmlThemeClass(next);
     try {
