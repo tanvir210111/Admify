@@ -679,7 +679,7 @@ function DirectApplicationsPage() {
             $0 University Applications cost 20 CR • Paid Applications cost 40 CR + Official Fee
           </h3>
           <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-            <strong className="text-emerald-300">$0 Application Fee Universities (20 CR):</strong> Covered by your 20 Welcome Credits while valid, or standard wallet credits.
+            <strong className="text-emerald-300">$0 Application Fee Universities (20 CR):</strong> Covered by your 20 Welcome Credits while valid, or standard wallet credits — with <strong className="text-white">৳0 agency service fee &amp; no commission split</strong>.
             <br />
             <strong className="text-cyan-300">Paid University Application Fee (40 CR + Official Fee):</strong> 40 Credits platform service cost, plus the official university fee deposited via our <strong className="text-white">Admin Fee Agent</strong> before clearance.
           </p>

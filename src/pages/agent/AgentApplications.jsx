@@ -502,6 +502,17 @@ export default function AgentApplications() {
                 </div>
               </div>
 
+              {selectedApp.applicationType !== "agency" && (
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200 space-y-1">
+                  <div className="font-bold text-emerald-300">
+                    Direct Student Case (20 CR / Welcome Credit) • ৳0 Agency Split
+                  </div>
+                  <p className="text-[10px] text-emerald-200/85 leading-relaxed">
+                    This application was submitted directly by a free/20-CR student tier. No fee sharing or commission split applies between Admify Admin and your agency company — your assignment is strictly for verification &amp; counselor guidance.
+                  </p>
+                </div>
+              )}
+
               {/* Progress Milestones */}
               <div className="space-y-3">
                 <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">

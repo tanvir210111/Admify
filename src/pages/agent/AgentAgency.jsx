@@ -163,6 +163,17 @@ export default function AgentAgency() {
                 </div>
               </div>
             </div>
+
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200 space-y-1">
+              <p className="font-bold text-emerald-300">
+                Revenue &amp; Commission Policy (Direct 20 CR vs Paid Agency Orders)
+              </p>
+              <p className="text-[11px] text-slate-300 leading-relaxed">
+                <strong>Direct Student Cases (20 CR / Welcome Credit):</strong> Assigned strictly for document verification &amp; student guidance — <strong>no payment split or commission sharing (৳0)</strong> applies between Admify Admin and {agency.name}.
+                <br />
+                <strong>Agency Assistance / Managed Plans (800 CR / 1,500 CR):</strong> Processed under your affiliated agency&apos;s official service terms.
+              </p>
+            </div>
           </motion.div>
 
           {/* Official Agency Contact & HQ Info */}

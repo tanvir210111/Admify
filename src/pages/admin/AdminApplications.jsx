@@ -457,6 +457,11 @@ export default function AdminApplications() {
                       <span className="text-white font-semibold">{selectedApp.assignedAgent?.name || "Unassigned"}</span>
                     </div>
                   </div>
+                  {selectedApp.applicationType !== "agency" && (
+                    <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200">
+                      <strong>Direct Platform Tier (20 CR / Welcome Credit):</strong> No payment sharing or commission split (<strong>৳0 Agency Share</strong>) between Admify Admin and any assigned counselor&apos;s agency company.
+                    </div>
+                  )}
                   {selectedApp.notes && (
                     <div className="pt-2 border-t border-white/6">
                       <span className="text-slate-500 text-[10px] block">Applicant Statement / Notes</span>
@@ -627,6 +632,11 @@ export default function AdminApplications() {
                       </option>
                     ))}
                   </select>
+                  {editModal.applicationType !== "agency" && (
+                    <p className="text-[10px] text-emerald-300/90 mt-1.5 leading-snug">
+                      Direct Student (20 CR / Free Tier): Agent assignment is for verification &amp; guidance only — <strong>no payment or commission split</strong> occurs between Admin and the agent&apos;s agency company.
+                    </p>
+                  )}
                 </div>
 
                 <div>

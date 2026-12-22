@@ -351,6 +351,11 @@ export default function AgentStudents() {
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 pt-1 border-t border-white/5">
                             <span>
                               Documents: <strong className="text-slate-200">{verifiedDocs}/{docs.length} Verified</strong>
+                              {app.applicationType !== "agency" && (
+                                <span className="ml-2 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-bold">
+                                  Direct 20 CR • ৳0 Agency Split
+                                </span>
+                              )}
                             </span>
                             {app.offerLetter?.url && (
                               <span className="text-emerald-300 font-bold">
