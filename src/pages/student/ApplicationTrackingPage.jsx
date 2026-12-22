@@ -216,7 +216,16 @@ function ApplicationTrackingPage() {
                       {app.applicationType === "agency" ? "Agency Assisted" : "Direct Submission"}
                     </span>
                   </div>
-                  <p className="text-xs text-cyan-300 font-medium">{app.program}</p>
+                  <p className="text-xs text-cyan-300 font-medium">
+                    {app.degreeLevel ? `${app.degreeLevel} • ` : ""}{app.program}
+                  </p>
+                  {(app.academicSnapshot?.gpa || app.academicSnapshot?.englishScore) && (
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      GPA: <strong className="text-white">{app.academicSnapshot.gpa}{app.academicSnapshot.gpaScale ? `/${app.academicSnapshot.gpaScale}` : ""}</strong>
+                      {" • "}
+                      {app.academicSnapshot.englishTest || "IELTS"}: <strong className="text-cyan-300">{app.academicSnapshot.englishScore}</strong>
+                    </p>
+                  )}
                   {app.assignedAgency && (
                     <p className="text-[11px] text-slate-400 mt-0.5">
                       Agency: <strong className="text-white">{app.assignedAgency}</strong> • Counselor:{" "}

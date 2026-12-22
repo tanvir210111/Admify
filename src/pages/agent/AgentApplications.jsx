@@ -515,10 +515,21 @@ export default function AgentApplications() {
                 <div className="text-xs text-slate-400">
                   Phone: {selectedApp.user?.phone || "N/A"}
                 </div>
+                <div className="text-xs text-cyan-300 font-medium">
+                  Result: {selectedApp.academicSnapshot?.gpa ? `${selectedApp.academicSnapshot.gpa}/${selectedApp.academicSnapshot.gpaScale || "4.0"}` : (selectedApp.user?.gpa || "N/A")}
+                  {" • "}
+                  {selectedApp.academicSnapshot?.englishTest || "IELTS"}: {selectedApp.academicSnapshot?.englishScore || selectedApp.user?.ielts || "N/A"}
+                </div>
               </div>
 
               {/* Key Meta */}
               <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl bg-slate-900/40 border border-white/5">
+                  <span className="text-[10px] text-slate-500 uppercase font-semibold">Degree Level</span>
+                  <div className="text-xs font-bold text-white mt-0.5">
+                    {selectedApp.degreeLevel || "Program Track"}
+                  </div>
+                </div>
                 <div className="p-3 rounded-xl bg-slate-900/40 border border-white/5">
                   <span className="text-[10px] text-slate-500 uppercase font-semibold">Intake</span>
                   <div className="text-xs font-bold text-white mt-0.5">

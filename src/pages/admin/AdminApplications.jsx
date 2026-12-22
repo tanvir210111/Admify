@@ -425,11 +425,19 @@ export default function AdminApplications() {
                     </div>
                     <div>
                       <span className="text-slate-500 text-[10px] block">GPA / CGPA</span>
-                      <span className="text-white font-semibold">{selectedApp.user?.gpa || "—"}</span>
+                      <span className="text-white font-semibold">
+                        {selectedApp.academicSnapshot?.gpa
+                          ? `${selectedApp.academicSnapshot.gpa}${selectedApp.academicSnapshot.gpaScale ? ` / ${selectedApp.academicSnapshot.gpaScale}` : ""}`
+                          : selectedApp.user?.gpa || "—"}
+                      </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">IELTS</span>
-                      <span className="text-white font-semibold">{selectedApp.user?.ielts || "—"}</span>
+                      <span className="text-slate-500 text-[10px] block">English / IELTS</span>
+                      <span className="text-white font-semibold">
+                        {selectedApp.academicSnapshot?.englishScore
+                          ? `${selectedApp.academicSnapshot.englishTest || "IELTS"}: ${selectedApp.academicSnapshot.englishScore}`
+                          : selectedApp.user?.ielts || "—"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -438,6 +446,10 @@ export default function AdminApplications() {
                 <div className="p-3.5 rounded-xl border border-white/6 bg-white/2 space-y-2 text-xs">
                   <p className="text-[11px] font-bold uppercase text-slate-400">Application &amp; Fee Details</p>
                   <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <span className="text-slate-500 text-[10px] block">Degree Level</span>
+                      <span className="text-white font-semibold">{selectedApp.degreeLevel || "Not specified"}</span>
+                    </div>
                     <div>
                       <span className="text-slate-500 text-[10px] block">Channel</span>
                       <span className="text-cyan-300 font-semibold uppercase">{selectedApp.applicationType || "direct"}</span>

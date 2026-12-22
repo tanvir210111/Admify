@@ -15,6 +15,18 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    degreeLevel: {
+      type: String,
+      default: '',
+    },
+    academicSnapshot: {
+      completedEducation: { type: String, default: '' },
+      institution: { type: String, default: '' },
+      gpa: { type: String, default: '' },
+      gpaScale: { type: String, default: '4.0' },
+      englishTest: { type: String, default: 'IELTS' },
+      englishScore: { type: String, default: '' },
+    },
     logo: {
       type: String,
       default: '🎓',

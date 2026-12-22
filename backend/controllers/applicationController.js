@@ -355,6 +355,8 @@ export const createApplication = async (req, res, next) => {
       logo,
       intake = '',
       country = '',
+      degreeLevel = '',
+      academicSnapshot = null,
       applicationType = 'direct',
       isFreeApplication = false,
       applicationFeeStatus = '',
@@ -365,6 +367,19 @@ export const createApplication = async (req, res, next) => {
       deductCredits = false,
       creditServiceCode = '',
     } = req.body;
+
+    const cleanDegreeLevel = String(degreeLevel || '').trim();
+    const cleanSnapshot =
+      academicSnapshot && typeof academicSnapshot === 'object'
+        ? {
+            completedEducation: String(academicSnapshot.completedEducation || '').trim(),
+            institution: String(academicSnapshot.institution || '').trim(),
+            gpa: String(academicSnapshot.gpa || '').trim(),
+            gpaScale: String(academicSnapshot.gpaScale || '4.0').trim(),
+            englishTest: String(academicSnapshot.englishTest || 'IELTS').trim(),
+            englishScore: String(academicSnapshot.englishScore || '').trim(),
+          }
+        : undefined;
 
     if (!university || !program) {
       return res.status(400).json({
@@ -413,17 +428,21 @@ export const createApplication = async (req, res, next) => {
 
     let application;
     if (mongoose.connection.readyState === 1) {
-      const existingDuplicate = await Application.findOne({
+      const dupFilter = {
         user: req.user._id,
         university: new RegExp(`^${String(university).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
         program: new RegExp(`^${String(program).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
         intake: String(intake || '').trim(),
         stage: { $ne: 'Rejected' },
-      });
+      };
+      if (cleanDegreeLevel) {
+        dupFilter.degreeLevel = cleanDegreeLevel;
+      }
+      const existingDuplicate = await Application.findOne(dupFilter);
       if (existingDuplicate) {
         return res.status(409).json({
           success: false,
-          message: `You already have an active application to ${university} for ${program}.`,
+          message: `You already have an active application to ${university} for ${program}${cleanDegreeLevel ? ` (${cleanDegreeLevel})` : ''}.`,
         });
       }
 
@@ -476,6 +495,8 @@ export const createApplication = async (req, res, next) => {
         user: req.user._id,
         university,
         program,
+        degreeLevel: cleanDegreeLevel,
+        academicSnapshot: cleanSnapshot,
         notes: notes || '',
         logo: logo || '🎓',
         intake,
@@ -496,6 +517,29 @@ export const createApplication = async (req, res, next) => {
           { label: 'Decision', date: 'Pending', status: 'upcoming' },
         ],
       });
+
+      // Keep student profile GPA & English score in sync for reviewers & AI pre-checks
+      if (cleanSnapshot && (cleanSnapshot.gpa || cleanSnapshot.englishScore)) {
+        const profilePatch = {};
+        if (cleanSnapshot.gpa) {
+          profilePatch.gpa = cleanSnapshot.gpaScale && cleanSnapshot.gpaScale !== '%'
+            ? `${cleanSnapshot.gpa} / ${cleanSnapshot.gpaScale}`
+            : `${cleanSnapshot.gpa}${cleanSnapshot.gpaScale === '%' ? '%' : ''}`;
+        }
+        if (cleanSnapshot.englishScore) {
+          profilePatch.ielts =
+            cleanSnapshot.englishTest && cleanSnapshot.englishTest.toUpperCase() !== 'IELTS'
+              ? `${cleanSnapshot.englishTest}: ${cleanSnapshot.englishScore}`
+              : cleanSnapshot.englishScore;
+        }
+        if (cleanDegreeLevel) {
+          profilePatch.targetCourse = `${cleanDegreeLevel} - ${program}`;
+        }
+        if (country) {
+          profilePatch.targetCountry = country;
+        }
+        await User.findByIdAndUpdate(req.user._id, { $set: profilePatch }).catch(() => {});
+      }
 
       // Mark linked university fee payment order as used for this application
       if (feePaymentOrderId) {

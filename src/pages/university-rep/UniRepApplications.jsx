@@ -361,7 +361,9 @@ export default function UniRepApplications() {
                   <div className="grid grid-cols-2 gap-3 text-slate-300">
                     <div>
                       <span className="text-slate-500 block text-[10px]">Degree Program</span>
-                      <span className="font-semibold text-white">{selectedApp.program}</span>
+                      <span className="font-semibold text-white">
+                        {selectedApp.degreeLevel ? `${selectedApp.degreeLevel} — ` : ""}{selectedApp.program}
+                      </span>
                     </div>
                     <div>
                       <span className="text-slate-500 block text-[10px]">Intake</span>

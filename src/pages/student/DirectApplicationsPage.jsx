@@ -91,6 +91,31 @@ const inferDocType = (label = "") => {
   return "Supporting Document";
 };
 
+const DEGREE_LEVEL_DEFAULTS = [
+  "Bachelor's (B.Sc.)",
+  "Master's (M.Sc.)",
+  "Ph.D. / Doctorate",
+  "Diploma / Foundation",
+];
+
+const deriveDegreeOptions = (degreeStr = "") => {
+  const s = String(degreeStr || "").toLowerCase();
+  const opts = [];
+  if (/\bb\.?sc\b|\bb\.?a\b|\bb\.?eng\b|\bb\.?tech\b|\bbachelor|\bundergraduate|\bll\.?b/.test(s)) {
+    opts.push("Bachelor's (B.Sc.)");
+  }
+  if (/\bm\.?sc\b|\bm\.?a\b|\bmba\b|\bm\.?eng\b|\bmaster|\bpostgraduate|\bm\.?phil/.test(s)) {
+    opts.push("Master's (M.Sc.)");
+  }
+  if (/\bph\.?d\b|\bdoctor/.test(s)) {
+    opts.push("Ph.D. / Doctorate");
+  }
+  if (/\bdiploma\b|\bfoundation\b/.test(s)) {
+    opts.push("Diploma / Foundation");
+  }
+  return opts.length > 0 ? opts : DEGREE_LEVEL_DEFAULTS;
+};
+
 const formatFileSize = (bytes = 0) => {
   if (!bytes || bytes < 1024) return `${bytes || 0} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -193,7 +218,35 @@ function DirectApplicationsPage() {
   const [program, setProgram] = useState(
     prefillProgram || availableMajors[0]?.name || "Informatics / Computer Science"
   );
+  const matchedProgramObj = useMemo(
+    () =>
+      availableMajors.find(
+        (m) => m.name.toLowerCase().trim() === (program || "").toLowerCase().trim()
+      ) || null,
+    [availableMajors, program]
+  );
+  const availableDegreeLevels = useMemo(
+    () => deriveDegreeOptions(matchedProgramObj?.degree || ""),
+    [matchedProgramObj]
+  );
+  const [degreeLevel, setDegreeLevel] = useState(availableDegreeLevels[0] || "Bachelor's (B.Sc.)");
   const [intake, setIntake] = useState(availableIntakes[0] || "Fall 2026");
+
+  // Academic Result & Language Proficiency Fields (Required)
+  const [completedEducation, setCompletedEducation] = useState("Bachelor's / Undergraduate (Completed or Final Year)");
+  const [previousInstitution, setPreviousInstitution] = useState("");
+  const [academicGpa, setAcademicGpa] = useState(() => {
+    const raw = String(user?.gpa || "");
+    return raw.includes("/") ? raw.split("/")[0].trim() : raw;
+  });
+  const [gpaScale, setGpaScale] = useState(() => {
+    const raw = String(user?.gpa || "");
+    if (raw.includes("5")) return "5.0";
+    if (raw.includes("%")) return "%";
+    return "4.0";
+  });
+  const [englishTest, setEnglishTest] = useState("IELTS");
+  const [englishScore, setEnglishScore] = useState(() => String(user?.ielts || ""));
   const [statement, setStatement] = useState("");
   const [documentFields, setDocumentFields] = useState(() =>
     buildDynamicDocumentFields(
@@ -250,6 +303,22 @@ function DirectApplicationsPage() {
       }
     }
   }, [university, showApplyModal]);
+
+  useEffect(() => {
+    if (!availableDegreeLevels.includes(degreeLevel)) {
+      setDegreeLevel(availableDegreeLevels[0] || "Bachelor's (B.Sc.)");
+    }
+  }, [availableDegreeLevels, degreeLevel]);
+
+  useEffect(() => {
+    if (user?.gpa && !academicGpa) {
+      const raw = String(user.gpa);
+      setAcademicGpa(raw.includes("/") ? raw.split("/")[0].trim() : raw);
+    }
+    if (user?.ielts && !englishScore) {
+      setEnglishScore(String(user.ielts));
+    }
+  }, [user?.gpa, user?.ielts]);
 
   // Auto-poll every 5s while waiting for Admin payment approval so UI unlocks immediately
   useEffect(() => {
@@ -520,8 +589,13 @@ function DirectApplicationsPage() {
 
   const handleSubmitApplication = async (e) => {
     e.preventDefault();
-    if (!university.trim() || !program.trim() || !intake.trim()) {
-      toast.error("Please select university, program, and intake");
+    if (!university.trim() || !program.trim() || !degreeLevel.trim() || !intake.trim()) {
+      toast.error("Please select university, degree level (B.Sc./M.Sc.), program, and intake");
+      return;
+    }
+
+    if (!academicGpa.trim() || !englishScore.trim()) {
+      toast.error("Please enter your Academic Result (GPA/CGPA) and English Proficiency score (IELTS/TOEFL/MOI)");
       return;
     }
 
@@ -598,13 +672,23 @@ function DirectApplicationsPage() {
       (a) =>
         a.university?.toLowerCase().trim() === university.toLowerCase().trim() &&
         a.program?.toLowerCase().trim() === program.toLowerCase().trim() &&
+        (a.degreeLevel || "").toLowerCase().trim() === degreeLevel.toLowerCase().trim() &&
         (a.intake || "").toLowerCase().trim() === intake.toLowerCase().trim() &&
         a.stage !== "Rejected"
     );
     if (alreadySubmitted) {
-      toast.error(`You already have an active application to ${university} for ${program} (${intake}).`);
+      toast.error(`You already have an active application to ${university} for ${degreeLevel} in ${program} (${intake}).`);
       return;
     }
+
+    const academicSnapshot = {
+      completedEducation: completedEducation.trim(),
+      institution: previousInstitution.trim(),
+      gpa: academicGpa.trim(),
+      gpaScale,
+      englishTest,
+      englishScore: englishScore.trim(),
+    };
 
     setSubmitting(true);
     try {
@@ -612,6 +696,8 @@ function DirectApplicationsPage() {
         university,
         country: matchedUniObj?.country || feeInfo.country || "",
         program,
+        degreeLevel,
+        academicSnapshot,
         intake,
         statement,
         documents: uploadedDocuments,
@@ -619,8 +705,18 @@ function DirectApplicationsPage() {
         logo: "🎓",
       });
 
-      if (updateUser && created?.balanceAfter !== undefined) {
-        updateUser({ walletCredits: created.balanceAfter });
+      if (updateUser) {
+        const nextUpdates = {
+          gpa: gpaScale !== "%" ? `${academicGpa.trim()} / ${gpaScale}` : `${academicGpa.trim()}%`,
+          ielts:
+            englishTest !== "IELTS"
+              ? `${englishTest}: ${englishScore.trim()}`
+              : englishScore.trim(),
+        };
+        if (created?.balanceAfter !== undefined) {
+          nextUpdates.walletCredits = created.balanceAfter;
+        }
+        updateUser(nextUpdates);
       }
 
       setApplications((prev) => [created, ...prev]);
@@ -772,10 +868,18 @@ function DirectApplicationsPage() {
                         )}
                       </div>
                       <p className="text-xs text-cyan-300 font-medium mt-0.5">
+                        {app.degreeLevel ? `${app.degreeLevel} • ` : ""}
                         {app.program}
                         {app.country ? ` • ${app.country}` : ""}
                         {app.intake ? ` • ${app.intake}` : ""}
                       </p>
+                      {(app.academicSnapshot?.gpa || app.academicSnapshot?.englishScore) && (
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          Result: <strong className="text-white">{app.academicSnapshot.gpa}{app.academicSnapshot.gpaScale ? ` / ${app.academicSnapshot.gpaScale}` : ""}</strong>
+                          {" • "}
+                          {app.academicSnapshot.englishTest || "IELTS"}: <strong className="text-cyan-300">{app.academicSnapshot.englishScore}</strong>
+                        </p>
+                      )}
                       {app.assignedFeeAgent && (
                         <p className="text-[11px] text-slate-400 mt-0.5">
                           Fee Clearance Agent: <span className="text-slate-200 font-semibold">{app.assignedFeeAgent}</span> (Admin Panel)
@@ -1382,6 +1486,141 @@ function DirectApplicationsPage() {
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              {/* Explicit Degree Level Selector (B.Sc. vs M.Sc. vs Ph.D.) */}
+              <div className="p-3.5 rounded-2xl bg-[#0B1228] border border-slate-800 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-[11px] text-slate-300 font-bold uppercase tracking-wider">
+                    Target Degree Level (Choose B.Sc. / M.Sc. / Ph.D.) *
+                  </label>
+                  <span className="text-[10px] text-cyan-300 font-bold">
+                    Selected: {degreeLevel}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {availableDegreeLevels.map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setDegreeLevel(lvl)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                        degreeLevel === lvl
+                          ? "bg-cyan-500 text-[#050B1F] border-cyan-400 shadow-sm"
+                          : "bg-[#07142D] border-slate-700/70 text-slate-300 hover:text-white hover:border-cyan-500/40"
+                      }`}
+                    >
+                      {lvl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Academic Results & English Proficiency (Required) */}
+              <div className="p-4 rounded-2xl bg-[#0B1228] border border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">
+                      Academic Result &amp; English Proficiency (Required *)
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      Shared directly with Admin, Assigned Counselor, and University Admissions Desk
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-slate-400 font-semibold mb-1">
+                      Completed / Current Education *
+                    </label>
+                    <select
+                      value={completedEducation}
+                      onChange={(e) => setCompletedEducation(e.target.value)}
+                      className="w-full bg-[#07142D] border border-slate-700/60 rounded-xl py-2.5 px-3 text-white font-medium focus:outline-none focus:border-cyan-500"
+                    >
+                      <option value="HSC / A-Level / High School">HSC / A-Level / High School</option>
+                      <option value="Diploma / Associate Degree">Diploma / Associate Degree</option>
+                      <option value="Bachelor's / Undergraduate (Completed or Final Year)">Bachelor&apos;s / Undergraduate (Completed or Final Year)</option>
+                      <option value="Master's / Postgraduate">Master&apos;s / Postgraduate</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-400 font-semibold mb-1">
+                      Previous / Current Institution
+                    </label>
+                    <input
+                      type="text"
+                      value={previousInstitution}
+                      onChange={(e) => setPreviousInstitution(e.target.value)}
+                      placeholder="e.g. Daffodil Institute of IT / Dhaka Board"
+                      className="w-full bg-[#07142D] border border-slate-700/60 rounded-xl py-2.5 px-3 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-slate-400 font-semibold mb-1">
+                      GPA / CGPA Result *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={academicGpa}
+                      onChange={(e) => setAcademicGpa(e.target.value)}
+                      placeholder="e.g. 3.72 or 5.00"
+                      className="w-full bg-[#07142D] border border-slate-700/60 rounded-xl py-2.5 px-3 text-white font-bold placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-400 font-semibold mb-1">
+                      Grading Scale
+                    </label>
+                    <select
+                      value={gpaScale}
+                      onChange={(e) => setGpaScale(e.target.value)}
+                      className="w-full bg-[#07142D] border border-slate-700/60 rounded-xl py-2.5 px-3 text-white font-medium focus:outline-none focus:border-cyan-500"
+                    >
+                      <option value="4.0">4.0 Scale</option>
+                      <option value="5.0">5.0 Scale (SSC/HSC)</option>
+                      <option value="%">Percentage (%)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-400 font-semibold mb-1">
+                      English Test *
+                    </label>
+                    <select
+                      value={englishTest}
+                      onChange={(e) => setEnglishTest(e.target.value)}
+                      className="w-full bg-[#07142D] border border-slate-700/60 rounded-xl py-2.5 px-3 text-white font-medium focus:outline-none focus:border-cyan-500"
+                    >
+                      <option value="IELTS">IELTS Academic</option>
+                      <option value="TOEFL iBT">TOEFL iBT</option>
+                      <option value="PTE">PTE Academic</option>
+                      <option value="Duolingo">Duolingo (DET)</option>
+                      <option value="MOI">MOI (Medium of Instruction)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-400 font-semibold mb-1">
+                      Test Score / Band *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={englishScore}
+                      onChange={(e) => setEnglishScore(e.target.value)}
+                      placeholder={englishTest === "MOI" ? "MOI Verified" : "e.g. 7.0"}
+                      className="w-full bg-[#07142D] border border-slate-700/60 rounded-xl py-2.5 px-3 text-white font-bold placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
                 </div>
               </div>
 
