@@ -10,7 +10,7 @@ import { triggerAdminBadgeRefresh, useAdminBadges } from "../../context/AdminBad
 import ApplicationDocumentsReviewPanel from "../../components/applications/ApplicationDocumentsReviewPanel";
 import OfferLetterUploadPanel from "../../components/applications/OfferLetterUploadPanel";
 
-const STAGES = ["Submitted", "Documents Pending", "In Review", "Accepted", "Rejected", "Waitlisted"];
+const STAGES = ["Submitted", "Documents Pending", "Forwarded to Agent", "In Review", "Accepted", "Rejected", "Waitlisted"];
 
 export default function AdminApplications() {
   const { getStatusCount, markEntityAsSeen } = useAdminBadges();
@@ -30,7 +30,7 @@ export default function AdminApplications() {
       setForwardAgentId(currentAgentId || agentsList[0]?._id || "");
       const alreadyForwarded = Boolean(
         app.forwardedAt ||
-          ((app.stage === "In Review" || app.stage === "Accepted") && currentAgentId)
+          ((app.stage === "Forwarded to Agent" || app.stage === "In Review" || app.stage === "Accepted") && currentAgentId)
       );
       setShowForwardPicker(!alreadyForwarded);
       if (!app.isSeenByAdmin) {
@@ -129,27 +129,26 @@ export default function AdminApplications() {
   const handleForwardApplication = async (app) => {
     if (!app?._id) return;
     if (!forwardAgentId) {
-      toast.error("Please select an Agent / Counselor to forward this application to.");
+      toast.error("Please select an Agent to forward this application to.");
       return;
     }
 
-    const chosenAgent = agentsList.find((ag) => String(ag._id) === String(forwardAgentId));
-    const noteText = `Documents screened by Admin & forwarded to Counselor ${chosenAgent?.name || "Agent"}`;
+    const noteText = "Documents screened by Admin & forwarded to Agent";
 
     setActionLoading(true);
     try {
       const data = await api.put(`/api/admin/applications/${app._id}`, {
-        stage: "In Review",
-        progress: 65,
+        stage: "Forwarded to Agent",
+        progress: 50,
         forwardTarget: "agent",
         assignedAgent: forwardAgentId,
         notes: noteText,
-        stepLabel: noteText,
+        stepLabel: "Forwarded to Agent for University Submission",
       });
       if (data?.success && data.data?.application) {
         syncUpdatedApplication(data.data.application);
         setShowForwardPicker(false);
-        toast.success(`Forwarded to Counselor ${chosenAgent?.name || "Agent"} (In Review)`);
+        toast.success("Application forwarded to Agent");
       }
     } catch (err) {
       toast.error(err.message || "Failed to forward application");
@@ -365,6 +364,8 @@ export default function AdminApplications() {
                             ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
                             : app.stage === "Rejected"
                             ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                            : app.stage === "Forwarded to Agent"
+                            ? "bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
                             : app.stage === "In Review"
                             ? "bg-blue-500/15 text-blue-400 border-blue-500/30"
                             : "bg-amber-500/15 text-amber-400 border-amber-500/30"
@@ -512,7 +513,7 @@ export default function AdminApplications() {
                       <span className="text-emerald-300 font-semibold">{selectedApp.applicationFeeStatus || "20 CR Direct"}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Assigned Counselor</span>
+                      <span className="text-slate-500 text-[10px] block">Assigned Agent</span>
                       <span className="text-white font-semibold">{selectedApp.assignedAgent?.name || "Unassigned"}</span>
                     </div>
                     <div>
@@ -594,7 +595,7 @@ export default function AdminApplications() {
               <div className="pt-4 border-t border-white/8 space-y-3">
                 {/* Forward Status Banner OR Agent Selector */}
                 {(selectedApp.forwardedAt ||
-                  ((selectedApp.stage === "In Review" || selectedApp.stage === "Accepted") &&
+                  ((selectedApp.stage === "Forwarded to Agent" || selectedApp.stage === "In Review" || selectedApp.stage === "Accepted") &&
                     (selectedApp.assignedAgent?._id || selectedApp.assignedAgent))) &&
                 !showForwardPicker ? (
                   <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-1.5 text-xs">
@@ -626,10 +627,7 @@ export default function AdminApplications() {
                         </>
                       ) : (
                         <>
-                          Forwarded to <strong>Counselor / Agent</strong>:{" "}
-                          <span className="text-cyan-300 font-semibold">
-                            {selectedApp.forwardedToName || selectedApp.assignedAgent?.name || "Assigned Counselor"}
-                          </span>
+                          Forwarded to <strong>Agent</strong>
                         </>
                       )}
                     </p>
@@ -638,7 +636,7 @@ export default function AdminApplications() {
                   <div className="p-3.5 rounded-xl bg-[#0B1228] border border-indigo-500/35 space-y-2.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold uppercase text-indigo-300">
-                        Select Agent to Forward (In Review)
+                        Select Agent to Forward
                       </span>
                       {(selectedApp.forwardedAt || selectedApp.assignedAgent) && (
                         <button
@@ -652,7 +650,7 @@ export default function AdminApplications() {
                     </div>
 
                     <p className="text-[10px] text-slate-400 leading-relaxed">
-                      Admin forwards screened cases to an authorized <strong>Counselor / Agent</strong>. The Agent will verify documents and submit to the University Rep (or external portal).
+                      Admin forwards screened cases to an authorized <strong>Agent</strong>. The Agent will verify documents and submit to the University Rep (or external portal).
                     </p>
 
                     <select
@@ -660,7 +658,7 @@ export default function AdminApplications() {
                       onChange={(e) => setForwardAgentId(e.target.value)}
                       className="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white text-xs font-semibold focus:outline-none focus:border-indigo-400"
                     >
-                      <option value="">-- Select Counselor / Agent --</option>
+                      <option value="">-- Select Agent --</option>
                       {agentsList.map((ag) => (
                         <option key={ag._id} value={ag._id}>
                           {ag.name} ({ag.email})
@@ -676,7 +674,7 @@ export default function AdminApplications() {
                     >
                       {actionLoading
                         ? "Forwarding..."
-                        : "Confirm & Forward to Agent (In Review) →"}
+                        : "Confirm & Forward to Agent →"}
                     </button>
                   </div>
                 )}

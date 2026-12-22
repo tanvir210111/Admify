@@ -167,7 +167,7 @@ export const getAdminStats = async (req, res, next) => {
     const activeUniversities = universities.filter((u) => (u.status || 'active') === 'active').length;
     const totalApplications = applications.length;
     const pendingApplications = applications.filter(
-      (a) => (a.stage === 'Submitted' || a.stage === 'In Review' || a.stage === 'Documents Pending') && !isEntityDocSeen('application', a, seenMap)
+      (a) => (a.stage === 'Submitted' || a.stage === 'Forwarded to Agent' || a.stage === 'In Review' || a.stage === 'Documents Pending') && !isEntityDocSeen('application', a, seenMap)
     ).length;
 
     const approvedPayments = paymentOrders.filter((p) => p.status === 'APPROVED');
@@ -221,6 +221,7 @@ export const getAdminStats = async (req, res, next) => {
     const stageCounts = {
       Submitted: 0,
       'Documents Pending': 0,
+      'Forwarded to Agent': 0,
       'In Review': 0,
       Accepted: 0,
       Rejected: 0,
@@ -641,6 +642,7 @@ export const calculateAdminUnseenCounts = async (adminUserId) => {
       applications: {
         all: unseenApplications.length,
         Submitted: unseenApplications.filter((a) => a.stage === 'Submitted').length,
+        'Forwarded to Agent': unseenApplications.filter((a) => a.stage === 'Forwarded to Agent').length,
         'In Review': unseenApplications.filter((a) => a.stage === 'In Review').length,
         'Documents Pending': unseenApplications.filter((a) => a.stage === 'Documents Pending').length,
         Accepted: unseenApplications.filter((a) => a.stage === 'Accepted').length,
@@ -832,6 +834,7 @@ export const calculateAdminUnseenCounts = async (adminUserId) => {
       applications: {
         all: unseenApplications.length,
         Submitted: unseenApplications.filter((a) => a.stage === 'Submitted').length,
+        'Forwarded to Agent': unseenApplications.filter((a) => a.stage === 'Forwarded to Agent').length,
         'In Review': unseenApplications.filter((a) => a.stage === 'In Review').length,
         'Documents Pending': unseenApplications.filter((a) => a.stage === 'Documents Pending').length,
         Accepted: unseenApplications.filter((a) => a.stage === 'Accepted').length,

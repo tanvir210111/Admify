@@ -16,6 +16,7 @@ import { analyzeApplicationDocument } from '../services/geminiService.js';
 export const STAGE_PROGRESS_DEFAULTS = {
   Submitted: 25,
   'Documents Pending': 35,
+  'Forwarded to Agent': 50,
   'In Review': 65,
   Waitlisted: 80,
   Accepted: 100,
@@ -35,6 +36,14 @@ export const buildApplicationStepsForStage = (stage, customLabel = '') => {
       { label: customLabel || 'Document Re-upload Required', date: today, status: 'warning' },
       { label: 'Department Evaluation', date: 'On Hold', status: 'upcoming' },
       { label: 'Admission Decision', date: 'Pending', status: 'upcoming' },
+    ];
+  }
+  if (stageClean === 'Forwarded to Agent') {
+    return [
+      { label: 'Application Submitted', date: 'Completed', status: 'completed' },
+      { label: 'Documents Screened by Admin', date: today, status: 'completed' },
+      { label: customLabel || 'Forwarded to Agent for University Submission', date: 'In Progress', status: 'current' },
+      { label: 'University Review & Decision', date: 'Pending', status: 'upcoming' },
     ];
   }
   if (stageClean === 'In Review') {
@@ -286,9 +295,9 @@ export const updateApplicationStageHelper = async ({
       assignedAgentDoc = await User.findById(effectiveAgentId).select('_id name email').lean().catch(() => null);
     }
 
-    if (app.stage === 'In Review' && actorRole === 'admin' && effectiveAgentId) {
+    if ((app.stage === 'Forwarded to Agent' || app.stage === 'In Review') && actorRole === 'admin' && effectiveAgentId) {
       app.forwardedToRole = 'agent';
-      app.forwardedToName = assignedAgentDoc?.name || 'Assigned Counselor';
+      app.forwardedToName = 'Agent';
       app.forwardedAt = new Date();
       app.forwardedBy = actorName;
     } else if (app.stage === 'In Review' && actorRole === 'agent') {
@@ -364,14 +373,15 @@ export const updateApplicationStageHelper = async ({
   // Notify newly assigned Agent (and clear seen marker when Admin forwards to Agent)
   const targetModeClean = String(forwardTarget || '').toLowerCase().trim();
   const targetAgentId = assignedAgent || (targetModeClean === 'agent' ? app.assignedAgent : null);
-  if (targetAgentId && (String(targetAgentId) !== prevAgent || (actorRole === 'admin' && targetModeClean === 'agent'))) {
+  const isAgentForward = actorRole === 'admin' && (targetModeClean === 'agent' || app.stage === 'Forwarded to Agent');
+  if (targetAgentId && (String(targetAgentId) !== prevAgent || isAgentForward)) {
     if (mongoose.connection.readyState === 1) {
       await AgentSeenItem.deleteMany({ agent: targetAgentId, entityType: 'application', entityId: String(app._id) }).catch(() => {});
     }
     await notifyUser({
       userId: targetAgentId,
-      title: targetModeClean === 'agent' ? 'Application Forwarded to You (In Review)' : 'Application Assigned for Verification',
-      message: `${app.university} (${app.program}) was ${targetModeClean === 'agent' ? 'forwarded to you for processing' : 'assigned to you'} by ${actorName}.`,
+      title: isAgentForward ? 'Application Forwarded to Agent' : 'Application Assigned for Verification',
+      message: `${app.university} (${app.program}) was ${isAgentForward ? 'forwarded to Agent for university submission' : 'assigned to you'} by ${actorName}.`,
       type: 'info',
       link: '/agent/applications',
       entityId: app._id || appId,
@@ -388,7 +398,7 @@ export const updateApplicationStageHelper = async ({
       await notifyUser({
         userId: rep._id,
         title: 'Verified Application Ready for Admission Review',
-        message: `${app.program} candidate documents were verified by Counselor ${actorName} and forwarded to In Review.`,
+        message: `${app.program} candidate documents were verified by Agent and forwarded to In Review.`,
         type: 'info',
         link: '/university-rep/applications',
         entityId: app._id || appId,

@@ -266,6 +266,7 @@ export const calculateAgentUnseenCounts = async (agentId) => {
       all: unseenApplications.length,
       Submitted: unseenApplications.filter((a) => a.stage === 'Submitted').length,
       'Documents Pending': unseenApplications.filter((a) => a.stage === 'Documents Pending').length,
+      'Forwarded to Agent': unseenApplications.filter((a) => a.stage === 'Forwarded to Agent').length,
       'In Review': unseenApplications.filter((a) => a.stage === 'In Review' || a.stage === 'Under Review').length,
       Accepted: unseenApplications.filter((a) => a.stage === 'Accepted' || a.stage === 'OFFER_RECEIVED').length,
       Completed: unseenApplications.filter((a) => a.stage === 'Completed' || a.stage === 'COMPLETED').length,
@@ -1394,6 +1395,7 @@ export const getAgentPerformance = async (req, res, next) => {
     const stageBreakdown = {
       Submitted: 0,
       'Documents Pending': 0,
+      'Forwarded to Agent': 0,
       'In Review': 0,
       Accepted: 0,
       Completed: 0,

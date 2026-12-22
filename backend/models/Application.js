@@ -37,7 +37,7 @@ const applicationSchema = new mongoose.Schema(
     },
     stage: {
       type: String,
-      enum: ['Submitted', 'Documents Pending', 'In Review', 'Accepted', 'Rejected', 'Waitlisted'],
+      enum: ['Submitted', 'Documents Pending', 'Forwarded to Agent', 'In Review', 'Accepted', 'Rejected', 'Waitlisted'],
       default: 'Submitted',
     },
     progress: {

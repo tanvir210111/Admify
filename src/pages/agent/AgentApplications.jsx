@@ -33,6 +33,7 @@ const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 const STAGES = [
   "Submitted",
   "Documents Pending",
+  "Forwarded to Agent",
   "In Review",
   "Waitlisted",
   "Accepted",
@@ -45,6 +46,7 @@ const STATUS_COLOR = {
   "IN_PROGRESS": "text-yellow-400 bg-yellow-500/10 border-yellow-500/20",
   "Documents Pending": "text-orange-400 bg-orange-500/10 border-orange-500/20",
   "DOCUMENTS_REQUIRED": "text-orange-400 bg-orange-500/10 border-orange-500/20",
+  "Forwarded to Agent": "text-indigo-300 bg-indigo-500/15 border-indigo-500/30",
   "READY_TO_SUBMIT": "text-cyan-400 bg-cyan-500/10 border-cyan-500/20",
   "SUBMITTED": "text-blue-400 bg-blue-500/10 border-blue-500/20",
   "Submitted": "text-blue-400 bg-blue-500/10 border-blue-500/20",
@@ -121,10 +123,10 @@ export default function AgentApplications() {
         externalPortalRef: externalRefInput.trim(),
         stepLabel: isExternal
           ? `Submitted Externally to ${app.university}${externalRefInput.trim() ? ` (Ref: ${externalRefInput.trim()})` : ""}`
-          : "Counselor Verified & Forwarded to University Rep",
+          : "Agent Verified & Forwarded to University Rep",
         notes: isExternal
-          ? `Counselor applied externally on ${app.university} portal.${externalRefInput.trim() ? ` Portal Ref: ${externalRefInput.trim()}` : ""}`
-          : "Documents verified by Counselor & forwarded to University Representative.",
+          ? `Agent applied externally on ${app.university} portal.${externalRefInput.trim() ? ` Portal Ref: ${externalRefInput.trim()}` : ""}`
+          : "Documents verified by Agent & forwarded to University Representative.",
       });
       const updated = res?.data?.data?.application || res?.data?.application;
       if (updated) {
@@ -244,6 +246,7 @@ export default function AgentApplications() {
             label: "In Progress / Review",
             val: applications.filter(
               (a) =>
+                a.stage === "Forwarded to Agent" ||
                 a.stage === "In Review" ||
                 a.stage === "Under Review" ||
                 a.stage === "Documents Pending" ||
@@ -282,6 +285,7 @@ export default function AgentApplications() {
           { key: "all", label: "All Stages", count: getStatusCount('applications', 'all') },
           { key: "Submitted", label: "Submitted", count: getStatusCount('applications', 'Submitted') },
           { key: "Documents Pending", label: "Documents Pending", count: getStatusCount('applications', 'Documents Pending') },
+          { key: "Forwarded to Agent", label: "Forwarded to Agent", count: getStatusCount('applications', 'Forwarded to Agent') },
           { key: "In Review", label: "In Review", count: getStatusCount('applications', 'In Review') },
           { key: "Waitlisted", label: "Waitlisted", count: getStatusCount('applications', 'Waitlisted') },
           { key: "Accepted", label: "Accepted", count: getStatusCount('applications', 'Accepted') },
