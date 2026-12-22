@@ -137,8 +137,8 @@ function DashboardPreview() {
                 {/* Bottom Wallet / Credits indicator */}
                 <div className="p-3 rounded-xl border text-xs bg-slate-900 border-slate-800">
                   <div className="flex items-center justify-between mb-1 text-slate-400">
-                    <span>AI Credits</span>
-                    <span className="font-bold text-sky-300">120 pts</span>
+                    <span>Wallet Balance</span>
+                    <span className="font-bold text-sky-300">20 CR Free</span>
                   </div>
                   <div className="w-full rounded-full h-1.5 overflow-hidden bg-slate-800">
                     <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-sky-400 to-indigo-500" />
@@ -218,10 +218,10 @@ function DashboardPreview() {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className={`px-2.5 py-1 rounded-full border font-bold text-[10px] ${isLight ? "bg-sky-50 border-sky-200 text-blue-700" : "bg-cyan-500/15 border-cyan-400/30 text-cyan-300"}`}>
-                          94% Match
+                          Local BDT Paid
                         </span>
                         <span className={`px-2.5 py-1 rounded-full border font-medium text-[10px] flex items-center gap-1 ${isLight ? "bg-amber-50 border-amber-200 text-amber-700" : "bg-yellow-500/15 border-yellow-500/30 text-yellow-300"}`}>
-                          <Clock className="w-3 h-3" /> Document Review
+                          <Clock className="w-3 h-3" /> In Review (UniRep)
                         </span>
                       </div>
                     </div>
@@ -232,15 +232,15 @@ function DashboardPreview() {
                         <CountryFlag code="GB" size={22} title="United Kingdom" />
                         <div>
                           <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>University of Oxford</p>
-                          <p className={`text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>MSc Advanced CS • Fall 2027</p>
+                          <p className={`text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>MSc Advanced CS • Direct Track</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
                         <span className={`px-2.5 py-1 rounded-full border font-bold text-[10px] ${isLight ? "bg-sky-50 border-sky-200 text-blue-700" : "bg-cyan-500/15 border-cyan-400/30 text-cyan-300"}`}>
-                          91% Match
+                          Docs Verified
                         </span>
                         <span className={`px-2.5 py-1 rounded-full border font-medium text-[10px] flex items-center gap-1 ${isLight ? "bg-blue-50 border-blue-200 text-blue-700" : "bg-blue-500/15 border-blue-500/30 text-blue-300"}`}>
-                          <CheckCircle2 className="w-3 h-3" /> Ready to Submit
+                          <CheckCircle2 className="w-3 h-3" /> Forwarded to Rep
                         </span>
                       </div>
                     </div>
@@ -251,15 +251,15 @@ function DashboardPreview() {
                         <CountryFlag code="CA" size={22} title="Canada" />
                         <div>
                           <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>University of Toronto</p>
-                          <p className={`text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>Master of Applied Computing • Fall 2027</p>
+                          <p className={`text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>Master of Applied Computing • Visa Active</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
                         <span className={`px-2.5 py-1 rounded-full border font-bold text-[10px] ${isLight ? "bg-sky-50 border-sky-200 text-blue-700" : "bg-cyan-500/15 border-cyan-400/30 text-cyan-300"}`}>
-                          95% Match
+                          Offer PDF Issued
                         </span>
                         <span className={`px-2.5 py-1 rounded-full border font-bold text-[10px] flex items-center gap-1 ${isLight ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"}`}>
-                          <CheckCircle2 className="w-3 h-3" /> Offer Received
+                          <CheckCircle2 className="w-3 h-3" /> Offer Accepted
                         </span>
                       </div>
                     </div>

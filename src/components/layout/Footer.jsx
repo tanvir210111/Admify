@@ -31,9 +31,9 @@ function Footer() {
             </Link>{" "}
             <p className="text-slate-300 mb-8 leading-relaxed font-light text-lg">
               {" "}
-              Empowering global education through artificial intelligence. We
-              make studying abroad accessible, predictable, and
-              stress-free.{" "}
+              The Operating System for Global Admissions — direct $0-fee applications,
+              local BDT fee settlement, and verified end-to-end execution across
+              5 live portals.{" "}
             </p>{" "}
             <div className="flex gap-4">
               {" "}

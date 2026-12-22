@@ -1,62 +1,62 @@
 import { motion } from "framer-motion";
 import {
   Globe2,
-  GraduationCap,
-  ChartNoAxesCombined,
+  Coins,
+  ShieldCheck,
   Award,
-  FileText,
-  Plane,
+  FileCheck,
+  Building2,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
 const features = [
   {
     icon: Globe2,
-    title: "AI Country Recommendation",
-    desc: "Match with ideal study destinations based on post-study work visa rights, budget, language requirements, and living costs.",
+    title: "Direct $0-Fee Applications (৳0 Agency Split)",
+    desc: "Apply directly to 23+ zero-application-fee universities using your 20 Free Welcome Credits—with zero hidden agency commission or lock-in.",
     color: "from-cyan-500 to-blue-500",
     lightColor: "from-sky-500 to-blue-600",
-    badge: "Destination AI",
+    badge: "Zero Bias",
   },
   {
-    icon: GraduationCap,
-    title: "AI University Recommendation",
-    desc: "Explore tailored university shortlists mapped precisely to your academic scores, career goals, and program specializations.",
+    icon: Coins,
+    title: "Local BDT Fee Clearance (No Int'l Card)",
+    desc: "Pay official institutional application fees ($75–$125) locally via bKash, Nagad, Rocket, or Bank TrxID and let Admin clear university payments cleanly.",
+    color: "from-emerald-500 to-teal-400",
+    lightColor: "from-emerald-500 to-teal-600",
+    badge: "BDT Settlement",
+  },
+  {
+    icon: Building2,
+    title: "Hybrid UniRep & Counselor Routing",
+    desc: "Applications route directly to verified University Representatives—or an assigned Counselor submits externally with a live portal tracking reference.",
     color: "from-blue-500 to-indigo-500",
     lightColor: "from-blue-600 to-indigo-600",
-    badge: "Smart Match",
+    badge: "No Dead-Ends",
   },
   {
-    icon: ChartNoAxesCombined,
-    title: "Admission Probability Predictor",
-    desc: "Predict your acceptance odds across dream, target, and safe universities using historical admission trends from thousands of students.",
+    icon: ShieldCheck,
+    title: "Multi-Party Document Vault & Verification",
+    desc: "Dynamic university-specific file uploads reviewed by Counselors, Admins, and UniReps (with built-in AI pre-checks) plus one-click re-upload support.",
     color: "from-purple-500 to-violet-500",
     lightColor: "from-indigo-500 to-violet-600",
-    badge: "Predictive Analytics",
+    badge: "Audit Verified",
   },
   {
     icon: Award,
-    title: "Scholarship Matching Engine",
-    desc: "Discover merit-based, need-based, and government scholarships that match your nationality, CGPA, and selected department.",
-    color: "from-emerald-500 to-teal-400",
-    lightColor: "from-emerald-500 to-teal-600",
-    badge: "Funding Finder",
-  },
-  {
-    icon: FileText,
-    title: "SOP & LOR Assistance",
-    desc: "Generate university-specific Statement of Purpose drafts and structured recommendation letters tailored to committee rubrics.",
+    title: "Official Offer PDF & Visa Checklist",
+    desc: "Receive authentic Offer Letter PDFs directly in your dashboard, accept your offer with one click, and unlock a country-specific Visa Checklist.",
     color: "from-amber-500 to-orange-400",
     lightColor: "from-amber-500 to-orange-500",
-    badge: "Document Prep",
+    badge: "Offer to Visa",
   },
   {
-    icon: Plane,
-    title: "Profile Strength & Journey Tracking",
-    desc: "Evaluate your comprehensive student readiness score and manage application milestones from shortlist to visa clearance.",
+    icon: FileCheck,
+    title: "5-Role Real-Time Portal & Micro-Credits",
+    desc: "Connects Students, Admin, Agencies, Counselors, and Universities over live Socket.io chat with transparent pay-per-action credits (1 CR = ৳100).",
     color: "from-sky-500 to-cyan-400",
     lightColor: "from-sky-500 to-blue-500",
-    badge: "End-to-End",
+    badge: "Zero Subscriptions",
   },
 ];
 
@@ -77,7 +77,7 @@ function Features() {
             }`}
           >
             <span className={`w-2 h-2 rounded-full animate-pulse ${isLight ? "bg-blue-600" : "bg-cyan-400"}`} />
-            Core Capabilities
+            Platform Execution Advantage
           </motion.div>
 
           <motion.h2
@@ -87,9 +87,9 @@ function Features() {
             transition={{ delay: 0.1 }}
             className={`text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-black mb-6 tracking-tight leading-tight ${isLight ? "text-slate-900" : "text-white"}`}
           >
-            Everything You Need for Your{" "}
+            Built to Execute Admissions,{" "}
             <span className={`bg-gradient-to-r bg-clip-text text-transparent ${isLight ? "from-sky-600 via-blue-600 to-indigo-600" : "from-cyan-400 via-blue-400 to-purple-400"}`}>
-              Global Study Journey
+              Not Just Give Advice
             </span>
           </motion.h2>
 
@@ -100,7 +100,7 @@ function Features() {
             transition={{ delay: 0.2 }}
             className={`text-base sm:text-lg md:text-xl font-normal leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}
           >
-            From finding the right destination to preparing your application, Admify brings your study-abroad journey into one platform.
+            Free chatbots stop at generic text. Admify runs the real financial, verification, university routing, and visa infrastructure in one auditable workflow.
           </motion.p>
         </div>
 

@@ -13,9 +13,9 @@ function AboutUsPage() {
     },
     {
       name: "Sarah Lin",
-      role: "Chief AI Architect",
-      background: "Former DeepMind Researcher, Ph.D. Stanford",
-      bio: "Sarah built Admify's core profiling matching neural framework. She leads our study-abroad ML engineering group.",
+      role: "Head of Admissions Workflow",
+      background: "Former EdTech Operations Lead",
+      bio: "Sarah architected Admify's 5-role verification pipeline, local BDT fee settlement desk, and hybrid UniRep/external counselor routing.",
       imageBg: "from-purple-600/30 to-pink-600/30"
     },
     {

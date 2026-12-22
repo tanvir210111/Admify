@@ -56,7 +56,7 @@ export default function FinalCTA() {
           transition={{ delay: 0.2 }}
           className={`text-base sm:text-lg md:text-xl font-normal max-w-2xl mx-auto mb-10 leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}
         >
-          Explore your options, find your best-fit universities, and build your path to studying abroad with AI-driven clarity.
+          Apply directly to $0-fee &amp; top global universities, clear fees locally in BDT, and track verified documents from Offer Letter to Visa.
         </motion.p>
 
         <motion.div
@@ -72,7 +72,7 @@ export default function FinalCTA() {
                 ? "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] hover:shadow-[0_14px_28px_-6px_rgba(37,99,235,0.55)]"
                 : "bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.6)]"
             }`}>
-              <span>Get AI Recommendations</span>
+              <span>Claim 20 Free Credits</span>
               <ArrowRight className="w-5 h-5" />
             </button>
           </Link>

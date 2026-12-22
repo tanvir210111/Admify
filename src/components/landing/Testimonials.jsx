@@ -73,7 +73,7 @@ function Testimonials() {
           </motion.h2>
 
           <p className={`text-sm font-medium ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-            Verified study abroad milestones achieved through AI matching and application support.
+            Real admission outcomes enabled by transparent pricing, local BDT fee clearance, and verified document routing.
           </p>
         </div>
 

@@ -111,10 +111,10 @@ function FeaturesPage() {
             Empowering Your Study Abroad Journey
           </motion.div>
           <h1 className="text-4xl md:text-6xl font-black text-white leading-tight tracking-tight mb-8">
-            Next-Gen <span className="bg-gradient-to-r from-primary-400 to-blue-400 bg-clip-text text-transparent">AI Features</span>
+            Built for Real <span className="bg-gradient-to-r from-primary-400 to-blue-400 bg-clip-text text-transparent">Admissions Execution</span>
           </h1>
           <p className="text-slate-300 text-lg md:text-xl font-light leading-relaxed">
-            Discover how Admify integrates advanced predictive models and writing assistants to take you from university search to visa approval.
+            More than an AI assistant—Admify unifies direct $0-fee submissions, local BDT fee settlement, verified document workflows, and live Offer-to-Visa tracking across 5 portals.
           </p>
         </div>
 
@@ -489,10 +489,10 @@ function FeaturesPage() {
         <div className="glass rounded-3xl p-12 text-center max-w-4xl mx-auto border border-slate-700/60 shadow-2xl relative overflow-hidden mt-20">
           <div className="absolute inset-0 bg-gradient-to-tr from-primary-950/20 via-transparent to-blue-950/20 pointer-events-none" />
           <h2 className="text-2xl md:text-4xl font-extrabold text-white mb-4">
-            Ready to unlock the power of AI in study abroad?
+            Ready to apply directly with zero agency lock-in?
           </h2>
           <p className="text-slate-300 font-light text-base md:text-lg mb-8 max-w-2xl mx-auto">
-            Create an account in less than a minute and let our system begin analyzing matches for your profile immediately.
+            Claim 20 Free Welcome Credits upon sign up, submit your first $0-fee application directly, or settle paid fees locally in BDT.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <button className="px-8 py-4 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-2xl shadow-[0_0_20px_rgba(124,58,237,0.4)] hover:shadow-[0_0_30px_rgba(124,58,237,0.6)] transition-all flex items-center justify-center gap-2 border border-primary-500/50">

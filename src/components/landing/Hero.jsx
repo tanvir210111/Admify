@@ -34,7 +34,7 @@ function Hero() {
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
             {/* ── Left Column: Headline, Value Proposition, CTAs, and Stats ── */}
             <div className="flex-1 text-center lg:text-left">
-              {/* Badge: AI-POWERED GLOBAL STUDY GUIDANCE */}
+              {/* Badge: 5-ROLE GLOBAL ADMISSIONS EXECUTION */}
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -50,24 +50,24 @@ function Hero() {
                   <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isLight ? "bg-blue-600" : "bg-cyan-400"}`} />
                 </span>
                 <span className={`tracking-[0.2em] uppercase text-[11px] sm:text-xs ${isLight ? "text-blue-700" : "text-cyan-300"}`}>
-                  AI-Powered Global Study Guidance
+                  5-Role Global Admissions Platform
                 </span>
               </motion.div>
 
-              {/* Main Headline: Your Global Education Journey Starts Here. */}
+              {/* Main Headline: Apply Globally. Zero Agency Lock-In. */}
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.1 }}
                 className={`text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-black tracking-tight leading-[1.12] mb-6 ${isLight ? "text-slate-900" : "text-white"}`}
               >
-                <span>Your Global Education </span>
+                <span>Apply Globally. </span>
                 <span className={`bg-gradient-to-r bg-clip-text text-transparent block sm:inline ${
                   isLight
                     ? "from-sky-600 via-blue-600 to-indigo-600"
                     : "from-cyan-300 via-blue-400 to-purple-400"
                 }`}>
-                  Journey Starts Here.
+                  Zero Agency Lock-In.
                 </span>
               </motion.h1>
 
@@ -78,7 +78,7 @@ function Hero() {
                 transition={{ duration: 0.55, delay: 0.2 }}
                 className={`text-base sm:text-lg md:text-xl max-w-2xl mb-8 mx-auto lg:mx-0 leading-relaxed font-normal ${isLight ? "text-slate-600" : "text-slate-300"}`}
               >
-                Discover the right country, university, scholarship, and admission path with AI-powered guidance built around your profile.
+                Apply directly to 23+ $0-fee &amp; top global universities with zero agency bias, pay institutional fees locally in BDT without an international card, and track Offer Letters to Visa in one verified workspace.
               </motion.p>
 
               {/* CTAs */}
@@ -94,7 +94,7 @@ function Hero() {
                       ? "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] hover:shadow-[0_14px_28px_-6px_rgba(37,99,235,0.55)]"
                       : "bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.6)]"
                   }`}>
-                    <span>Get AI Recommendations</span>
+                    <span>Start Free App (20 CR)</span>
                     <ArrowRight className="w-5 h-5 text-white" />
                   </button>
                 </Link>
@@ -118,11 +118,11 @@ function Hero() {
                 className={`text-xs sm:text-sm font-semibold tracking-wider flex items-center justify-center lg:justify-start gap-2 mb-10 ${isLight ? "text-slate-500" : "text-slate-400/90"}`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLight ? "bg-blue-600" : "bg-cyan-400"}`} />
-                <span>Profile-based</span>
+                <span>Direct &amp; Verified</span>
                 <span className={isLight ? "text-slate-300" : "text-slate-600"}>•</span>
-                <span>AI-powered</span>
+                <span>Local BDT Fee Clearance</span>
                 <span className={isLight ? "text-slate-300" : "text-slate-600"}>•</span>
-                <span>Global</span>
+                <span>৳0 Commission Split</span>
               </motion.p>
 
               {/* Statistics Counter */}
@@ -199,18 +199,18 @@ function Hero() {
                     )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className={`font-black text-base tracking-wide uppercase ${isLight ? "text-slate-900" : "text-white"}`}>AI Study Match</h3>
+                        <h3 className={`font-black text-base tracking-wide uppercase ${isLight ? "text-slate-900" : "text-white"}`}>Admission Pipeline</h3>
                         <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${
                           isLight
                             ? "bg-sky-50 border-sky-200 text-blue-700"
                             : "bg-cyan-500/15 border-cyan-400/30 text-cyan-300"
                         }`}>
-                          LIVE
+                          VERIFIED
                         </span>
                       </div>
                       <p className={`text-xs flex items-center gap-1.5 mt-0.5 ${isLight ? "text-slate-600" : "text-slate-400"}`}>
                         <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isLight ? "bg-emerald-500" : "bg-green-400"}`} />
-                        <span>Analyzing student profile...</span>
+                        <span>Direct Submission &amp; Offer Tracking</span>
                       </p>
                     </div>
                   </div>
@@ -221,73 +221,73 @@ function Hero() {
                       ? "bg-emerald-50 border-emerald-200 text-emerald-700"
                       : "bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border-emerald-400/40 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
                   }`}>
-                    92% Match
+                    20 CR Free
                   </div>
                 </div>
 
                 {/* Profile Data Snapshot Chips */}
                 <div className="mb-5">
                   <div className={`flex items-center justify-between text-xs mb-2 font-semibold ${isLight ? "text-slate-600" : "text-slate-400"}`}>
-                    <span className="uppercase tracking-wider">Candidate Profile</span>
-                    <span className={`text-[11px] font-semibold ${isLight ? "text-blue-600" : "text-cyan-400"}`}>Verified Parameters</span>
+                    <span className="uppercase tracking-wider">Execution Safeguards</span>
+                    <span className={`text-[11px] font-semibold ${isLight ? "text-blue-600" : "text-cyan-400"}`}>Zero Hidden Lock-In</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50/80 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
-                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Target Field</span>
-                      <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Comp Science</span>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Direct Track</span>
+                      <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>$0 Fee Pool</span>
                     </div>
                     <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50/80 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
-                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>CGPA Score</span>
-                      <span className={`font-bold ${isLight ? "text-cyan-600" : "text-cyan-300"}`}>3.42 / 4.0</span>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Fee Payment</span>
+                      <span className={`font-bold ${isLight ? "text-cyan-600" : "text-cyan-300"}`}>Local BDT</span>
                     </div>
                     <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50/80 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
-                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>IELTS Band</span>
-                      <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>7.0 Overall</span>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Agency Split</span>
+                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>৳0 Bias</span>
                     </div>
                     <div className={`p-2.5 rounded-xl border flex items-center justify-between ${isLight ? "bg-slate-50/80 border-slate-200" : "bg-[#070e22] border-slate-800"}`}>
-                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Max Budget</span>
-                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>$25,000 / yr</span>
+                      <span className={isLight ? "text-slate-600 font-medium" : "text-slate-400"}>Offer &amp; Visa</span>
+                      <span className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>PDF + Checklist</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Recommended Destinations */}
+                {/* Hybrid Multi-Portal Routing */}
                 <div className={`mb-5 p-4 rounded-2xl border ${isLight ? "bg-slate-50/80 border-cyan-500/20" : "bg-[#070e22] border-cyan-500/20"}`}>
                   <span className={`text-[11px] font-bold uppercase tracking-wider block mb-2.5 ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-                    Recommended Destinations & Programs
+                    Hybrid University Routing (Live Flow)
                   </span>
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2.5">
-                        <CountryFlag code="GB" size={22} title="United Kingdom" />
+                        <CountryFlag code="FI" size={22} title="Finland" />
                         <div>
-                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>United Kingdom</p>
-                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>University of Manchester • MSc AI</p>
+                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>University of Helsinki</p>
+                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>$0 App Fee • Direct UniRep Active</p>
                         </div>
                       </div>
-                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>94% Fit</span>
+                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>20 CR</span>
                     </div>
 
                     <div className={`flex items-center justify-between text-xs pt-2 border-t ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
                       <div className="flex items-center gap-2.5">
                         <CountryFlag code="DE" size={22} title="Germany" />
                         <div>
-                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Germany</p>
-                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>TU Munich • Informatics (Tuition-free)</p>
+                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>TU Munich (TUM)</p>
+                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>No UniRep • Agent External Apply</p>
                         </div>
                       </div>
-                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>91% Fit</span>
+                      <span className={`font-bold ${isLight ? "text-cyan-600" : "text-cyan-300"}`}>Ref Logged</span>
                     </div>
 
                     <div className={`flex items-center justify-between text-xs pt-2 border-t ${isLight ? "border-slate-200" : "border-slate-800/80"}`}>
                       <div className="flex items-center gap-2.5">
-                        <CountryFlag code="CA" size={22} title="Canada" />
+                        <CountryFlag code="GB" size={22} title="United Kingdom" />
                         <div>
-                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>Canada</p>
-                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>University of Waterloo • Co-op CS</p>
+                          <p className={`font-bold ${isLight ? "text-slate-900" : "text-white"}`}>University of Oxford</p>
+                          <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>Paid Fee Cleared in BDT via Admin</p>
                         </div>
                       </div>
-                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>89% Fit</span>
+                      <span className={`font-bold ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>Offer PDF</span>
                     </div>
                   </div>
                 </div>
@@ -300,12 +300,12 @@ function Hero() {
                       : "bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)]"
                   }`}>
                     <Plane className="w-4 h-4" />
-                    <span>Generate Personalized Admission Roadmap</span>
+                    <span>Launch Your Direct Application</span>
                   </button>
                 </Link>
 
                 <p className="text-center text-[10px] text-slate-500 mt-3 font-medium">
-                  Sample Live Profile Analysis • Powered by Admify Engine
+                  Student • Admin • Agency • Agent • University Rep
                 </p>
               </div>
             </motion.div>

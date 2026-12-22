@@ -1,31 +1,31 @@
 import { motion } from "framer-motion";
-import { UserCheck, Cpu, Compass, Route, Plane } from "lucide-react";
+import { UserCheck, ShieldCheck, Building2, Award, Plane } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
 const steps = [
   {
     step: "01",
-    title: "Build Profile",
-    desc: "Share your academic history, test scores, target subjects, and study budget.",
+    title: "Select Path & Upload Docs",
+    desc: "Choose Direct Apply (20 CR on $0-fee universities) or optional Agency support and upload required credentials.",
     icon: UserCheck,
   },
   {
     step: "02",
-    title: "AI Analysis",
-    desc: "Our neural matching engine evaluates your admission odds across thousands of global programs.",
-    icon: Cpu,
+    title: "Clear Fees & Verify",
+    desc: "Settle paid institutional fees locally in BDT if required while Counselors & Admins verify every document cleanly.",
+    icon: ShieldCheck,
   },
   {
     step: "03",
-    title: "Get Recommendations",
-    desc: "Receive customized university tiers, eligible scholarships, and cost projections.",
-    icon: Compass,
+    title: "UniRep or External Apply",
+    desc: "Case routes directly to the university's Admify Representative—or a Counselor applies externally with portal Ref.",
+    icon: Building2,
   },
   {
     step: "04",
-    title: "Track Your Journey",
-    desc: "Generate documents, submit applications, and monitor visa milestones in one place.",
-    icon: Route,
+    title: "Offer Letter & Visa Checklist",
+    desc: "Receive your verified Offer Letter PDF, accept your admission in one click, and complete your country Visa Checklist.",
+    icon: Award,
   },
 ];
 

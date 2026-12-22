@@ -5,28 +5,28 @@ import { useTheme } from "../../context/ThemeContext";
 
 const faqs = [
   {
-    q: "What is Admify and how does it help international students?",
-    a: "Admify is an AI-powered global study guidance platform. We help students evaluate international destinations, discover best-fit universities based on academic profile and budget, match with scholarships, generate personalized application documents, and track admissions all in one unified portal.",
+    q: "How is Admify different from free AI chatbots or traditional agencies?",
+    a: "Free AI tools only generate generic text, and traditional agencies charge high upfront retainers or push high-commission universities. Admify runs the real end-to-end admission infrastructure—connecting Students, Admins, Counselors, and University Representatives with local BDT fee settlement, document verification, and official Offer Letter delivery.",
   },
   {
-    q: "How does the AI recommendation engine match universities?",
-    a: "Our neural matching model analyzes your GPA, standardized test scores (IELTS, TOEFL, GRE, GMAT), desired field of study, tuition budget, and post-study work preferences against thousands of university entry requirements and historical acceptance patterns.",
+    q: "Can I apply to paid universities if I don't have an international credit card?",
+    a: "Yes. For universities requiring an official application fee (such as $75–$125), Admify's Admin Fee Collection Desk lets you deposit the exact amount in BDT via bKash, Nagad, Rocket, or Bank transfer and submit your TrxID so Admin can clear your institutional fee cleanly.",
   },
   {
-    q: "How does scholarship matching work?",
-    a: "Admify's database continuously indexes university merit grants, government fellowships, and private diversity scholarships. Our engine evaluates your academic metrics, degree level, and home country eligibility to highlight funded programs you can realistically qualify for.",
+    q: "What happens if my chosen university has no Representative on Admify?",
+    a: "Your application never hits a dead end. After your documents are verified, your assigned Counselor applies externally on that university's official admission portal, logs the External Portal Reference in your dossier, and uploads your Offer Letter PDF once issued.",
   },
   {
-    q: "How does the SOP & LOR assistant work?",
-    a: "The document assistant uses tailored language models trained on successful admissions statements. It guides you through outlining your research intent, academic achievements, and career roadmap, generating structured, plagiarism-free drafts ready for committee review.",
+    q: "What do I get with my 20 Free Welcome Credits?",
+    a: "Every newly registered student receives 20 Welcome Credits (৳2,000 value), enough to submit 1 Direct Application to any of our 23+ $0-application-fee universities (with ৳0 agency commission split) or explore built-in copilot tools.",
   },
   {
-    q: "Can I compare university tuition and living costs?",
-    a: "Yes. Every university profile includes comprehensive breakdowns of tuition fees, estimated living expenses, health insurance, and regional living costs converted into your preferred currency.",
+    q: "Do I have to hire an agency or pay a monthly subscription?",
+    a: "No. Admify has zero monthly or annual subscriptions. You can apply independently using Option A (Direct Applications) and only hire a verified Agency Counselor (Option B) if and when you want dedicated human guidance.",
   },
   {
-    q: "How does the credit system work?",
-    a: "Credits allow flexible access to on-demand AI tools such as advanced probability recalculations, document revisions, and expedited application checks. You can top up credits anytime through your student wallet without recurring subscription pressure.",
+    q: "What role does AI play inside Admify?",
+    a: "AI works quietly in the background as a built-in productivity assistant—helping with fast shortlist filtering, BDT/USD budgeting insights, SOP structuring, and reviewer document pre-checks—while every real approval, payment, and offer decision is verified by humans.",
   },
 ];
 
