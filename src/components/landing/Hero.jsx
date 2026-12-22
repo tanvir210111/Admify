@@ -94,7 +94,7 @@ function Hero() {
                       ? "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] hover:shadow-[0_14px_28px_-6px_rgba(37,99,235,0.55)]"
                       : "bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:shadow-[0_0_35px_rgba(6,182,212,0.6)]"
                   }`}>
-                    <span>Start Free App (20 CR)</span>
+                    <span>Start Free Apply</span>
                     <ArrowRight className="w-5 h-5 text-white" />
                   </button>
                 </Link>
