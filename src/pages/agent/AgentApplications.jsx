@@ -180,7 +180,9 @@ export default function AgentApplications() {
         setEditingApp(null);
         fetchApplications();
         if (selectedApp?._id === editingApp._id) {
-          setSelectedApp(res.data.data.application);
+          setSelectedApp((prev) =>
+            prev ? { ...prev, ...res.data.data.application, user: prev.user } : prev
+          );
         }
       }
     } catch (err) {
