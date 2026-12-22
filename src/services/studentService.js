@@ -14,11 +14,16 @@ const STORAGE_KEYS = {
   FREE_APP_USED: 'admify_student_free_app_used',
 };
 
-// Purge legacy student data from localStorage so it never occupies localStorage quota
+// Purge legacy unscoped student data from localStorage & sessionStorage so stale cross-user caches never bleed
 try {
   if (typeof localStorage !== 'undefined') {
     Object.values(STORAGE_KEYS).forEach((k) => {
       localStorage.removeItem(k);
+    });
+  }
+  if (typeof sessionStorage !== 'undefined') {
+    [...Object.values(STORAGE_KEYS), 'admify_fee_clearances'].forEach((k) => {
+      sessionStorage.removeItem(k);
     });
   }
 } catch {}
@@ -99,23 +104,28 @@ export const REGISTERED_AGENCIES = [
   },
 ];
 
-// Helper to get local data safely (tab-scoped via sessionStorage)
+const getActiveUserScopeId = () => {
+  try {
+    if (typeof sessionStorage === 'undefined') return 'anon';
+    const rawUser = sessionStorage.getItem('admify_user');
+    if (rawUser) {
+      const parsed = JSON.parse(rawUser);
+      const id = parsed?._id || parsed?.id;
+      if (id) return String(id);
+    }
+  } catch {}
+  return 'anon';
+};
+
+const getScopedKey = (key) => `${key}::${getActiveUserScopeId()}`;
+
+// Helper to get local data safely (tab- and user-scoped via sessionStorage)
 const getLocal = (key, fallback) => {
   try {
+    const scopedKey = getScopedKey(key);
     if (typeof sessionStorage !== 'undefined') {
-      const item = sessionStorage.getItem(key);
+      const item = sessionStorage.getItem(scopedKey);
       if (item) return JSON.parse(item);
-    }
-    // Check legacy localStorage once for migration, but remove it from localStorage
-    if (typeof localStorage !== 'undefined') {
-      const legacyItem = localStorage.getItem(key);
-      if (legacyItem) {
-        localStorage.removeItem(key);
-        if (typeof sessionStorage !== 'undefined') {
-          sessionStorage.setItem(key, legacyItem);
-        }
-        return JSON.parse(legacyItem);
-      }
     }
     return fallback;
   } catch {
@@ -126,7 +136,7 @@ const getLocal = (key, fallback) => {
 const setLocal = (key, value) => {
   try {
     if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem(key, JSON.stringify(value));
+      sessionStorage.setItem(getScopedKey(key), JSON.stringify(value));
     }
   } catch (err) {
     console.warn(`[StudentService] setLocal failed for ${key}`, err);
@@ -266,27 +276,22 @@ export const studentService = {
   },
 
   async getMyApplications() {
-    let remoteApps = [];
     try {
       const res = await api.get('/api/applications/my');
-      if (res?.data?.applications) {
-        remoteApps = res.data.applications;
+      const remoteApps = res?.data?.applications ?? res?.applications;
+      if (Array.isArray(remoteApps)) {
+        // MongoDB is strictly authoritative (even when 0 applications exist for a new user)
+        setLocal(STORAGE_KEYS.DIRECT_APPS, remoteApps);
+        if (remoteApps.length === 0) {
+          setLocal(STORAGE_KEYS.FREE_APP_USED, false);
+        }
+        return remoteApps;
       }
     } catch {
-      // Backend offline or unauthorized
+      // Fall back to user-scoped cache only if backend request fails
     }
 
-    const localApps = getLocal(STORAGE_KEYS.DIRECT_APPS, []);
-
-    // Merge and deduplicate: MongoDB remoteApps is always authoritative over local fallback
-    const combinedMap = new Map();
-    localApps.forEach((app) => combinedMap.set(app._id || app.id || `${app.university}-${app.program}`, app));
-    remoteApps.forEach((app) => combinedMap.set(app._id || `${app.university}-${app.program}`, app));
-    if (remoteApps.length > 0) {
-      setLocal(STORAGE_KEYS.DIRECT_APPS, remoteApps);
-    }
-
-    return Array.from(combinedMap.values());
+    return getLocal(STORAGE_KEYS.DIRECT_APPS, []);
   },
 
   // ── University Application Fee Helper & Clearance State ──

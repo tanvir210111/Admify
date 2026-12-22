@@ -70,6 +70,20 @@ export const clearAuthStorage = () => {
       AUTH_STORAGE_KEYS.forEach((key) => {
         sessionStorage.removeItem(key);
       });
+      // Purge all user-scoped & student/portal cache keys on logout or account switch
+      const keysToRemove = [];
+      for (let i = 0; i < sessionStorage.length; i += 1) {
+        const k = sessionStorage.key(i);
+        if (
+          k &&
+          (k.startsWith('admify_student_') ||
+            k.startsWith('admify_fee_') ||
+            k.startsWith('admify_ai_rec_'))
+        ) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach((k) => sessionStorage.removeItem(k));
     }
   } catch (e) {
     console.error('Error clearing tab auth storage:', e);
