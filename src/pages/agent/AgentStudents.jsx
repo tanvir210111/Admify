@@ -229,7 +229,7 @@ export default function AgentStudents() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg rounded-2xl border p-6 shadow-2xl relative"
+              className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border p-6 shadow-2xl relative"
               style={{ background: "#0B1228", borderColor: "rgba(255, 255, 255, 0.1)" }}
             >
               <button
@@ -239,43 +239,138 @@ export default function AgentStudents() {
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="flex items-center gap-3 pb-4 border-b border-white/10">
-                <div className="w-12 h-12 rounded-xl bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold text-base">
-                  {selectedStudent.name?.charAt(0)}
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10 pr-8">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold text-base shrink-0">
+                    {selectedStudent.name?.charAt(0)}
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white">{selectedStudent.name}</h3>
+                    <p className="text-xs text-slate-400">{selectedStudent.email}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Joined: {selectedStudent.createdAt ? new Date(selectedStudent.createdAt).toLocaleDateString() : "—"}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">{selectedStudent.name}</h3>
-                  <p className="text-xs text-slate-400">{selectedStudent.email}</p>
-                </div>
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  {selectedStudent.status || "Active Student"}
+                </span>
               </div>
 
-              <div className="py-4 space-y-3 text-xs">
-                <div className="flex justify-between py-1.5 border-b border-white/5">
-                  <span className="text-slate-400">Contact Number</span>
-                  <span className="text-white font-medium">{selectedStudent.phone || "N/A"}</span>
+              <div className="py-4 space-y-4 text-xs">
+                {/* Academic & Contact Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                    <span className="text-slate-400 text-[10px] uppercase block">Contact Phone</span>
+                    <span className="text-white font-semibold mt-0.5 block">{selectedStudent.phone || "N/A"}</span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                    <span className="text-slate-400 text-[10px] uppercase block">Academic GPA</span>
+                    <span className="text-emerald-300 font-bold mt-0.5 block">{selectedStudent.gpa || "Not updated"}</span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                    <span className="text-slate-400 text-[10px] uppercase block">English (IELTS)</span>
+                    <span className="text-cyan-300 font-bold mt-0.5 block">{selectedStudent.ielts || "Not updated"}</span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5">
+                    <span className="text-slate-400 text-[10px] uppercase block">Target Destination</span>
+                    <span className="text-white font-semibold mt-0.5 block">
+                      {selectedStudent.targetCountry || selectedStudent.activeApplication?.country || "Any"}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 sm:col-span-2">
+                    <span className="text-slate-400 text-[10px] uppercase block">Target Program / Field</span>
+                    <span className="text-white font-semibold mt-0.5 block">
+                      {selectedStudent.targetCourse || selectedStudent.activeApplication?.program || "General"}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-white/5">
-                  <span className="text-slate-400">Target Study Destination</span>
-                  <span className="text-white font-medium">{selectedStudent.targetCountry || "Any"}</span>
-                </div>
-                <div className="flex justify-between py-1.5 border-b border-white/5">
-                  <span className="text-slate-400">Target Program</span>
-                  <span className="text-white font-medium">{selectedStudent.targetCourse || "General"}</span>
-                </div>
-                <div className="flex justify-between py-1.5 border-b border-white/5">
-                  <span className="text-slate-400">Academic Score (GPA)</span>
-                  <span className="text-white font-medium">{selectedStudent.gpa || "N/A"}</span>
-                </div>
-                <div className="flex justify-between py-1.5 border-b border-white/5">
-                  <span className="text-slate-400">English Proficiency (IELTS)</span>
-                  <span className="text-white font-medium">{selectedStudent.ielts || "N/A"}</span>
-                </div>
+
                 {selectedStudent.bio && (
-                  <div className="py-2">
-                    <span className="text-slate-400 block mb-1">Academic Statement</span>
-                    <p className="text-slate-300 bg-white/5 p-2.5 rounded-xl border border-white/5 text-[11px] leading-relaxed">
+                  <div>
+                    <span className="text-slate-400 text-[11px] font-bold uppercase block mb-1">Academic Statement / Bio</span>
+                    <p className="text-slate-300 bg-white/5 p-3 rounded-xl border border-white/5 text-[11px] leading-relaxed">
                       {selectedStudent.bio}
                     </p>
+                  </div>
+                )}
+
+                {/* Assigned Applications & Documents Summary */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400 text-[11px] font-bold uppercase">
+                      Assigned University Applications ({(selectedStudent.applications || (selectedStudent.activeApplication ? [selectedStudent.activeApplication] : [])).length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedStudent(null);
+                        navigate("/agent/applications");
+                      }}
+                      className="text-[11px] font-bold text-cyan-400 hover:underline flex items-center gap-1"
+                    >
+                      <span>Open Caseload</span>
+                      <ChevronRight className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  {(() => {
+                    const stuApps =
+                      selectedStudent.applications ||
+                      (selectedStudent.activeApplication ? [selectedStudent.activeApplication] : []);
+                    if (stuApps.length === 0) {
+                      return (
+                        <p className="text-slate-500 italic p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                          No assigned university applications yet.
+                        </p>
+                      );
+                    }
+                    return stuApps.map((app) => {
+                      const docs = Array.isArray(app.documents) ? app.documents : [];
+                      const verifiedDocs = docs.filter(
+                        (d) => (d.status || (d.verified ? "VERIFIED" : "PENDING")) === "VERIFIED"
+                      ).length;
+                      return (
+                        <div
+                          key={app._id}
+                          className="p-3 rounded-xl bg-white/[0.03] border border-white/8 space-y-1.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="font-bold text-white">{app.university}</p>
+                              <p className="text-[11px] text-cyan-300">
+                                {app.program}
+                                {app.country ? ` • ${app.country}` : ""}
+                                {app.intake ? ` • ${app.intake}` : ""}
+                              </p>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                              {app.stage} ({app.progress || 25}%)
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 pt-1 border-t border-white/5">
+                            <span>
+                              Documents: <strong className="text-slate-200">{verifiedDocs}/{docs.length} Verified</strong>
+                            </span>
+                            {app.offerLetter?.url && (
+                              <span className="text-emerald-300 font-bold">
+                                Offer Letter Issued ({app.offerAcceptance?.status || "PENDING"})
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+
+                {selectedStudent.activeService && (
+                  <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-between text-[11px]">
+                    <div>
+                      <span className="text-purple-300 font-bold block">Active Agency Service</span>
+                      <span className="text-slate-300">{selectedStudent.activeService.serviceName || "Counseling Service"}</span>
+                    </div>
+                    <span className="font-mono text-purple-200">{selectedStudent.activeService.orderId}</span>
                   </div>
                 )}
               </div>

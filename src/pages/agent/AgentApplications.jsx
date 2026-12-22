@@ -30,24 +30,26 @@ const fade = {
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 
 const STAGES = [
-  "Draft",
   "Submitted",
-  "Under Review",
-  "Interview",
-  "Decision",
-  "Visa Process",
-  "Completed",
+  "Documents Pending",
+  "In Review",
+  "Waitlisted",
+  "Accepted",
+  "Rejected",
 ];
 
 const STATUS_COLOR = {
   "Draft": "text-slate-400 bg-slate-500/10 border-slate-500/20",
   "NEW": "text-blue-400 bg-blue-500/10 border-blue-500/20",
   "IN_PROGRESS": "text-yellow-400 bg-yellow-500/10 border-yellow-500/20",
+  "Documents Pending": "text-orange-400 bg-orange-500/10 border-orange-500/20",
   "DOCUMENTS_REQUIRED": "text-orange-400 bg-orange-500/10 border-orange-500/20",
   "READY_TO_SUBMIT": "text-cyan-400 bg-cyan-500/10 border-cyan-500/20",
   "SUBMITTED": "text-blue-400 bg-blue-500/10 border-blue-500/20",
   "Submitted": "text-blue-400 bg-blue-500/10 border-blue-500/20",
+  "In Review": "text-yellow-400 bg-yellow-500/10 border-yellow-500/20",
   "Under Review": "text-yellow-400 bg-yellow-500/10 border-yellow-500/20",
+  "Waitlisted": "text-purple-400 bg-purple-500/10 border-purple-500/20",
   "OFFER_RECEIVED": "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
   "Decision (Accepted)": "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
   "Accepted": "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
@@ -237,9 +239,9 @@ export default function AgentApplications() {
           { key: "all", label: "All Stages", count: getStatusCount('applications', 'all') },
           { key: "Submitted", label: "Submitted", count: getStatusCount('applications', 'Submitted') },
           { key: "Documents Pending", label: "Documents Pending", count: getStatusCount('applications', 'Documents Pending') },
-          { key: "Under Review", label: "In Review", count: getStatusCount('applications', 'In Review') },
+          { key: "In Review", label: "In Review", count: getStatusCount('applications', 'In Review') },
+          { key: "Waitlisted", label: "Waitlisted", count: getStatusCount('applications', 'Waitlisted') },
           { key: "Accepted", label: "Accepted", count: getStatusCount('applications', 'Accepted') },
-          { key: "Completed", label: "Completed", count: getStatusCount('applications', 'Completed') },
           { key: "Rejected", label: "Rejected", count: getStatusCount('applications', 'Rejected') },
         ].map((tab) => (
           <button

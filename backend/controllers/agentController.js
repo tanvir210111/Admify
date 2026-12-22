@@ -521,7 +521,7 @@ export const getAgentStudents = async (req, res, next) => {
 
       // STRICT PRIVACY: NEVER SELECT walletCredits, paidCredits, freeCredits, or private financial records
       students = await User.find(query).select(
-        'name email phone targetCountry targetCourse gpa ielts bio createdAt avatar'
+        'name email phone targetCountry targetCourse gpa ielts bio status createdAt avatar'
       );
     } else {
       const db = devStore.read();
@@ -569,13 +569,16 @@ export const getAgentStudents = async (req, res, next) => {
     const seenMap = await getAgentSeenMap(req.user._id);
     const enriched = students.map((s) => {
       const sId = s._id.toString();
-      const app = applications.find((a) => (a.user?._id || a.user)?.toString() === sId);
-      const srv = serviceOrders.find((o) => (o.user?._id || o.user)?.toString() === sId);
-      const isSeen = !(!seenMap.has(`student:${sId}`) && !seenMap.has(sId) && s.isSeenByAgent === false);
+      const studentApps = applications.filter((a) => (a.user?._id || a.user)?.toString() === sId);
+      const studentServices = serviceOrders.filter((o) => (o.user?._id || o.user)?.toString() === sId);
+      const app = studentApps[0] || null;
+      const srv = studentServices[0] || null;
       return {
         ...(s.toObject ? s.toObject() : s),
-        activeApplication: app || null,
-        activeService: srv || null,
+        activeApplication: app,
+        applications: studentApps,
+        activeService: srv,
+        serviceOrders: studentServices,
         isSeenByAgent: isAgentDocSeen('student', s, seenMap),
       };
     });

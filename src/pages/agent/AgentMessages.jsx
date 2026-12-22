@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   MessageSquare,
@@ -38,6 +39,8 @@ const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 
 export default function AgentMessages() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const recipientId = searchParams.get("recipient");
   const [messages, setMessages] = useState([]);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -70,8 +73,15 @@ export default function AgentMessages() {
       if (stuRes?.data?.success) {
         const stuList = stuRes.data.data.students || [];
         setStudents(stuList);
-        if (stuList.length > 0 && !activeContact) {
-          setActiveContact(stuList[0]);
+        if (stuList.length > 0) {
+          const targetByParam = recipientId
+            ? stuList.find((s) => String(s._id) === String(recipientId))
+            : null;
+          if (targetByParam) {
+            setActiveContact(targetByParam);
+          } else if (!activeContact) {
+            setActiveContact(stuList[0]);
+          }
         }
       }
     } catch (err) {
@@ -84,7 +94,7 @@ export default function AgentMessages() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [recipientId]);
 
   useEffect(() => {
     if (!activeContact?._id) return;
@@ -93,12 +103,29 @@ export default function AgentMessages() {
       if (conv) {
         setActiveConversationDoc(conv);
         api.post(`/api/conversations/${conv._id}/read`).catch(() => {});
+        api.get(`/api/conversations/${conv._id}/messages`).then((mRes) => {
+          const convMsgs = mRes?.data?.data?.messages || mRes?.data?.messages;
+          if (Array.isArray(convMsgs) && convMsgs.length > 0) {
+            setMessages((prev) => {
+              const map = new Map();
+              prev.forEach((m) => map.set(m._id, m));
+              convMsgs.forEach((m) => map.set(m._id, m));
+              return Array.from(map.values()).sort(
+                (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
+              );
+            });
+          }
+        }).catch(() => {});
       }
     }).catch(() => {});
   }, [activeContact?._id]);
 
   useEffect(() => {
-    const token = localStorage.getItem("admify_token") || localStorage.getItem("token");
+    const token =
+      (typeof sessionStorage !== "undefined" &&
+        (sessionStorage.getItem("admify_token") || sessionStorage.getItem("token"))) ||
+      localStorage.getItem("admify_token") ||
+      localStorage.getItem("token");
     if (!token || !activeConversationDoc?._id) return;
 
     const socket = initSocket(token);
