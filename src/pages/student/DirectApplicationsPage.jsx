@@ -765,6 +765,11 @@ function DirectApplicationsPage() {
                             Receipt: {app.feeReceipt}
                           </span>
                         )}
+                        {app.externalPortalRef && (
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                            Uni Ref: {app.externalPortalRef}
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-cyan-300 font-medium mt-0.5">
                         {app.program}

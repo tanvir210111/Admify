@@ -97,6 +97,18 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    externalPortalRef: {
+      type: String,
+      default: '',
+    },
+    externalSubmittedAt: {
+      type: Date,
+      default: null,
+    },
+    externalSubmittedBy: {
+      type: String,
+      default: '',
+    },
     documents: [
       {
         name: String,

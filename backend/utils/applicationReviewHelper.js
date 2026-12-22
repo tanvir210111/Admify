@@ -4,6 +4,8 @@ import mongoose from 'mongoose';
 import Application from '../models/Application.js';
 import Notification from '../models/Notification.js';
 import StudentSeenItem from '../models/StudentSeenItem.js';
+import AdminSeenItem from '../models/AdminSeenItem.js';
+import UniRepSeenItem from '../models/UniRepSeenItem.js';
 import University from '../models/University.js';
 import User from '../models/User.js';
 import devStore from './devStore.js';
@@ -145,6 +147,73 @@ const findLinkedUniReps = async (app) => {
 };
 
 /**
+ * Enrich an array of applications with `hasLinkedUniRep` and `universityWebsite`.
+ */
+export const enrichApplicationsWithUniRepStatus = async (applications = []) => {
+  if (!Array.isArray(applications) || applications.length === 0) return [];
+  const plainApps = applications.map((a) => (a.toObject ? a.toObject() : { ...a }));
+
+  try {
+    if (mongoose.connection.readyState === 1) {
+      const repUsers = await User.find({
+        role: { $in: ['university_rep', 'university representative', 'university'] },
+        universityId: { $ne: null },
+      })
+        .select('universityId')
+        .lean();
+      const repUniIdSet = new Set(repUsers.map((u) => String(u.universityId)));
+      const uniDocs = await University.find({}).select('name website').lean();
+      const uniById = new Map();
+      const uniByName = new Map();
+      uniDocs.forEach((u) => {
+        uniById.set(String(u._id), u);
+        if (u.name) uniByName.set(u.name.toLowerCase().trim(), u);
+      });
+
+      return plainApps.map((item) => {
+        const matchedUni =
+          (item.universityId && uniById.get(String(item.universityId))) ||
+          (item.university && uniByName.get(String(item.university).toLowerCase().trim())) ||
+          null;
+        const resolvedUniId = item.universityId || matchedUni?._id;
+        return {
+          ...item,
+          hasLinkedUniRep: Boolean(resolvedUniId && repUniIdSet.has(String(resolvedUniId))),
+          universityWebsite: matchedUni?.website || item.universityWebsite || '',
+        };
+      });
+    }
+
+    const db = devStore.read();
+    const repUniIdSet = new Set(
+      (db.users || [])
+        .filter((u) => ['university_rep', 'university representative', 'university'].includes(u.role) && u.universityId)
+        .map((u) => String(u.universityId))
+    );
+    const uniByName = new Map();
+    const uniById = new Map();
+    (db.universities || []).forEach((u) => {
+      uniById.set(String(u._id), u);
+      if (u.name) uniByName.set(u.name.toLowerCase().trim(), u);
+    });
+    return plainApps.map((item) => {
+      const matchedUni =
+        (item.universityId && uniById.get(String(item.universityId))) ||
+        (item.university && uniByName.get(String(item.university).toLowerCase().trim())) ||
+        null;
+      const resolvedUniId = item.universityId || matchedUni?._id;
+      return {
+        ...item,
+        hasLinkedUniRep: Boolean(resolvedUniId && repUniIdSet.has(String(resolvedUniId))),
+        universityWebsite: matchedUni?.website || item.universityWebsite || '',
+      };
+    });
+  } catch {
+    return plainApps;
+  }
+};
+
+/**
  * Shared stage & assignment updater across Admin, Uni Rep, and Agent review flows.
  */
 export const updateApplicationStageHelper = async ({
@@ -154,6 +223,7 @@ export const updateApplicationStageHelper = async ({
   assignedAgent,
   notes,
   stepLabel,
+  externalPortalRef,
   actorUser,
 }) => {
   const actorRole = actorUser?.role || 'admin';
@@ -179,6 +249,11 @@ export const updateApplicationStageHelper = async ({
     if (assignedAgent !== undefined) {
       app.assignedAgent = assignedAgent || undefined;
     }
+    if (externalPortalRef !== undefined && String(externalPortalRef).trim() !== '') {
+      app.externalPortalRef = String(externalPortalRef).trim();
+      app.externalSubmittedAt = new Date();
+      app.externalSubmittedBy = actorName;
+    }
     if (notes !== undefined && String(notes).trim() !== '') {
       app.notes = notes;
       if (!Array.isArray(app.internalNotes)) app.internalNotes = [];
@@ -196,6 +271,9 @@ export const updateApplicationStageHelper = async ({
     if (actorRole === 'admin') {
       app.isSeenByAdmin = true;
       app.adminSeenAt = new Date();
+    } else if (actorRole === 'agent') {
+      app.isSeenByAdmin = false;
+      await AdminSeenItem.deleteMany({ entityType: 'application', entityId: String(app._id) }).catch(() => {});
     }
     app.isSeenByStudent = false;
     await app.save();
@@ -213,8 +291,14 @@ export const updateApplicationStageHelper = async ({
       updates.progress = STAGE_PROGRESS_DEFAULTS[stage];
     }
     if (assignedAgent !== undefined) updates.assignedAgent = assignedAgent || undefined;
+    if (externalPortalRef !== undefined && String(externalPortalRef).trim() !== '') {
+      updates.externalPortalRef = String(externalPortalRef).trim();
+      updates.externalSubmittedAt = new Date().toISOString();
+      updates.externalSubmittedBy = actorName;
+    }
     if (notes !== undefined && String(notes).trim() !== '') updates.notes = notes;
     if (stage || stepLabel) updates.steps = buildApplicationStepsForStage(stage || app.stage, stepLabel || '');
+    if (actorRole === 'agent') updates.isSeenByAdmin = false;
     app = await devStore.updateApplication(appId, updates);
   }
 
@@ -233,8 +317,8 @@ export const updateApplicationStageHelper = async ({
     userId: app.user,
     title: stageChanged ? `Application ${app.stage}` : 'Application Update',
     message: `Your application to ${app.university} (${app.program}) is now "${app.stage}"${
-      notes && String(notes).trim() ? ` — Note: ${String(notes).trim()}` : ''
-    }.`,
+      app.externalPortalRef ? ` (Uni Portal Ref: ${app.externalPortalRef})` : ''
+    }${notes && String(notes).trim() ? ` — Note: ${String(notes).trim()}` : ''}.`,
     type: studentNotifType,
     link: '/student/applications',
     entityId: app._id || appId,
@@ -252,16 +336,50 @@ export const updateApplicationStageHelper = async ({
     });
   }
 
-  // Notify University Rep when forwarded In Review by Admin
-  if (actorRole === 'admin' && app.stage === 'In Review') {
+  // Forward / notify University Rep OR Admins
+  if (app.stage === 'In Review' && (actorRole === 'admin' || actorRole === 'agent')) {
     const reps = await findLinkedUniReps(app);
     for (const rep of reps) {
+      if (mongoose.connection.readyState === 1) {
+        await UniRepSeenItem.deleteMany({ user: rep._id, entityType: 'application', entityId: String(app._id) }).catch(() => {});
+      }
       await notifyUser({
         userId: rep._id,
         title: 'Verified Application Ready for Admission Review',
-        message: `${app.program} candidate documents were screened by Admify Admin and moved to In Review.`,
+        message: `${app.program} candidate documents were verified by ${actorName} (${actorRole}) and forwarded to In Review.`,
         type: 'info',
         link: '/university-rep/applications',
+        entityId: app._id || appId,
+      });
+    }
+
+    if (actorRole === 'agent' && mongoose.connection.readyState === 1) {
+      const admins = await User.find({ role: 'admin' }).select('_id');
+      for (const a of admins) {
+        await notifyUser({
+          userId: a._id,
+          title: reps.length > 0 ? 'Agent Forwarded Case to Uni Rep' : 'Agent Applied Externally to University',
+          message:
+            reps.length > 0
+              ? `Agent ${actorName} verified ${app.university} (${app.program}) and forwarded it to the University Representative.`
+              : `Agent ${actorName} verified & submitted ${app.university} (${app.program}) externally (No Uni Rep on Admify)${
+                  app.externalPortalRef ? ` • Ref: ${app.externalPortalRef}` : ''
+                }.`,
+          type: 'info',
+          link: '/admin/applications',
+          entityId: app._id || appId,
+        });
+      }
+    }
+  } else if (actorRole === 'agent' && mongoose.connection.readyState === 1) {
+    const admins = await User.find({ role: 'admin' }).select('_id');
+    for (const a of admins) {
+      await notifyUser({
+        userId: a._id,
+        title: 'Agent Updated Application Stage',
+        message: `Agent ${actorName} updated ${app.university} (${app.program}) to "${app.stage}".`,
+        type: 'info',
+        link: '/admin/applications',
         entityId: app._id || appId,
       });
     }

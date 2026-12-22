@@ -18,6 +18,8 @@ import {
   updateApplicationStageHelper,
   reviewApplicationDocumentHelper,
   aiVerifyApplicationDocumentsHelper,
+  attachOfferLetterHelper,
+  enrichApplicationsWithUniRepStatus,
 } from '../utils/applicationReviewHelper.js';
 import {
   resolveConversation,
@@ -716,11 +718,12 @@ export const getAgentApplications = async (req, res, next) => {
     }
 
     const seenMap = await getAgentSeenMap(req.user._id);
-    const enrichedApplications = applications.map((a) => {
+    const baseEnriched = applications.map((a) => {
       const item = a.toObject ? a.toObject() : { ...a };
       item.isSeenByAgent = isAgentDocSeen('application', a, seenMap);
       return item;
     });
+    const enrichedApplications = await enrichApplicationsWithUniRepStatus(baseEnriched);
 
     return res.status(200).json({
       success: true,
@@ -738,7 +741,7 @@ export const getAgentApplications = async (req, res, next) => {
 export const updateAgentApplication = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { stage, progress, notes, stepLabel } = req.body;
+    const { stage, progress, notes, stepLabel, externalPortalRef } = req.body;
     const agentIdStr = req.user._id.toString();
 
     const existing = mongoose.connection.readyState === 1
@@ -755,6 +758,7 @@ export const updateAgentApplication = async (req, res, next) => {
       progress,
       notes,
       stepLabel,
+      externalPortalRef,
       actorUser: req.user,
     });
 
@@ -765,14 +769,16 @@ export const updateAgentApplication = async (req, res, next) => {
       targetType: 'Application',
       targetId: id,
       targetName: `${result.app.university} - ${result.app.program}`,
-      newValue: { stage: result.app.stage, progress: result.app.progress },
+      newValue: { stage: result.app.stage, progress: result.app.progress, externalPortalRef },
       reason: notes || 'Agent updated application progress',
     });
+
+    const [enriched] = await enrichApplicationsWithUniRepStatus([result.app]);
 
     return res.status(200).json({
       success: true,
       message: 'Application progress updated successfully.',
-      data: { application: result.app },
+      data: { application: enriched || result.app },
     });
   } catch (error) {
     next(error);
@@ -848,6 +854,64 @@ export const aiVerifyAgentApplicationDocuments = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: 'AI document verification screening completed',
+      data: { application: updatedApp },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Upload and issue received university Offer Letter PDF/image on assigned case (Agent)
+// @route   POST /api/agent/applications/:id/offer-letter
+// @access  Private (Agent)
+export const uploadAgentOfferLetter = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const agentIdStr = req.user._id.toString();
+
+    const existing = mongoose.connection.readyState === 1
+      ? await Application.findOne({ _id: id, assignedAgent: req.user._id })
+      : await devStore.findApplicationById(id);
+
+    if (!existing || (mongoose.connection.readyState !== 1 && existing.assignedAgent?.toString() !== agentIdStr)) {
+      return res.status(404).json({ success: false, message: 'Application not found or unauthorized.' });
+    }
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please attach an Offer Letter file (PDF, JPG, PNG, or WEBP).',
+      });
+    }
+
+    const offerUrl = `/api/applications/documents/${req.file.filename}`;
+    const updatedApp = await attachOfferLetterHelper({
+      appId: id,
+      offerData: {
+        title: req.body?.title,
+        offerType: req.body?.offerType,
+        conditions: req.body?.conditions,
+        url: offerUrl,
+        originalName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+      },
+      actorUser: req.user,
+    });
+
+    await recordAgentAuditLog({
+      req,
+      action: 'ISSUED_OFFER_LETTER',
+      module: 'applications',
+      targetType: 'Application',
+      targetId: id,
+      targetName: `${existing.university} - ${existing.program}`,
+      newValue: { offerType: updatedApp.offerLetter?.offerType, title: updatedApp.offerLetter?.title },
+      reason: 'Agent uploaded received university offer letter',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Official Offer Letter issued to student!',
       data: { application: updatedApp },
     });
   } catch (error) {

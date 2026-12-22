@@ -311,6 +311,11 @@ function ApplicationTrackingPage() {
             <div className="flex flex-wrap items-center justify-between pt-4 border-t border-slate-800 text-xs">
               <span className="text-slate-400">
                 Application Ref ID: <code className="text-cyan-400 font-mono">{app._id || app.id}</code>
+                {app.externalPortalRef ? (
+                  <span className="ml-2 px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-mono text-[10px] font-bold">
+                    Uni Ref: {app.externalPortalRef}
+                  </span>
+                ) : null}
               </span>
 
               <div className="flex items-center gap-2">

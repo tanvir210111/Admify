@@ -7,6 +7,7 @@ import {
   updateAgentApplication,
   reviewAgentApplicationDocument,
   aiVerifyAgentApplicationDocuments,
+  uploadAgentOfferLetter,
   getAgentDocuments,
   getAgentSopLor,
   updateAgentSopLor,
@@ -32,6 +33,7 @@ import {
 } from '../controllers/agentController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { handleAttachmentUpload } from '../middleware/attachmentMiddleware.js';
+import { handleApplicationDocUpload } from '../middleware/applicationDocMiddleware.js';
 
 const router = express.Router();
 
@@ -85,6 +87,7 @@ router.get('/applications', getAgentApplications);
 router.put('/applications/:id', updateAgentApplication);
 router.put('/applications/:id/documents/:docId', reviewAgentApplicationDocument);
 router.post('/applications/:id/ai-verify', aiVerifyAgentApplicationDocuments);
+router.post('/applications/:id/offer-letter', handleApplicationDocUpload('file'), uploadAgentOfferLetter);
 
 // Documents
 router.get('/documents', getAgentDocuments);

@@ -27,6 +27,7 @@ import {
   reviewApplicationDocumentHelper,
   aiVerifyApplicationDocumentsHelper,
   attachOfferLetterHelper,
+  enrichApplicationsWithUniRepStatus,
 } from '../utils/applicationReviewHelper.js';
 import emailService from '../services/emailService.js';
 import { getActiveCreditsBreakdown } from './walletController.js';
@@ -2270,10 +2271,12 @@ export const getAdminApplications = async (req, res, next) => {
       }));
     }
 
+    const enrichedApplications = await enrichApplicationsWithUniRepStatus(applications);
+
     return res.status(200).json({
       success: true,
-      count: applications.length,
-      data: { applications },
+      count: enrichedApplications.length,
+      data: { applications: enrichedApplications },
     });
   } catch (error) {
     next(error);

@@ -22,6 +22,7 @@ import api from "../../services/api";
 import toast from "react-hot-toast";
 import { useAgentBadges } from "../../context/AgentBadgeContext";
 import ApplicationDocumentsReviewPanel from "../../components/applications/ApplicationDocumentsReviewPanel";
+import OfferLetterUploadPanel from "../../components/applications/OfferLetterUploadPanel";
 
 const fade = {
   hidden: { opacity: 0, y: 12 },
@@ -73,6 +74,8 @@ export default function AgentApplications() {
   const [newProgress, setNewProgress] = useState(0);
   const [newStepLabel, setNewStepLabel] = useState("");
   const [newNotes, setNewNotes] = useState("");
+  const [externalRefInput, setExternalRefInput] = useState("");
+  const [forwardingCase, setForwardingCase] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { sidebarCounts, getStatusCount, markEntityAsSeen } = useAgentBadges();
 
@@ -97,12 +100,50 @@ export default function AgentApplications() {
 
   const handleSelectApp = (app) => {
     setSelectedApp(app);
+    setExternalRefInput(app?.externalPortalRef || "");
     if (app && app.isSeenByAgent === false) {
       app.isSeenByAgent = true;
       markEntityAsSeen("application", app._id);
       setApplications((prev) =>
         prev.map((a) => (a._id === app._id ? { ...a, isSeenByAgent: true } : a))
       );
+    }
+  };
+
+  const handleForwardOrExternalApply = async (app) => {
+    if (!app?._id) return;
+    setForwardingCase(true);
+    try {
+      const isExternal = !app.hasLinkedUniRep;
+      const res = await api.put(`/api/agent/applications/${app._id}`, {
+        stage: "In Review",
+        progress: 65,
+        externalPortalRef: externalRefInput.trim(),
+        stepLabel: isExternal
+          ? `Submitted Externally to ${app.university}${externalRefInput.trim() ? ` (Ref: ${externalRefInput.trim()})` : ""}`
+          : "Counselor Verified & Forwarded to University Rep",
+        notes: isExternal
+          ? `Counselor applied externally on ${app.university} portal.${externalRefInput.trim() ? ` Portal Ref: ${externalRefInput.trim()}` : ""}`
+          : "Documents verified by Counselor & forwarded to University Representative.",
+      });
+      const updated = res?.data?.data?.application || res?.data?.application;
+      if (updated) {
+        setApplications((prev) =>
+          prev.map((a) => (a._id === updated._id ? { ...a, ...updated, user: a.user } : a))
+        );
+        setSelectedApp((prev) =>
+          prev && prev._id === updated._id ? { ...prev, ...updated, user: prev.user } : prev
+        );
+      }
+      toast.success(
+        isExternal
+          ? `Marked as applied externally to ${app.university} (Admin & Student notified)`
+          : "Verified & forwarded to University Representative!"
+      );
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err.message || "Failed to forward application.");
+    } finally {
+      setForwardingCase(false);
     }
   };
 
@@ -552,6 +593,95 @@ export default function AgentApplications() {
                 }}
               />
 
+              {/* University Submission Routing: UniRep Active vs External University Portal Apply */}
+              <div className="p-3.5 rounded-xl border border-cyan-500/25 bg-cyan-950/15 space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase text-cyan-300">
+                    {selectedApp.hasLinkedUniRep
+                      ? "Step 2: Forward to University Rep"
+                      : "Step 2: Apply on University Portal (No Uni Rep on Admify)"}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      selectedApp.hasLinkedUniRep
+                        ? "bg-purple-500/15 text-purple-300 border-purple-500/30"
+                        : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                    }`}
+                  >
+                    {selectedApp.hasLinkedUniRep ? "Uni Rep Active" : "No Uni Rep Linked"}
+                  </span>
+                </div>
+
+                {selectedApp.hasLinkedUniRep ? (
+                  <div className="space-y-2">
+                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                      This university has a verified representative on Admify. Once documents are verified, forward this application directly to their admission desk.
+                    </p>
+                    <button
+                      type="button"
+                      disabled={forwardingCase}
+                      onClick={() => handleForwardOrExternalApply(selectedApp)}
+                      className="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-all disabled:opacity-50"
+                    >
+                      {forwardingCase ? "Forwarding..." : "Verify & Forward to University Rep (In Review)"}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                      No University Representative account exists for <strong>{selectedApp.university}</strong>. After verifying the student&apos;s documents above, submit the application directly on the university&apos;s official portal and log the tracking reference here.
+                    </p>
+                    {selectedApp.universityWebsite && (
+                      <a
+                        href={selectedApp.universityWebsite}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-cyan-300 hover:underline"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Open Official Portal ({selectedApp.universityWebsite})</span>
+                      </a>
+                    )}
+                    {selectedApp.externalPortalRef && (
+                      <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 font-semibold">
+                        ✓ Applied Externally • Portal Ref: <span className="font-mono text-white">{selectedApp.externalPortalRef}</span>
+                      </div>
+                    )}
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        value={externalRefInput}
+                        onChange={(e) => setExternalRefInput(e.target.value)}
+                        placeholder="Official Portal Ref / App ID (e.g. TUM-2026-8841)"
+                        className="flex-1 bg-[#070B1E] border border-white/15 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+                      />
+                      <button
+                        type="button"
+                        disabled={forwardingCase}
+                        onClick={() => handleForwardOrExternalApply(selectedApp)}
+                        className="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#050B1F] font-extrabold text-xs transition-all shrink-0 disabled:opacity-50"
+                      >
+                        {forwardingCase ? "Saving..." : "Apply Externally & Mark In Review"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Offer Letter Upload (when University sends Offer via Email/External Portal) */}
+              <OfferLetterUploadPanel
+                application={selectedApp}
+                apiPrefix="/api/agent/applications"
+                onApplicationUpdated={(updatedApp) => {
+                  setApplications((prev) =>
+                    prev.map((a) => (a._id === updatedApp._id ? { ...a, ...updatedApp, user: a.user } : a))
+                  );
+                  setSelectedApp((prev) =>
+                    prev && prev._id === updatedApp._id ? { ...prev, ...updatedApp, user: prev.user } : prev
+                  );
+                }}
+              />
+
               {/* Internal Counselor Notes */}
               {selectedApp.notes && (
                 <div className="p-3 rounded-xl bg-violet-950/20 border border-violet-500/20">
@@ -612,11 +742,9 @@ export default function AgentApplications() {
                   >
                     <option value="Submitted">Submitted</option>
                     <option value="Documents Pending">Documents Pending</option>
-                    <option value="Under Review">Under Review</option>
-                    <option value="Interview Scheduled">Interview Scheduled</option>
+                    <option value="In Review">In Review</option>
+                    <option value="Waitlisted">Waitlisted</option>
                     <option value="Accepted">Accepted / Offer Received</option>
-                    <option value="Visa Process">Visa Process</option>
-                    <option value="Completed">Completed</option>
                     <option value="Rejected">Rejected</option>
                   </select>
                 </div>

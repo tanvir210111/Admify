@@ -456,6 +456,18 @@ export default function AdminApplications() {
                       <span className="text-slate-500 text-[10px] block">Assigned Counselor</span>
                       <span className="text-white font-semibold">{selectedApp.assignedAgent?.name || "Unassigned"}</span>
                     </div>
+                    <div>
+                      <span className="text-slate-500 text-[10px] block">Uni Rep Status</span>
+                      <span className={`font-semibold ${selectedApp.hasLinkedUniRep ? "text-purple-300" : "text-amber-300"}`}>
+                        {selectedApp.hasLinkedUniRep ? "Linked on Admify" : "No Uni Rep (External Apply)"}
+                      </span>
+                    </div>
+                    {selectedApp.externalPortalRef && (
+                      <div>
+                        <span className="text-slate-500 text-[10px] block">External Uni Portal Ref</span>
+                        <span className="font-mono text-cyan-300 font-bold">{selectedApp.externalPortalRef}</span>
+                      </div>
+                    )}
                   </div>
                   {selectedApp.applicationType !== "agency" && (
                     <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200">
