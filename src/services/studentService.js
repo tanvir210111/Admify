@@ -278,10 +278,13 @@ export const studentService = {
 
     const localApps = getLocal(STORAGE_KEYS.DIRECT_APPS, []);
 
-    // Merge and deduplicate by ID or university+program
+    // Merge and deduplicate: MongoDB remoteApps is always authoritative over local fallback
     const combinedMap = new Map();
-    remoteApps.forEach((app) => combinedMap.set(app._id || `${app.university}-${app.program}`, app));
     localApps.forEach((app) => combinedMap.set(app._id || app.id || `${app.university}-${app.program}`, app));
+    remoteApps.forEach((app) => combinedMap.set(app._id || `${app.university}-${app.program}`, app));
+    if (remoteApps.length > 0) {
+      setLocal(STORAGE_KEYS.DIRECT_APPS, remoteApps);
+    }
 
     return Array.from(combinedMap.values());
   },
@@ -490,17 +493,38 @@ export const studentService = {
   async reuploadDirectApplicationDocument(applicationId, docId, file, { label = '', type = 'Supporting Document' } = {}) {
     const uploaded = await this.uploadDirectApplicationDocument(file, { label, type });
     const res = await api.put(`/api/applications/${applicationId}/documents/${docId}`, uploaded);
-    return res?.data?.application || null;
+    const updatedApp = res?.data?.application || null;
+    if (updatedApp) {
+      const current = getLocal(STORAGE_KEYS.DIRECT_APPS, []);
+      if (current.length > 0) {
+        setLocal(STORAGE_KEYS.DIRECT_APPS, current.map((a) => ((a._id || a.id) === updatedApp._id ? updatedApp : a)));
+      }
+    }
+    return updatedApp;
   },
 
   async respondToOffer(applicationId, decision, note = '') {
     const res = await api.post(`/api/applications/${applicationId}/offer-response`, { decision, note });
-    return res?.data?.application || null;
+    const updatedApp = res?.data?.application || null;
+    if (updatedApp) {
+      const current = getLocal(STORAGE_KEYS.DIRECT_APPS, []);
+      if (current.length > 0) {
+        setLocal(STORAGE_KEYS.DIRECT_APPS, current.map((a) => ((a._id || a.id) === updatedApp._id ? updatedApp : a)));
+      }
+    }
+    return updatedApp;
   },
 
   async updateVisaChecklistItem(applicationId, itemKey, payload = {}) {
     const res = await api.put(`/api/applications/${applicationId}/visa-checklist/${itemKey}`, payload);
-    return res?.data?.application || null;
+    const updatedApp = res?.data?.application || null;
+    if (updatedApp) {
+      const current = getLocal(STORAGE_KEYS.DIRECT_APPS, []);
+      if (current.length > 0) {
+        setLocal(STORAGE_KEYS.DIRECT_APPS, current.map((a) => ((a._id || a.id) === updatedApp._id ? updatedApp : a)));
+      }
+    }
+    return updatedApp;
   },
 
   async submitDirectApplication(applicationData) {
@@ -543,16 +567,20 @@ export const studentService = {
       feeReceipt: feeClearance?.receiptNumber || null,
       feePaymentOrderId: feeClearance?.paymentOrderId || feeClearance?.orderId || '',
       documents: docs,
+      deductCredits: Boolean(applicationData.deductCredits),
+      creditServiceCode: feeInfo.isZeroFee ? 'UNIVERSITY_APPLICATION_FREE' : 'UNIVERSITY_APPLICATION_PAID',
     };
 
     let createdApp = null;
     const res = await api.post('/api/applications', payload);
     createdApp = res?.data?.application || null;
+    const balanceAfter = res?.data?.balanceAfter;
 
     const newApp = {
       ...(createdApp || {}),
       _id: createdApp?._id || `dir-${Date.now()}`,
       id: createdApp?._id || `dir-${Date.now()}`,
+      balanceAfter,
       university: createdApp?.university || applicationData.university,
       country: createdApp?.country || payload.country,
       program: createdApp?.program || applicationData.program,

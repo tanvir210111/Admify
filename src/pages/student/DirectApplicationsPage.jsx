@@ -161,6 +161,7 @@ function DirectApplicationsPage() {
 
   const [feeMode, setFeeMode] = useState(initialMode); // "zero" (20 CR, $0 uni fee only) | "paid" (40 CR + official fee)
   const [countryFilter, setCountryFilter] = useState("ALL");
+  const [uniSearch, setUniSearch] = useState("");
 
   const handleItemView = (appItem) => {
     if (appItem && appItem.isSeenByStudent === false) {
@@ -203,8 +204,8 @@ function DirectApplicationsPage() {
   const fileInputRefs = useRef({});
 
   // Fee clearance & Assigned Agent states
-  const [feeInfo, setFeeInfo] = useState(() => studentService.getUniversityAppFee(prefillUni || "Coventry University"));
-  const [feeClearance, setFeeClearance] = useState(() => studentService.getFeeClearance(prefillUni || "Coventry University"));
+  const [feeInfo, setFeeInfo] = useState(() => studentService.getUniversityAppFee(initialUniName));
+  const [feeClearance, setFeeClearance] = useState(() => studentService.getFeeClearance(initialUniName));
   const [requestingAgent, setRequestingAgent] = useState(false);
   const [trxInput, setTrxInput] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("bKash Merchant");
@@ -309,13 +310,18 @@ function DirectApplicationsPage() {
 
   const activeModeUniversities = useMemo(() => {
     const pool = feeMode === "zero" ? ZERO_FEE_UNIVERSITIES : PAID_FEE_UNIVERSITIES;
-    if (countryFilter === "ALL") return pool;
-    return pool.filter((u) => u.country === countryFilter);
-  }, [feeMode, countryFilter]);
+    const byCountry = countryFilter === "ALL" ? pool : pool.filter((u) => u.country === countryFilter);
+    const q = uniSearch.trim().toLowerCase();
+    if (!q) return byCountry;
+    return byCountry.filter(
+      (u) => u.name.toLowerCase().includes(q) || (u.country || "").toLowerCase().includes(q)
+    );
+  }, [feeMode, countryFilter, uniSearch]);
 
   const handleSwitchFeeMode = (nextMode) => {
     setFeeMode(nextMode);
     setCountryFilter("ALL");
+    setUniSearch("");
     if (nextMode === "zero") {
       const isCurrentZero = ZERO_FEE_UNIVERSITIES.some(
         (u) => u.name.toLowerCase() === (university || "").toLowerCase()
@@ -427,8 +433,17 @@ function DirectApplicationsPage() {
     setDocumentFields((prev) => prev.filter((f) => f.id !== fieldId));
   };
 
-  const handleOpenModal = () => {
-    const credits = user?.walletCredits ?? 0;
+  const handleOpenModal = async () => {
+    let credits = user?.walletCredits ?? 0;
+    try {
+      const wRes = await api.get("/api/wallet");
+      if (wRes?.data?.availableCredits !== undefined) {
+        credits = wRes.data.availableCredits;
+        if (updateUser) updateUser({ walletCredits: credits });
+      }
+    } catch {
+      // fall back to cached user balance
+    }
     if (credits < 20) {
       toast(
         (t) => (
@@ -578,6 +593,18 @@ function DirectApplicationsPage() {
       return;
     }
 
+    const alreadySubmitted = applications.some(
+      (a) =>
+        a.university?.toLowerCase().trim() === university.toLowerCase().trim() &&
+        a.program?.toLowerCase().trim() === program.toLowerCase().trim() &&
+        (a.intake || "").toLowerCase().trim() === intake.toLowerCase().trim() &&
+        a.stage !== "Rejected"
+    );
+    if (alreadySubmitted) {
+      toast.error(`You already have an active application to ${university} for ${program} (${intake}).`);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const created = await studentService.submitDirectApplication({
@@ -587,16 +614,12 @@ function DirectApplicationsPage() {
         intake,
         statement,
         documents: uploadedDocuments,
+        deductCredits: true,
         logo: "🎓",
       });
 
-      // Deduct credits atomically via API
-      const deductRes = await api.post("/api/wallet/deduct", {
-        serviceCode: feeInfo.isZeroFee ? "UNIVERSITY_APPLICATION_FREE" : "UNIVERSITY_APPLICATION_PAID",
-        referenceId: created.id || created._id || `APP-${Date.now()}`,
-      });
-      if (updateUser && deductRes?.data?.balanceAfter !== undefined) {
-        updateUser({ walletCredits: deductRes.data.balanceAfter });
+      if (updateUser && created?.balanceAfter !== undefined) {
+        updateUser({ walletCredits: created.balanceAfter });
       }
 
       setApplications((prev) => [created, ...prev]);
@@ -731,11 +754,6 @@ function DirectApplicationsPage() {
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
                             Direct App
                           </span>
-                        {app.isFreeApplication && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-                            Free Tier Submission
-                          </span>
-                        )}
                         {app.applicationFeeStatus && (
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">
                             {app.applicationFeeStatus}
@@ -948,6 +966,31 @@ function DirectApplicationsPage() {
                   </span>
                 </div>
 
+                {/* Quick University Search + Country Filter + Strictly Filtered Select */}
+                <input
+                  type="text"
+                  value={uniSearch}
+                  onChange={(e) => {
+                    const q = e.target.value;
+                    setUniSearch(q);
+                    const pool = feeMode === "zero" ? ZERO_FEE_UNIVERSITIES : PAID_FEE_UNIVERSITIES;
+                    const byCountry = countryFilter === "ALL" ? pool : pool.filter((u) => u.country === countryFilter);
+                    const cleanQ = q.trim().toLowerCase();
+                    const matches = cleanQ
+                      ? byCountry.filter((u) => u.name.toLowerCase().includes(cleanQ) || (u.country || "").toLowerCase().includes(cleanQ))
+                      : byCountry;
+                    if (matches.length > 0 && !matches.some((u) => u.name === university)) {
+                      setUniversity(matches[0].name);
+                    }
+                  }}
+                  placeholder={
+                    feeMode === "zero"
+                      ? `Search among ${ZERO_FEE_UNIVERSITIES.length} zero-fee universities or countries...`
+                      : `Search among ${PAID_FEE_UNIVERSITIES.length} paid universities...`
+                  }
+                  className="w-full bg-[#0B1228] border border-slate-700/60 rounded-xl py-2.5 px-3.5 text-white placeholder:text-slate-500 font-medium focus:outline-none focus:border-cyan-500"
+                />
+
                 {/* Country Filter + Strictly Filtered University Select */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div className="relative">
@@ -1056,7 +1099,7 @@ function DirectApplicationsPage() {
                         <span>University Application Fee Required: {feeInfo.feeDisplay}</span>
                       </div>
                       <p className="text-[11px] text-slate-300 leading-relaxed">
-                        Admify direct service is free for your 1 Free Application. However, <strong>{university}</strong> requires an official institutional fee of <strong className="text-white">{feeInfo.feeDisplay}</strong>.
+                        Admify platform service costs <strong className="text-cyan-300">40 CR</strong> for paid institutions, plus <strong>{university}</strong> requires an official institutional fee of <strong className="text-white">{feeInfo.feeDisplay}</strong>.
                       </p>
                     </div>
                     <span className="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">

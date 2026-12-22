@@ -9,7 +9,10 @@ import AgencySeenItem from '../models/AgencySeenItem.js';
 import UniRepSeenItem from '../models/UniRepSeenItem.js';
 import University from '../models/University.js';
 import PaymentOrder from '../models/PaymentOrder.js';
+import CreditTransaction from '../models/CreditTransaction.js';
 import devStore from '../utils/devStore.js';
+import { getActiveCreditsBreakdown } from './walletController.js';
+import { CREDIT_COSTS } from '../utils/creditConstants.js';
 import { APPLICATION_DOCS_DIR } from '../middleware/applicationDocMiddleware.js';
 import {
   buildApplicationStepsForStage,
@@ -359,6 +362,8 @@ export const createApplication = async (req, res, next) => {
       feeReceipt = '',
       feePaymentOrderId = '',
       documents = [],
+      deductCredits = false,
+      creditServiceCode = '',
     } = req.body;
 
     if (!university || !program) {
@@ -395,8 +400,78 @@ export const createApplication = async (req, res, next) => {
       });
     }
 
+    let creditService = null;
+    let balanceAfter = undefined;
+    const shouldDeduct = Boolean(deductCredits && applicationType === 'direct');
+    if (shouldDeduct) {
+      const code = creditServiceCode || (isFreeApplication ? 'UNIVERSITY_APPLICATION_FREE' : 'UNIVERSITY_APPLICATION_FREE');
+      creditService = CREDIT_COSTS[code];
+      if (!creditService) {
+        return res.status(400).json({ success: false, message: 'Invalid application credit service code.' });
+      }
+    }
+
     let application;
     if (mongoose.connection.readyState === 1) {
+      const existingDuplicate = await Application.findOne({
+        user: req.user._id,
+        university: new RegExp(`^${String(university).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+        program: new RegExp(`^${String(program).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+        intake: String(intake || '').trim(),
+        stage: { $ne: 'Rejected' },
+      });
+      if (existingDuplicate) {
+        return res.status(409).json({
+          success: false,
+          message: `You already have an active application to ${university} for ${program}.`,
+        });
+      }
+
+      if (shouldDeduct && creditService) {
+        const userDoc = await User.findById(req.user._id);
+        if (!userDoc) {
+          return res.status(404).json({ success: false, message: 'User not found' });
+        }
+        const breakdown = getActiveCreditsBreakdown(userDoc);
+        if (breakdown.availableCredits < creditService.credits) {
+          return res.status(400).json({
+            success: false,
+            message: `Insufficient Credits! Requires ${creditService.credits} CR (Available: ${breakdown.availableCredits} CR).`,
+            requiredCredits: creditService.credits,
+            availableCredits: breakdown.availableCredits,
+          });
+        }
+
+        const balanceBefore = breakdown.availableCredits;
+        let rem = creditService.credits;
+        if (breakdown.freeCredits > 0) {
+          const fromFree = Math.min(breakdown.freeCredits, rem);
+          userDoc.freeCredits = Math.max(0, (userDoc.freeCredits ?? 0) - fromFree);
+          rem -= fromFree;
+        }
+        if (rem > 0) {
+          userDoc.paidCredits = Math.max(0, (userDoc.paidCredits ?? 0) - rem);
+        }
+        userDoc.totalUsedCredits = (userDoc.totalUsedCredits ?? 0) + creditService.credits;
+        const afterBreakdown = getActiveCreditsBreakdown(userDoc);
+        userDoc.walletCredits = afterBreakdown.availableCredits;
+        balanceAfter = afterBreakdown.availableCredits;
+        await userDoc.save();
+
+        await CreditTransaction.create({
+          transactionId: `CTX-APP-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
+          user: userDoc._id,
+          type: 'USAGE',
+          credits: -creditService.credits,
+          balanceBefore,
+          balanceAfter,
+          referenceType: creditService.code,
+          referenceId: `${university} - ${program}`,
+          desc: `${creditService.name} (${creditService.credits} CR)`,
+          status: 'COMPLETED',
+        });
+      }
+
       application = await Application.create({
         user: req.user._id,
         university,
@@ -609,7 +684,10 @@ export const createApplication = async (req, res, next) => {
     return res.status(201).json({
       success: true,
       message: 'Application submitted successfully',
-      data: { application },
+      data: {
+        application,
+        ...(balanceAfter !== undefined ? { balanceAfter } : {}),
+      },
     });
   } catch (error) {
     next(error);
