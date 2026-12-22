@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useStudentBadges } from "../../context/StudentBadgeContext";
 import { api, getApiUrl } from "../../lib/api";
 import { studentService } from "../../services/studentService";
+import { PAYMENT_CHANNELS } from "../../utils/paymentChannels";
 import { universityDatabase } from "../../data/universityDetails";
 import StudentApplicationDocsBar from "../../components/applications/StudentApplicationDocsBar";
 import StudentOfferVisaPanel from "../../components/applications/StudentOfferVisaPanel";
@@ -1161,55 +1162,99 @@ function DirectApplicationsPage() {
                         </span>
                       </div>
 
+                      {/* Visual 3-Step Fee Clearance Progress */}
+                      <div className="grid grid-cols-3 gap-2 text-[10px] font-bold">
+                        <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-center">
+                          1. Agent Assigned ✓
+                        </div>
+                        <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 text-center">
+                          2. Transfer &amp; TrxID
+                        </div>
+                        <div className="p-2 rounded-xl bg-[#0B1228] border border-slate-800 text-slate-500 text-center">
+                          3. Admin Approval
+                        </div>
+                      </div>
+
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                        <div className="p-2 rounded-lg bg-[#0B1228] border border-slate-800">
-                          <span className="text-slate-400 block text-[10px] font-bold uppercase">Fee Amount:</span>
-                          <span className="font-extrabold text-white">{feeInfo.feeDisplay}</span>
+                        <div className="p-2.5 rounded-xl bg-[#0B1228] border border-slate-800 flex items-center justify-between gap-2">
+                          <div>
+                            <span className="text-slate-400 block text-[10px] font-bold uppercase">Payable Fee:</span>
+                            <span className="font-extrabold text-emerald-400">{feeInfo.feeDisplay}</span>
+                          </div>
+                          <span className="text-[10px] font-mono text-slate-400">Official</span>
                         </div>
-                        <div className="p-2 rounded-lg bg-[#0B1228] border border-slate-800">
-                          <span className="text-slate-400 block text-[10px] font-bold uppercase">Deposit Reference ID:</span>
-                          <span className="font-mono font-bold text-cyan-300">{feeClearance.assignedAgent?.depositRef}</span>
+                        <div className="p-2.5 rounded-xl bg-[#0B1228] border border-slate-800 flex items-center justify-between gap-2">
+                          <div>
+                            <span className="text-slate-400 block text-[10px] font-bold uppercase">Deposit Reference:</span>
+                            <span className="font-mono font-bold text-cyan-300">{feeClearance.assignedAgent?.depositRef}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(feeClearance.assignedAgent?.depositRef || "");
+                              toast.success("Reference copied!");
+                            }}
+                            className="px-2 py-1 rounded bg-white/10 hover:bg-white/15 text-[10px] text-white font-bold"
+                          >
+                            Copy
+                          </button>
                         </div>
-                        <div className="p-2 rounded-lg bg-[#0B1228] border border-slate-800">
-                          <span className="text-slate-400 block text-[10px] font-bold uppercase">bKash Merchant:</span>
-                          <span className="font-bold text-slate-200">{feeClearance.assignedAgent?.bkashMerchant}</span>
-                        </div>
-                        <div className="p-2 rounded-lg bg-[#0B1228] border border-slate-800">
-                          <span className="text-slate-400 block text-[10px] font-bold uppercase">Agent Contact:</span>
-                          <span className="font-bold text-slate-200">{feeClearance.assignedAgent?.phone}</span>
+                      </div>
+
+                      {/* Branded Method Selector */}
+                      <div className="space-y-2 pt-1">
+                        <label className="block text-[11px] font-bold text-slate-300">
+                          Choose Payment Method &amp; Copy Account:
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {PAYMENT_CHANNELS.map((ch) => {
+                            const selected = paymentMethod === ch.altId || paymentMethod === ch.id;
+                            return (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                onClick={() => setPaymentMethod(ch.altId || ch.id)}
+                                className={`p-2 rounded-xl border text-left transition-all ${
+                                  selected
+                                    ? ch.activeRingClass
+                                    : "bg-[#0B1228] border-slate-800 hover:border-slate-600"
+                                }`}
+                              >
+                                <span
+                                  className="text-[11px] font-black block"
+                                  style={{ color: selected ? "#fff" : ch.accentHex }}
+                                >
+                                  {ch.name}
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-300 block truncate">
+                                  {ch.accountNumber}
+                                </span>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
 
                       {/* Deposit Verification Form */}
                       <div className="pt-2 border-t border-slate-800 space-y-2">
                         <label className="block text-[11px] font-bold text-slate-300">
-                          Enter Deposit TrxID / Reference (Confirmed with Agent):
+                          Enter Deposit TrxID / Reference ({paymentMethod}):
                         </label>
-                        <div className="flex gap-2">
-                          <select
-                            value={paymentMethod}
-                            onChange={(e) => setPaymentMethod(e.target.value)}
-                            className="bg-[#0B1228] border border-slate-700/60 rounded-xl px-2.5 text-xs text-white"
-                          >
-                            <option value="bKash Merchant">bKash</option>
-                            <option value="Nagad">Nagad</option>
-                            <option value="Bank Deposit">Bank Transfer</option>
-                            <option value="Card">Visa/Mastercard</option>
-                          </select>
+                        <div className="flex flex-col sm:flex-row gap-2">
                           <input
                             type="text"
                             value={trxInput}
                             onChange={(e) => setTrxInput(e.target.value)}
                             placeholder="e.g. BKASH99281X"
-                            className="flex-1 bg-[#0B1228] border border-slate-700/60 rounded-xl py-2 px-3 text-white focus:outline-none focus:border-cyan-500 font-mono"
+                            className="flex-1 bg-[#0B1228] border border-slate-700/60 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-cyan-500 font-mono"
                           />
                           <button
                             type="button"
                             onClick={handleConfirmDeposit}
                             disabled={confirmingDeposit}
-                            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-md shrink-0"
+                            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-extrabold text-xs transition-all shadow-md shrink-0"
                           >
-                            {confirmingDeposit ? "Verifying..." : "Confirm Deposit"}
+                            {confirmingDeposit ? "Submitting..." : "Submit Deposit Proof"}
                           </button>
                         </div>
                       </div>

@@ -17,7 +17,8 @@ import {
   X
 } from "lucide-react";
 import { formatBDT } from "../../utils/creditConstants";
-import { api } from "../../lib/api";
+import { getPaymentChannelStyle } from "../../utils/paymentChannels";
+import { api, getApiUrl } from "../../lib/api";
 import { triggerAdminBadgeRefresh, useAdminBadges } from "../../context/AdminBadgeContext";
 
 const fade = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
@@ -32,6 +33,7 @@ export default function AdminPayments() {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [previewImage, setPreviewImage] = useState(null);
+  const [approveModalOrder, setApproveModalOrder] = useState(null);
   const [rejectModalOrder, setRejectModalOrder] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
 
@@ -60,17 +62,12 @@ export default function AdminPayments() {
     fetchPayments();
   }, [statusFilter]);
 
-  const handleApprove = async (order) => {
-    const orderId = typeof order === "string" ? order : order._id;
+  const confirmApproveOrder = async () => {
+    const order = approveModalOrder;
+    if (!order) return;
+    const orderId = order._id;
     const isAppFee =
-      typeof order === "object" &&
-      (order.orderType === "UNIVERSITY_APP_FEE" || order.packageId === "university_app_fee");
-    const confirmMsg = isAppFee
-      ? `Approve University Application Fee (${order.orderId}) for ${order.universityName || "this university"}? This will unlock university application submission for the student immediately.`
-      : "Approve this payment order? Purchased credits will be allocated immediately and any existing Free Welcome Credits for this student will be forfeited.";
-    if (!window.confirm(confirmMsg)) {
-      return;
-    }
+      order.orderType === "UNIVERSITY_APP_FEE" || order.packageId === "university_app_fee";
     setActionLoading(orderId);
     setErrorMsg("");
     setSuccessMsg("");
@@ -82,6 +79,7 @@ export default function AdminPayments() {
             ? `University application fee approved! Receipt ${data.data?.receiptNumber || ""} issued — student can now submit their application.`
             : `Payment order approved successfully! ${data.data?.creditsAdded || ""} Credits deposited.`
         );
+        setApproveModalOrder(null);
         fetchPayments();
         triggerAdminBadgeRefresh();
       } else {
@@ -133,6 +131,9 @@ export default function AdminPayments() {
   });
 
   const pendingCount = payments.filter(p => p.status === "PENDING_VERIFICATION").length;
+  const pendingBdtVolume = payments
+    .filter(p => p.status === "PENDING_VERIFICATION")
+    .reduce((sum, p) => sum + (p.finalAmount || 0), 0);
   const approvedCount = payments.filter(p => p.status === "APPROVED").length;
   const totalBdtRevenue = payments
     .filter(p => p.status === "APPROVED")
@@ -169,37 +170,50 @@ export default function AdminPayments() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl border border-slate-800 bg-[#0B1228]">
-          <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Pending Verification</p>
-          <div className="flex items-center justify-between mt-2">
+        <div className="p-5 rounded-3xl border border-amber-500/30 bg-gradient-to-br from-[#0B1228] to-[#131730] shadow-lg">
+          <div className="flex items-center justify-between">
+            <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Pending Verification</p>
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex items-baseline justify-between mt-3">
             <h3 className="text-3xl font-black text-amber-400">{pendingCount}</h3>
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
-              Needs Review
-            </span>
+            <span className="text-xs font-bold text-amber-200">{formatBDT(pendingBdtVolume)} queued</span>
           </div>
-          <p className="text-slate-500 text-xs mt-2">Average SLA: 1-2 hours review</p>
+          <p className="text-slate-500 text-xs mt-2">Review TrxID &amp; proof before approval</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-slate-800 bg-[#0B1228]">
-          <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Approved Orders</p>
-          <div className="flex items-center justify-between mt-2">
+        <div className="p-5 rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-[#0B1228] to-[#0B1E28] shadow-lg">
+          <div className="flex items-center justify-between">
+            <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Approved Orders</p>
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex items-baseline justify-between mt-3">
             <h3 className="text-3xl font-black text-emerald-400">{approvedCount}</h3>
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-              Completed
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Verified
             </span>
           </div>
-          <p className="text-slate-500 text-xs mt-2">Credits allocated server-side</p>
+          <p className="text-slate-500 text-xs mt-2">Credits &amp; fee clearances unlocked server-side</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-slate-800 bg-[#0B1228]">
-          <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Approved Platform Revenue</p>
-          <div className="flex items-center justify-between mt-2">
+        <div className="p-5 rounded-3xl border border-purple-500/30 bg-gradient-to-br from-[#0B1228] to-[#160F2E] shadow-lg">
+          <div className="flex items-center justify-between">
+            <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Verified Volume</p>
+            <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+              <Coins className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex items-baseline justify-between mt-3">
             <h3 className="text-3xl font-black text-white">{formatBDT(totalBdtRevenue)}</h3>
-            <span className="text-xs text-purple-400 font-bold bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">
+            <span className="text-xs text-purple-300 font-bold bg-purple-500/15 px-2 py-0.5 rounded-md border border-purple-500/30">
               BDT Total
             </span>
           </div>
-          <p className="text-slate-500 text-xs mt-2">100% in BDT • 0 USD</p>
+          <p className="text-slate-500 text-xs mt-2">100% BDT Ledger • Duplicate TrxID Guard Active</p>
         </div>
       </div>
 
@@ -354,9 +368,14 @@ export default function AdminPayments() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-800">
-                          {order.paymentMethod?.replace("_", " ")}
-                        </span>
+                        {(() => {
+                          const ch = getPaymentChannelStyle(order.paymentMethod);
+                          return (
+                            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${ch.badgeClass}`}>
+                              {order.paymentMethod?.replace("_", " ")}
+                            </span>
+                          );
+                        })()}
                       </td>
 
                       <td className="px-4 py-3.5">
@@ -402,10 +421,10 @@ export default function AdminPayments() {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleApprove(order);
+                                setApproveModalOrder(order);
                               }}
                               disabled={actionLoading === order._id}
-                              className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs inline-flex items-center gap-1 transition-all"
+                              className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 disabled:opacity-50 text-white font-bold text-xs inline-flex items-center gap-1 transition-all shadow-sm"
                               title={order.orderType === "UNIVERSITY_APP_FEE" ? "Approve University Fee & Unlock Application" : "Approve & Allocate Credits"}
                             >
                               <Check className="w-3.5 h-3.5" /> Approve
@@ -450,9 +469,85 @@ export default function AdminPayments() {
                 </button>
               </div>
               <div className="max-h-[70vh] overflow-y-auto flex items-center justify-center bg-black/40 rounded-xl p-2">
-                <img src={previewImage} alt="Payment Proof" className="max-w-full rounded object-contain" />
+                <img src={getApiUrl(previewImage)} alt="Payment Proof" className="max-w-full rounded object-contain" />
               </div>
             </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Branded Approval Confirmation Modal */}
+      <AnimatePresence>
+        {approveModalOrder && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative max-w-md w-full bg-[#0B1228] border border-emerald-500/35 rounded-3xl p-6 space-y-4 shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-extrabold text-white">Confirm Payment Approval</h3>
+                    <p className="text-[11px] font-mono text-emerald-300">{approveModalOrder.orderId}</p>
+                  </div>
+                </div>
+                <button onClick={() => setApproveModalOrder(null)} className="text-slate-400 hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#07142D] border border-slate-800 space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Student:</span>
+                  <span className="font-bold text-white">{approveModalOrder.user?.name || "Student"}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Purpose:</span>
+                  <span className="font-bold text-cyan-300">
+                    {approveModalOrder.orderType === "UNIVERSITY_APP_FEE"
+                      ? `Uni Fee: ${approveModalOrder.universityName}`
+                      : `${approveModalOrder.packageName} (+${approveModalOrder.credits} CR)`}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Method &amp; TrxID:</span>
+                  <span className="font-mono text-white">
+                    {approveModalOrder.paymentMethod} • {approveModalOrder.transactionId}
+                  </span>
+                </div>
+                <div className="flex justify-between pt-2 border-t border-slate-800 text-sm font-black">
+                  <span className="text-slate-300">Verified Amount:</span>
+                  <span className="text-emerald-400">{formatBDT(approveModalOrder.finalAmount)}</span>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-400">
+                {approveModalOrder.orderType === "UNIVERSITY_APP_FEE"
+                  ? "Approving issues an official receipt and immediately unlocks direct university submission."
+                  : "Approving deposits paid credits immediately and settles welcome gift status."}
+              </p>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  onClick={() => setApproveModalOrder(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmApproveOrder}
+                  disabled={actionLoading === approveModalOrder._id}
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 text-xs font-extrabold disabled:opacity-50"
+                >
+                  {actionLoading === approveModalOrder._id ? "Approving..." : "Confirm & Approve"}
+                </button>
+              </div>
+            </motion.div>
           </div>
         )}
       </AnimatePresence>
