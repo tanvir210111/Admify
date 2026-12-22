@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { studentService } from "../../services/studentService";
 import { useStudentBadges } from "../../context/StudentBadgeContext";
 import StudentApplicationDocsBar from "../../components/applications/StudentApplicationDocsBar";
+import StudentOfferVisaPanel from "../../components/applications/StudentOfferVisaPanel";
 import {
   FileCheck2,
   Clock,
@@ -288,6 +289,16 @@ function ApplicationTrackingPage() {
 
             {/* Attached Documents Status & Re-upload Controls */}
             <StudentApplicationDocsBar
+              application={app}
+              onApplicationUpdated={(updatedApp) =>
+                setApplications((prev) =>
+                  prev.map((a) => ((a._id || a.id) === updatedApp._id ? { ...a, ...updatedApp } : a))
+                )
+              }
+            />
+
+            {/* Offer Letter Download, Acceptance & Visa Pre-Departure Checklist */}
+            <StudentOfferVisaPanel
               application={app}
               onApplicationUpdated={(updatedApp) =>
                 setApplications((prev) =>

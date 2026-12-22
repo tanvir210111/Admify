@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { api } from "../../lib/api";
 import { triggerAdminBadgeRefresh, useAdminBadges } from "../../context/AdminBadgeContext";
 import ApplicationDocumentsReviewPanel from "../../components/applications/ApplicationDocumentsReviewPanel";
+import OfferLetterUploadPanel from "../../components/applications/OfferLetterUploadPanel";
 
 const STAGES = ["Submitted", "Documents Pending", "In Review", "Accepted", "Rejected", "Waitlisted"];
 
@@ -466,6 +467,13 @@ export default function AdminApplications() {
 
                 {/* Uploaded Documents & Gemini AI Screening */}
                 <ApplicationDocumentsReviewPanel
+                  application={selectedApp}
+                  apiPrefix="/api/admin/applications"
+                  onApplicationUpdated={syncUpdatedApplication}
+                />
+
+                {/* Official Offer Letter Upload & Issue */}
+                <OfferLetterUploadPanel
                   application={selectedApp}
                   apiPrefix="/api/admin/applications"
                   onApplicationUpdated={syncUpdatedApplication}

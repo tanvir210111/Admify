@@ -23,6 +23,7 @@ import {
   updateUniRepApplicationStatus,
   reviewUniRepApplicationDocument,
   aiVerifyUniRepApplicationDocuments,
+  uploadUniRepOfferLetter,
   getUniRepMessages,
   sendUniRepMessage,
   getUniRepAnnouncements,
@@ -51,6 +52,7 @@ import {
 } from '../controllers/universityRepController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { handleAttachmentUpload } from '../middleware/attachmentMiddleware.js';
+import { handleApplicationDocUpload } from '../middleware/applicationDocMiddleware.js';
 
 const router = express.Router();
 
@@ -140,6 +142,7 @@ router.get('/applications/:id', getUniRepApplicationById);
 router.put('/applications/:id/status', updateUniRepApplicationStatus);
 router.put('/applications/:id/documents/:docId', reviewUniRepApplicationDocument);
 router.post('/applications/:id/ai-verify', aiVerifyUniRepApplicationDocuments);
+router.post('/applications/:id/offer-letter', handleApplicationDocUpload('file'), uploadUniRepOfferLetter);
 router.get('/documents', getUniRepDocuments);
 
 // Messages

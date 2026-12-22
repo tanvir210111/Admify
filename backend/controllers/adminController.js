@@ -26,6 +26,7 @@ import {
   updateApplicationStageHelper,
   reviewApplicationDocumentHelper,
   aiVerifyApplicationDocumentsHelper,
+  attachOfferLetterHelper,
 } from '../utils/applicationReviewHelper.js';
 import emailService from '../services/emailService.js';
 import { getActiveCreditsBreakdown } from './walletController.js';
@@ -2383,6 +2384,59 @@ export const aiVerifyAdminApplicationDocuments = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: 'AI document verification screening completed',
+      data: { application: app },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Upload and issue official Offer Letter PDF/image (Admin)
+// @route   POST /api/admin/applications/:id/offer-letter
+// @access  Private (Admin)
+export const uploadAdminOfferLetter = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please attach an Offer Letter file (PDF, JPG, PNG, or WEBP).',
+      });
+    }
+
+    const offerUrl = `/api/applications/documents/${req.file.filename}`;
+    const app = await attachOfferLetterHelper({
+      appId: id,
+      offerData: {
+        title: req.body?.title,
+        offerType: req.body?.offerType,
+        conditions: req.body?.conditions,
+        url: offerUrl,
+        originalName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+      },
+      actorUser: req.user,
+    });
+
+    if (!app) {
+      return res.status(404).json({ success: false, message: 'Application not found' });
+    }
+
+    await recordAuditLog({
+      req,
+      action: 'ISSUED_OFFER_LETTER',
+      module: 'applications',
+      targetType: 'Application',
+      targetId: id,
+      targetName: `${app.university} - ${app.program}`,
+      newValue: { offerType: app.offerLetter?.offerType, title: app.offerLetter?.title },
+      reason: 'Admin issued admission offer letter',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Offer letter issued and student notified!',
       data: { application: app },
     });
   } catch (error) {

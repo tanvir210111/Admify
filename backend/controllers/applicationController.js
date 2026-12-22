@@ -11,7 +11,11 @@ import University from '../models/University.js';
 import PaymentOrder from '../models/PaymentOrder.js';
 import devStore from '../utils/devStore.js';
 import { APPLICATION_DOCS_DIR } from '../middleware/applicationDocMiddleware.js';
-import { buildApplicationStepsForStage } from '../utils/applicationReviewHelper.js';
+import {
+  buildApplicationStepsForStage,
+  respondToOfferHelper,
+  updateVisaChecklistItemHelper,
+} from '../utils/applicationReviewHelper.js';
 
 // @desc    Get current user applications
 // @route   GET /api/applications/my
@@ -261,6 +265,75 @@ export const reuploadApplicationDocument = async (req, res, next) => {
       success: true,
       message: 'Document updated and submitted for review.',
       data: { application },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Student accepts or declines an issued admission offer (unlocks Visa Checklist)
+// @route   POST /api/applications/:id/offer-response
+// @access  Private (Student owner)
+export const respondToApplicationOffer = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { decision, note = '' } = req.body || {};
+
+    const app = await respondToOfferHelper({
+      appId: id,
+      studentId: req.user._id,
+      decision,
+      note,
+    });
+
+    if (!app) {
+      return res.status(404).json({ success: false, message: 'Application not found.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message:
+        String(decision).toUpperCase() === 'ACCEPTED'
+          ? 'Offer accepted! Visa & Pre-Departure Checklist is now unlocked.'
+          : 'Offer response recorded.',
+      data: { application: app },
+    });
+  } catch (error) {
+    if (error.message && (error.message.includes('Decision') || error.message.includes('available'))) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    next(error);
+  }
+};
+
+// @desc    Student updates completion or uploads file for a Visa Checklist item
+// @route   PUT /api/applications/:id/visa-checklist/:itemKey
+// @access  Private (Student owner)
+export const updateApplicationVisaChecklistItem = async (req, res, next) => {
+  try {
+    const { id, itemKey } = req.params;
+    const { completed, documentUrl, documentName } = req.body || {};
+
+    const result = await updateVisaChecklistItemHelper({
+      appId: id,
+      studentId: req.user._id,
+      itemKey,
+      completed,
+      documentUrl,
+      documentName,
+    });
+
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Application not found.' });
+    }
+    if (result.notFoundItem) {
+      return res.status(404).json({ success: false, message: 'Checklist item not found.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Visa checklist updated.',
+      data: { application: result.app },
     });
   } catch (error) {
     next(error);

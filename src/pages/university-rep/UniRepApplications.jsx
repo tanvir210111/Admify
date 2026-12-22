@@ -23,6 +23,7 @@ import { api } from "../../lib/api";
 import toast from "react-hot-toast";
 import { useUniRepBadges, formatBadgeCount } from "../../context/UniRepBadgeContext";
 import ApplicationDocumentsReviewPanel from "../../components/applications/ApplicationDocumentsReviewPanel";
+import OfferLetterUploadPanel from "../../components/applications/OfferLetterUploadPanel";
 
 const STAGES = [
   "All Stages",
@@ -420,6 +421,13 @@ export default function UniRepApplications() {
                     </button>
                   </div>
                 </div>
+
+                {/* Official Offer Letter Upload & Student Acceptance Tracking */}
+                <OfferLetterUploadPanel
+                  application={selectedApp}
+                  apiPrefix="/api/university-rep/applications"
+                  onApplicationUpdated={syncUpdatedApp}
+                />
               </div>
 
               <div className="flex items-center justify-end px-6 py-3 border-t border-white/10 bg-[#070E24]">

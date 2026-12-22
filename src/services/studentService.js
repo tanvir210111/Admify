@@ -493,6 +493,16 @@ export const studentService = {
     return res?.data?.application || null;
   },
 
+  async respondToOffer(applicationId, decision, note = '') {
+    const res = await api.post(`/api/applications/${applicationId}/offer-response`, { decision, note });
+    return res?.data?.application || null;
+  },
+
+  async updateVisaChecklistItem(applicationId, itemKey, payload = {}) {
+    const res = await api.put(`/api/applications/${applicationId}/visa-checklist/${itemKey}`, payload);
+    return res?.data?.application || null;
+  },
+
   async submitDirectApplication(applicationData) {
     const status = this.getFreeApplicationStatus();
     const isFreeApplication = status.freeAvailable;

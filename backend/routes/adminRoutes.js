@@ -16,6 +16,7 @@ import {
   updateAdminApplication,
   reviewAdminApplicationDocument,
   aiVerifyAdminApplicationDocuments,
+  uploadAdminOfferLetter,
   getAdminPartnerships,
   updateAdminPartnershipStatus,
   getAdminUniversities,
@@ -73,6 +74,7 @@ import {
 } from '../controllers/adminController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { authorize } from '../middleware/roleMiddleware.js';
+import { handleApplicationDocUpload } from '../middleware/applicationDocMiddleware.js';
 
 const router = express.Router();
 
@@ -109,6 +111,7 @@ router.get('/applications', getAdminApplications);
 router.put('/applications/:id', updateAdminApplication);
 router.put('/applications/:id/documents/:docId', reviewAdminApplicationDocument);
 router.post('/applications/:id/ai-verify', aiVerifyAdminApplicationDocuments);
+router.post('/applications/:id/offer-letter', handleApplicationDocUpload('file'), uploadAdminOfferLetter);
 
 // Agency <-> University Partnerships
 router.get('/partnerships', getAdminPartnerships);

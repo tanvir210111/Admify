@@ -448,3 +448,267 @@ export const aiVerifyApplicationDocumentsHelper = async ({ appId }) => {
 
   return app;
 };
+
+/**
+ * Generate country-tailored Visa & Pre-Departure checklist items after offer acceptance.
+ */
+export const buildDefaultVisaChecklist = (country = '', university = '') => {
+  const c = String(country || '').toLowerCase();
+  const u = String(university || '').toLowerCase();
+
+  if (c.includes('germany') || u.includes('munich') || u.includes('heidelberg') || u.includes('iu international')) {
+    return [
+      { key: 'admission_letter', title: 'Official Admission Letter (Zulassungsbescheid)', description: 'Download and print your signed offer letter for embassy visa filing.', required: true, completed: true },
+      { key: 'blocked_account', title: 'German Blocked Account (Sperrkonto — €11,904)', description: 'Open Expatrio / Coracle blocked account and upload confirmation PDF.', required: true, completed: false },
+      { key: 'health_insurance', title: 'German Student Health Insurance', description: 'Obtain incoming travel + public statutory health coverage (TK / AOK / Mawista).', required: true, completed: false },
+      { key: 'visa_appointment', title: 'National Student Visa (Type D) Biometrics', description: 'Book German Embassy / VFS appointment and submit original academic files.', required: true, completed: false },
+      { key: 'accommodation_travel', title: 'Studentenwerk Housing & Pre-Departure', description: 'Confirm city registration (Anmeldung) plan, dorm booking, and flight.', required: false, completed: false },
+    ];
+  }
+
+  if (c.includes('united kingdom') || c.includes('uk') || u.includes('coventry') || u.includes('greenwich') || u.includes('oxford') || u.includes('imperial')) {
+    return [
+      { key: 'cas_letter', title: 'CAS (Confirmation of Acceptance for Studies)', description: 'Confirm passport & deposit details so the university issues your CAS number.', required: true, completed: false },
+      { key: 'ihs_surcharge', title: 'Immigration Health Surcharge (IHS) Receipt', description: 'Complete UKVI IHS healthcare fee payment and save reference number.', required: true, completed: false },
+      { key: 'tb_test', title: 'UKVI Approved TB Test Certificate', description: 'Complete tuberculosis screening at IOM / approved clinic.', required: true, completed: false },
+      { key: 'financial_proof', title: '28-Day Bank Solvency Statement', description: 'Ensure tuition balance + UKVI living maintenance funds held for 28+ consecutive days.', required: true, completed: false },
+      { key: 'uk_visa', title: 'UK Student Route Visa & Biometrics', description: 'Submit UKVI online application and attend VFS biometrics appointment.', required: true, completed: false },
+    ];
+  }
+
+  if (c.includes('canada') || u.includes('toronto') || u.includes('ubc') || u.includes('windsor')) {
+    return [
+      { key: 'loa_pal', title: 'Official LOA & Provincial Attestation Letter (PAL)', description: 'Confirm your signed Offer Letter and PAL from the institution.', required: true, completed: true },
+      { key: 'gic_funds', title: 'GIC Certificate & Tuition Fee Receipt', description: 'Provide proof of CAD $20,635+ living funds / GIC and first-year tuition receipt.', required: true, completed: false },
+      { key: 'medical_exam', title: 'IRCC Upfront Medical Exam (IME)', description: 'Complete panel physician exam and upload eMedical information sheet.', required: true, completed: false },
+      { key: 'study_permit', title: 'Canada Study Permit & Biometrics', description: 'Submit IRCC portal application and complete VAC biometrics.', required: true, completed: false },
+    ];
+  }
+
+  if (c.includes('united states') || c.includes('usa') || u.includes('stanford') || u.includes('mit') || u.includes('arizona') || u.includes('texas')) {
+    return [
+      { key: 'i20_form', title: 'Signed Form I-20 Issuance', description: 'Submit financial affidavit to receive your official Form I-20.', required: true, completed: false },
+      { key: 'sevis_fee', title: 'SEVIS I-901 Fee Receipt', description: 'Pay US $350 SEVIS fee and download confirmation receipt.', required: true, completed: false },
+      { key: 'ds160_visa', title: 'DS-160 Confirmation & F-1 Visa Interview', description: 'Complete DS-160 and schedule US Embassy consular interview.', required: true, completed: false },
+      { key: 'immunization', title: 'Campus Housing & Immunization Clearance', description: 'Submit vaccination forms and confirm campus arrival check-in.', required: false, completed: false },
+    ];
+  }
+
+  return [
+    { key: 'official_offer', title: 'Official Admission / Offer Letter Verified', description: 'Keep signed admission offer ready for embassy / immigration submission.', required: true, completed: true },
+    { key: 'financial_solvency', title: 'Proof of Financial Means / Bank Solvency', description: 'Upload recent bank solvency or scholarship funding proof covering tuition & living.', required: true, completed: false },
+    { key: 'health_insurance', title: 'International Student Health Insurance', description: 'Arrange valid health/travel insurance for your study destination.', required: true, completed: false },
+    { key: 'visa_permit', title: 'Student Visa / Residence Permit Application', description: 'Submit embassy / immigration visa application and upload submission slip.', required: true, completed: false },
+    { key: 'housing_arrival', title: 'Accommodation & Flight Itinerary', description: 'Finalize student housing reservation and pre-departure orientation.', required: false, completed: false },
+  ];
+};
+
+/**
+ * Attach official Offer Letter PDF/image by Admin or University Rep and issue Offer to Student.
+ */
+export const attachOfferLetterHelper = async ({ appId, offerData, actorUser }) => {
+  const actorRole = actorUser?.role || 'admin';
+  const actorName = actorUser?.name || 'Admify Reviewer';
+  const offerType = ['UNCONDITIONAL', 'CONDITIONAL'].includes(String(offerData?.offerType || '').toUpperCase())
+    ? String(offerData.offerType).toUpperCase()
+    : 'UNCONDITIONAL';
+
+  const offerPayload = {
+    title: String(offerData?.title || `${offerType === 'CONDITIONAL' ? 'Conditional' : 'Unconditional'} Offer Letter`).trim(),
+    offerType,
+    url: String(offerData?.url || '').trim(),
+    originalName: String(offerData?.originalName || 'Offer_Letter.pdf').trim(),
+    mimeType: String(offerData?.mimeType || 'application/pdf').trim(),
+    size: Number(offerData?.size) || 0,
+    conditions: String(offerData?.conditions || '').trim(),
+    uploadedByRole: actorRole,
+    uploadedByName: actorName,
+    uploadedAt: new Date(),
+  };
+
+  let app = null;
+  if (mongoose.connection.readyState === 1) {
+    app = await Application.findById(appId);
+    if (!app) return null;
+
+    app.offerLetter = offerPayload;
+    app.stage = 'Accepted';
+    app.progress = 100;
+    app.steps = buildApplicationStepsForStage('Accepted', `${offerPayload.title} Issued`);
+    if (!app.offerAcceptance || !app.offerAcceptance.status) {
+      app.offerAcceptance = { status: 'PENDING', respondedAt: null, note: '' };
+    }
+    app.isSeenByStudent = false;
+    await app.save();
+  } else {
+    app = await devStore.findApplicationById(appId);
+    if (!app) return null;
+    app = await devStore.updateApplication(appId, {
+      offerLetter: { ...offerPayload, uploadedAt: new Date().toISOString() },
+      stage: 'Accepted',
+      progress: 100,
+      steps: buildApplicationStepsForStage('Accepted', `${offerPayload.title} Issued`),
+      offerAcceptance: app.offerAcceptance || { status: 'PENDING', respondedAt: null, note: '' },
+      isSeenByStudent: false,
+    });
+  }
+
+  await clearStudentSeenForApplication(app.user, app._id || appId);
+
+  await notifyUser({
+    userId: app.user,
+    title: 'Official Offer Letter Issued!',
+    message: `${app.university} (${app.program}) issued your ${offerPayload.title}. Accept the offer to unlock your Visa & Pre-Departure Checklist.`,
+    type: 'success',
+    link: '/student/applications',
+    entityId: app._id || appId,
+  });
+
+  return app;
+};
+
+/**
+ * Student accepts or declines an issued admission offer; acceptance initializes Visa Checklist.
+ */
+export const respondToOfferHelper = async ({ appId, studentId, decision, note = '' }) => {
+  const normalized = String(decision || '').toUpperCase().trim();
+  if (!['ACCEPTED', 'DECLINED'].includes(normalized)) {
+    throw new Error('Decision must be ACCEPTED or DECLINED.');
+  }
+
+  let app = null;
+  if (mongoose.connection.readyState === 1) {
+    app = await Application.findOne({ _id: appId, user: studentId });
+    if (!app) return null;
+
+    if (app.stage !== 'Accepted' && !app.offerLetter?.url) {
+      throw new Error('Offer acceptance is available once an application is Accepted or an Offer Letter is issued.');
+    }
+
+    app.offerAcceptance = {
+      status: normalized,
+      respondedAt: new Date(),
+      note: String(note || '').trim(),
+    };
+
+    if (normalized === 'ACCEPTED') {
+      if (!Array.isArray(app.visaChecklist) || app.visaChecklist.length === 0) {
+        app.visaChecklist = buildDefaultVisaChecklist(app.country, app.university);
+      }
+      app.steps = buildApplicationStepsForStage('Accepted', 'Offer Accepted • Visa & Pre-Departure Active');
+    } else {
+      app.steps = buildApplicationStepsForStage('Accepted', 'Offer Declined by Student');
+    }
+
+    app.isSeenByAdmin = false;
+    await app.save();
+  } else {
+    app = await devStore.findApplicationById(appId);
+    if (!app || String(app.user) !== String(studentId)) return null;
+    const checklist =
+      normalized === 'ACCEPTED'
+        ? (Array.isArray(app.visaChecklist) && app.visaChecklist.length > 0
+            ? app.visaChecklist
+            : buildDefaultVisaChecklist(app.country, app.university))
+        : (app.visaChecklist || []);
+
+    app = await devStore.updateApplication(appId, {
+      offerAcceptance: {
+        status: normalized,
+        respondedAt: new Date().toISOString(),
+        note: String(note || '').trim(),
+      },
+      visaChecklist: checklist,
+      isSeenByAdmin: false,
+    });
+  }
+
+  // Notify Admins + Uni Reps + Assigned Agent
+  if (mongoose.connection.readyState === 1) {
+    const admins = await User.find({ role: 'admin' }).select('_id');
+    for (const a of admins) {
+      await notifyUser({
+        userId: a._id,
+        title: normalized === 'ACCEPTED' ? 'Student Accepted Admission Offer' : 'Student Declined Offer',
+        message: `Student ${normalized === 'ACCEPTED' ? 'accepted' : 'declined'} the offer for ${app.university} (${app.program}).`,
+        type: normalized === 'ACCEPTED' ? 'success' : 'warning',
+        link: '/admin/applications',
+        entityId: app._id || appId,
+      });
+    }
+  }
+  const reps = await findLinkedUniReps(app);
+  for (const rep of reps) {
+    await notifyUser({
+      userId: rep._id,
+      title: normalized === 'ACCEPTED' ? 'Applicant Accepted Offer' : 'Applicant Declined Offer',
+      message: `Applicant ${normalized === 'ACCEPTED' ? 'confirmed enrollment for' : 'declined'} ${app.program}.`,
+      type: normalized === 'ACCEPTED' ? 'success' : 'warning',
+      link: '/university-rep/applications',
+      entityId: app._id || appId,
+    });
+  }
+  if (app.assignedAgent) {
+    await notifyUser({
+      userId: app.assignedAgent,
+      title: normalized === 'ACCEPTED' ? 'Offer Accepted — Visa Phase Started' : 'Offer Declined',
+      message: `${app.university} (${app.program}) offer was ${normalized.toLowerCase()} by the student.`,
+      type: 'info',
+      link: '/agent/applications',
+      entityId: app._id || appId,
+    });
+  }
+
+  return app;
+};
+
+/**
+ * Update completion or attached document on a Student Visa Checklist item.
+ */
+export const updateVisaChecklistItemHelper = async ({ appId, studentId, itemKey, completed, documentUrl, documentName }) => {
+  let app = null;
+
+  if (mongoose.connection.readyState === 1) {
+    app = await Application.findOne({ _id: appId, user: studentId });
+    if (!app) return null;
+
+    if (!Array.isArray(app.visaChecklist) || app.visaChecklist.length === 0) {
+      app.visaChecklist = buildDefaultVisaChecklist(app.country, app.university);
+    }
+
+    const idx = app.visaChecklist.findIndex((item) => item.key === itemKey || String(item._id) === String(itemKey));
+    if (idx === -1) return { notFoundItem: true };
+
+    if (completed !== undefined) app.visaChecklist[idx].completed = Boolean(completed);
+    if (documentUrl !== undefined) {
+      app.visaChecklist[idx].documentUrl = String(documentUrl || '').trim();
+      if (documentUrl && completed === undefined) {
+        app.visaChecklist[idx].completed = true;
+      }
+    }
+    if (documentName !== undefined) app.visaChecklist[idx].documentName = String(documentName || '').trim();
+    app.visaChecklist[idx].updatedAt = new Date();
+    app.markModified('visaChecklist');
+    await app.save();
+  } else {
+    app = await devStore.findApplicationById(appId);
+    if (!app || String(app.user) !== String(studentId)) return null;
+
+    const list = Array.isArray(app.visaChecklist) && app.visaChecklist.length > 0
+      ? [...app.visaChecklist]
+      : buildDefaultVisaChecklist(app.country, app.university);
+    const idx = list.findIndex((item) => item.key === itemKey || String(item._id) === String(itemKey));
+    if (idx === -1) return { notFoundItem: true };
+
+    list[idx] = {
+      ...list[idx],
+      ...(completed !== undefined ? { completed: Boolean(completed) } : {}),
+      ...(documentUrl !== undefined ? { documentUrl: String(documentUrl || '').trim(), completed: documentUrl && completed === undefined ? true : list[idx].completed } : {}),
+      ...(documentName !== undefined ? { documentName: String(documentName || '').trim() } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+    app = await devStore.updateApplication(appId, { visaChecklist: list });
+  }
+
+  return { app };
+};

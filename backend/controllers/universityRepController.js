@@ -17,6 +17,7 @@ import {
   updateApplicationStageHelper,
   reviewApplicationDocumentHelper,
   aiVerifyApplicationDocumentsHelper,
+  attachOfferLetterHelper,
 } from '../utils/applicationReviewHelper.js';
 import {
   resolveConversation,
@@ -2108,6 +2109,9 @@ export const getUniRepApplications = async (req, res, next) => {
         date: a.date || a.createdAt,
         createdAt: a.createdAt,
         documents: a.documents || [],
+        offerLetter: a.offerLetter || null,
+        offerAcceptance: a.offerAcceptance || null,
+        visaChecklist: a.visaChecklist || [],
         assignedAgency: a.assignedAgency,
         assignedAgent: a.assignedAgent,
       };
@@ -2201,6 +2205,9 @@ export const getUniRepApplicationById = async (req, res, next) => {
       progress: a.progress || 25,
       steps: a.steps || [],
       documents: a.documents || [],
+      offerLetter: a.offerLetter || null,
+      offerAcceptance: a.offerAcceptance || null,
+      visaChecklist: a.visaChecklist || [],
       intake: a.intake,
       country: a.country,
       date: a.date || a.createdAt,
@@ -2428,6 +2435,73 @@ export const aiVerifyUniRepApplicationDocuments = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: 'AI document verification screening completed',
+      data: { application: updatedApp },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Upload and issue official Offer Letter PDF/image (University Representative)
+// @route   POST /api/university-rep/applications/:id/offer-letter
+// @access  Private (University Rep)
+export const uploadUniRepOfferLetter = async (req, res, next) => {
+  try {
+    const university = await resolveUniversityForUser(req.user);
+    if (!university) {
+      return res.status(404).json({ success: false, message: 'University record not found.' });
+    }
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please attach an Offer Letter file (PDF, JPG, PNG, or WEBP).',
+      });
+    }
+
+    const { id } = req.params;
+    const application = mongoose.connection.readyState === 1
+      ? await Application.findById(id)
+      : await devStore.findApplicationById(id);
+
+    if (!application) {
+      return res.status(404).json({ success: false, message: 'Application not found.' });
+    }
+    if (!doesAppBelongToUniversity(application, university)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access Denied: You can only issue offer letters for your verified university.',
+      });
+    }
+
+    const offerUrl = `/api/applications/documents/${req.file.filename}`;
+    const updatedApp = await attachOfferLetterHelper({
+      appId: id,
+      offerData: {
+        title: req.body?.title,
+        offerType: req.body?.offerType,
+        conditions: req.body?.conditions,
+        url: offerUrl,
+        originalName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+      },
+      actorUser: req.user,
+    });
+
+    await recordUniRepAuditLog({
+      req,
+      action: 'ISSUED_OFFER_LETTER',
+      module: 'applications',
+      targetType: 'Application',
+      targetId: id,
+      targetName: `${application.university} - ${application.program}`,
+      newValue: { offerType: updatedApp.offerLetter?.offerType, title: updatedApp.offerLetter?.title },
+      reason: 'University Representative issued admission offer letter',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Official Offer Letter issued to applicant!',
       data: { application: updatedApp },
     });
   } catch (error) {

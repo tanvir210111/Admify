@@ -6,6 +6,7 @@ import { api, getApiUrl } from "../../lib/api";
 import { studentService } from "../../services/studentService";
 import { universityDatabase } from "../../data/universityDetails";
 import StudentApplicationDocsBar from "../../components/applications/StudentApplicationDocsBar";
+import StudentOfferVisaPanel from "../../components/applications/StudentOfferVisaPanel";
 import {
   Send,
   Building2,
@@ -782,6 +783,15 @@ function DirectApplicationsPage() {
                     </span>
                   </div>
                 </div>
+
+                <StudentOfferVisaPanel
+                  application={app}
+                  onApplicationUpdated={(updatedApp) =>
+                    setApplications((prev) =>
+                      prev.map((a) => ((a._id || a.id) === updatedApp._id ? { ...a, ...updatedApp } : a))
+                    )
+                  }
+                />
 
                 {/* Progress Strategy */}
                 <div className="space-y-1.5">
