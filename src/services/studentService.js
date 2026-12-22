@@ -293,12 +293,35 @@ export const studentService = {
     }
     const clean = String(uniNameOrSlug).toLowerCase().trim();
 
-    // Zero-Fee Universities (Application Fee = 0)
+    // First look up exact / slug / unambiguous match in universityDatabase
+    const catalog = Object.values(universityDatabase || {});
+    const matchedUni =
+      catalog.find((u) => String(u.name || '').toLowerCase() === clean || String(u.slug || '').toLowerCase() === clean) ||
+      catalog.find((u) => clean.length >= 4 && String(u.name || '').toLowerCase().includes(clean));
+
+    if (matchedUni) {
+      const feeUsd = Number(matchedUni.applicationFeeUsd || 0);
+      const isZero = Boolean(matchedUni.isZeroFee) || feeUsd === 0;
+      const feeBdt = feeUsd * 120;
+      return {
+        fee: isZero ? 0 : feeUsd,
+        feeUsd: isZero ? 0 : feeUsd,
+        feeBdt: isZero ? 0 : feeBdt,
+        feeDisplay: matchedUni.applicationFee || (isZero ? "৳0 ($0) - Free / Waived" : `৳${feeBdt.toLocaleString()} ($${feeUsd})`),
+        isZeroFee: isZero,
+        country: matchedUni.country || '',
+        reason: isZero
+          ? "Official $0 application fee institution — eligible for 20 CR direct application."
+          : "Official university institutional application fee applies.",
+      };
+    }
+
+    // Fallback keyword lookup for custom / unlisted institutions
     const zeroFeeMatchers = [
-      'munich', 'tum', 'heidelberg', 'sorbonne', 'vienna', 'helsinki', 
-      'oslo', 'iu international', 'coventry', 'greenwich', 'barcelona', 
-      'auckland', 'deakin', 'bergen', 'tampere', 'graz', 'galway', 'otago', 'saclay', 'antwerp', 'twente',
-      'germany', 'norway', 'austria', 'finland'
+      'munich', 'tum', 'heidelberg', 'iu international', 'sorbonne', 'paris-saclay',
+      'vienna', 'tu wien', 'graz', 'helsinki', 'tampere', 'oslo', 'bergen',
+      'coventry', 'greenwich', 'barcelona', 'auckland', 'otago', 'deakin',
+      'galway', 'antwerp', 'twente'
     ];
 
     const isZero = zeroFeeMatchers.some(keyword => clean.includes(keyword));
@@ -323,13 +346,13 @@ export const studentService = {
     else if (clean.includes('british columbia') || clean.includes('ubc')) feeUsd = 115;
     else if (clean.includes('melbourne')) feeUsd = 100;
     else if (clean.includes('amsterdam')) feeUsd = 100;
-    else if (clean.includes('trinity')) feeUsd = 60;
-    else if (clean.includes('kth')) feeUsd = 85;
-    else if (clean.includes('eth zurich')) feeUsd = 150;
+    else if (clean.includes('trinity')) feeUsd = 50;
+    else if (clean.includes('kth')) feeUsd = 75;
+    else if (clean.includes('eth zurich')) feeUsd = 125;
     else if (clean.includes('windsor')) feeUsd = 90;
     else if (clean.includes('arizona')) feeUsd = 70;
     else if (clean.includes('texas')) feeUsd = 75;
-    else if (clean.includes('bologna')) feeUsd = 50;
+    else if (clean.includes('bologna')) feeUsd = 75;
     else if (clean.includes('leuven')) feeUsd = 80;
     else if (clean.includes('tokyo')) feeUsd = 80;
     else if (clean.includes('seoul')) feeUsd = 70;
@@ -447,10 +470,35 @@ export const studentService = {
     return depositRecord;
   },
 
+  async uploadDirectApplicationDocument(file, { label = '', type = 'Supporting Document' } = {}) {
+    if (!file) {
+      throw new Error('Please choose a PDF, JPG, PNG, or WEBP file to upload.');
+    }
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('label', label || file.name);
+    formData.append('type', type || 'Supporting Document');
+
+    const res = await api.post('/api/applications/upload-document', formData);
+    const doc = res?.data?.document;
+    if (!doc || !doc.url) {
+      throw new Error('Document upload did not return a valid file reference.');
+    }
+    return doc;
+  },
+
   async submitDirectApplication(applicationData) {
     const status = this.getFreeApplicationStatus();
     const isFreeApplication = status.freeAvailable;
     const feeInfo = this.getUniversityAppFee(applicationData.university);
+
+    const docs = Array.isArray(applicationData.documents)
+      ? applicationData.documents.filter((d) => d && d.name && (d.url || d.fileUrl))
+      : [];
+
+    if (docs.length === 0) {
+      throw new Error('Please upload all required supporting documents before submitting your application.');
+    }
 
     // Business Rule Check:
     // If university has fee > 0, it must have verified fee clearance approved by Admin
@@ -467,16 +515,18 @@ export const studentService = {
 
     const payload = {
       university: applicationData.university,
+      country: applicationData.country || feeInfo.country || '',
       program: applicationData.program,
       intake: applicationData.intake || 'Fall 2026',
       notes: applicationData.statement || '',
       logo: applicationData.logo || '🎓',
       applicationType: 'direct',
       isFreeApplication,
-      applicationFeeStatus: feeInfo.isZeroFee ? 'Free ($0 App Fee)' : `Fee Cleared (${feeInfo.feeDisplay})`,
+      applicationFeeStatus: feeInfo.isZeroFee ? '20 CR Service • $0 Uni Fee' : `Fee Cleared (${feeInfo.feeDisplay})`,
       assignedFeeAgent: feeClearance?.assignedAgent?.name || feeClearance?.verifiedBy || null,
       feeReceipt: feeClearance?.receiptNumber || null,
       feePaymentOrderId: feeClearance?.paymentOrderId || feeClearance?.orderId || '',
+      documents: docs,
     };
 
     let createdApp = null;
@@ -488,21 +538,23 @@ export const studentService = {
       _id: createdApp?._id || `dir-${Date.now()}`,
       id: createdApp?._id || `dir-${Date.now()}`,
       university: createdApp?.university || applicationData.university,
+      country: createdApp?.country || payload.country,
       program: createdApp?.program || applicationData.program,
       intake: createdApp?.intake || applicationData.intake || 'Fall 2026',
       notes: createdApp?.notes ?? (applicationData.statement || ''),
       logo: createdApp?.logo || applicationData.logo || '🎓',
       applicationType: 'direct',
       isFreeApplication,
-      applicationFeeStatus: feeInfo.isZeroFee ? 'Free ($0 App Fee)' : `Fee Cleared (${feeInfo.feeDisplay})`,
+      applicationFeeStatus: payload.applicationFeeStatus,
       assignedFeeAgent: feeClearance?.assignedAgent?.name || feeClearance?.verifiedBy || null,
       feeReceipt: feeClearance?.receiptNumber || null,
+      documents: createdApp?.documents || docs,
       date: createdApp?.date || new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
       stage: createdApp?.stage || 'Submitted',
       progress: createdApp?.progress ?? 25,
       steps: createdApp?.steps || [
-        { label: feeInfo.isZeroFee ? 'Application Submitted ($0 Fee)' : 'Application Submitted (Fee Cleared)', date: 'Today', status: 'completed' },
-        { label: 'Documents Review by Uni', date: 'Next Step', status: 'current' },
+        { label: feeInfo.isZeroFee ? 'Submitted ($0 Uni Fee • 20 CR)' : 'Submitted (Fee Cleared • 40 CR)', date: 'Today', status: 'completed' },
+        { label: 'Documents Uploaded & Under Review', date: 'Next Step', status: 'current' },
         { label: 'Department Evaluation', date: 'Pending', status: 'upcoming' },
         { label: 'Admission Decision', date: 'Pending', status: 'upcoming' },
       ],

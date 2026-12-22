@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import path from 'path';
+import fs from 'fs';
 import Application from '../models/Application.js';
 import Notification from '../models/Notification.js';
 import User from '../models/User.js';
@@ -8,6 +10,7 @@ import UniRepSeenItem from '../models/UniRepSeenItem.js';
 import University from '../models/University.js';
 import PaymentOrder from '../models/PaymentOrder.js';
 import devStore from '../utils/devStore.js';
+import { APPLICATION_DOCS_DIR } from '../middleware/applicationDocMiddleware.js';
 
 // @desc    Get current user applications
 // @route   GET /api/applications/my
@@ -88,6 +91,61 @@ export const getAllApplications = async (req, res, next) => {
   }
 };
 
+// @desc    Upload a single supporting document for a student application
+// @route   POST /api/applications/upload-document
+// @access  Private
+export const uploadApplicationDocument = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a PDF, JPG, PNG, or WEBP file to upload.',
+      });
+    }
+
+    const docLabel = String(req.body?.label || req.body?.name || req.file.originalname || 'Supporting Document').trim();
+    const docType = String(req.body?.type || 'Supporting Document').trim();
+    const fileUrl = `/api/applications/documents/${req.file.filename}`;
+
+    return res.status(200).json({
+      success: true,
+      message: 'Document uploaded successfully',
+      data: {
+        document: {
+          name: docLabel,
+          type: docType,
+          originalName: req.file.originalname,
+          mimeType: req.file.mimetype,
+          size: req.file.size,
+          filename: req.file.filename,
+          url: fileUrl,
+          fileUrl,
+          uploadedAt: new Date().toISOString(),
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Serve an uploaded application supporting document
+// @route   GET /api/applications/documents/:filename
+// @access  Public (unguessable filename)
+export const serveApplicationDocument = async (req, res) => {
+  const filename = path.basename(req.params.filename || '');
+  if (!filename) {
+    return res.status(404).json({ success: false, message: 'Document not found' });
+  }
+  const resolved = path.resolve(APPLICATION_DOCS_DIR, filename);
+  if (!resolved.startsWith(APPLICATION_DOCS_DIR + path.sep) || !fs.existsSync(resolved)) {
+    return res.status(404).json({ success: false, message: 'Document not found' });
+  }
+  res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(filename)}"`);
+  res.setHeader('Cache-Control', 'private, max-age=86400');
+  return res.sendFile(resolved);
+};
+
 // @desc    Submit a new university application
 // @route   POST /api/applications
 // @access  Private
@@ -106,12 +164,40 @@ export const createApplication = async (req, res, next) => {
       assignedFeeAgent = '',
       feeReceipt = '',
       feePaymentOrderId = '',
+      documents = [],
     } = req.body;
 
     if (!university || !program) {
       return res.status(400).json({
         success: false,
         message: 'University name and program are required',
+      });
+    }
+
+    const sanitizedDocuments = Array.isArray(documents)
+      ? documents
+          .filter((d) => d && typeof d === 'object' && String(d.name || '').trim() && String(d.url || d.fileUrl || '').trim())
+          .map((d) => {
+            const docUrl = String(d.url || d.fileUrl).trim();
+            return {
+              name: String(d.name).trim(),
+              type: String(d.type || 'Supporting Document').trim(),
+              url: docUrl,
+              fileUrl: docUrl,
+              originalName: String(d.originalName || d.name).trim(),
+              mimeType: String(d.mimeType || '').trim(),
+              size: Number(d.size) || 0,
+              required: Boolean(d.required),
+              verified: false,
+              uploadedAt: d.uploadedAt ? new Date(d.uploadedAt) : new Date(),
+            };
+          })
+      : [];
+
+    if (applicationType === 'direct' && sanitizedDocuments.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Required supporting documents must be uploaded before submitting a direct application.',
       });
     }
 
@@ -131,12 +217,13 @@ export const createApplication = async (req, res, next) => {
         assignedFeeAgent,
         feeReceipt,
         feePaymentOrderId,
+        documents: sanitizedDocuments,
         stage: 'Submitted',
         progress: 25,
         steps: [
           { label: 'Submitted', date: 'Today', status: 'completed' },
-          { label: 'Documents Pending', date: 'In Progress', status: 'current' },
-          { label: 'In Review', date: 'Pending', status: 'upcoming' },
+          { label: 'Documents Uploaded & Under Review', date: 'In Progress', status: 'current' },
+          { label: 'Department Evaluation', date: 'Pending', status: 'upcoming' },
           { label: 'Decision', date: 'Pending', status: 'upcoming' },
         ],
       });
@@ -240,6 +327,7 @@ export const createApplication = async (req, res, next) => {
         assignedFeeAgent,
         feeReceipt,
         feePaymentOrderId,
+        documents: sanitizedDocuments,
         stage: 'Submitted',
         progress: 25,
         assignedAgency: req.body.assignedAgency || undefined,

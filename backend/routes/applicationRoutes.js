@@ -4,12 +4,17 @@ import {
   getAllApplications,
   createApplication,
   updateApplicationStatus,
+  uploadApplicationDocument,
+  serveApplicationDocument,
 } from '../controllers/applicationController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { authorize } from '../middleware/roleMiddleware.js';
+import { handleApplicationDocUpload } from '../middleware/applicationDocMiddleware.js';
 
 const router = express.Router();
 
+router.get('/documents/:filename', serveApplicationDocument);
+router.post('/upload-document', protect, handleApplicationDocUpload('file'), uploadApplicationDocument);
 router.get('/my', protect, getMyApplications);
 router.get('/', protect, authorize('admin', 'agent', 'agency', 'university'), getAllApplications);
 router.post('/', protect, createApplication);

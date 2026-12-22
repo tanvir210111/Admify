@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useStudentBadges } from "../../context/StudentBadgeContext";
-import { api } from "../../lib/api";
+import { api, getApiUrl } from "../../lib/api";
 import { studentService } from "../../services/studentService";
 import { universityDatabase } from "../../data/universityDetails";
 import {
@@ -27,16 +27,117 @@ import {
   DollarSign,
   AlertTriangle,
   Info,
+  Upload,
+  FileText,
+  Trash2,
+  Plus,
+  Eye,
+  Loader2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
 const POPULAR_UNIVERSITIES = Object.values(universityDatabase).map((u) => ({
   name: u.name,
   country: u.country,
-  isZero: Boolean(u.isZeroFee),
-  fee: u.applicationFee || (u.isZeroFee ? "৳0 ($0) - Free" : "৳9,000 ($75)"),
+  isZero: Boolean(u.isZeroFee) || Number(u.applicationFeeUsd || 0) === 0,
+  fee: u.applicationFee || (u.isZeroFee ? "৳0 ($0) - Free / Waived" : "৳9,000 ($75)"),
+  feeUsd: Number(u.applicationFeeUsd || 0),
   programs: u.programs || [],
+  admissionDocs: u.admissionReqs?.documents || [],
+  intakeSeasons: u.intakeSeasons || [],
 }));
+
+const ZERO_FEE_UNIVERSITIES = POPULAR_UNIVERSITIES.filter((u) => u.isZero);
+const PAID_FEE_UNIVERSITIES = POPULAR_UNIVERSITIES.filter((u) => !u.isZero);
+
+const QUICK_DOC_PRESETS = [
+  { label: "Official Academic Transcripts", type: "Academic Record" },
+  { label: "Bachelor / High School Degree Certificate", type: "Academic Record" },
+  { label: "Passport / National ID", type: "Identity Proof" },
+  { label: "English Proficiency (IELTS / TOEFL / MOI)", type: "Language Proof" },
+  { label: "Statement of Purpose (SOP)", type: "Statement / SOP" },
+  { label: "Curriculum Vitae (CV / Resume)", type: "CV / Resume" },
+  { label: "Letter of Recommendation (LOR)", type: "Recommendation" },
+  { label: "Bank Solvency / Financial Proof", type: "Financial Proof" },
+  { label: "Portfolio / Research Proposal", type: "Supporting Document" },
+];
+
+const inferDocType = (label = "") => {
+  const clean = String(label).toLowerCase();
+  if (clean.includes("transcript") || clean.includes("diploma") || clean.includes("degree") || clean.includes("hzb") || clean.includes("certificate") || clean.includes("grade") || clean.includes("curricular")) {
+    return "Academic Record";
+  }
+  if (clean.includes("ielts") || clean.includes("toefl") || clean.includes("english") || clean.includes("language")) {
+    return "Language Proof";
+  }
+  if (clean.includes("passport") || clean.includes("national id") || clean.includes("identity")) {
+    return "Identity Proof";
+  }
+  if (clean.includes("cv") || clean.includes("resume") || clean.includes("vitae")) {
+    return "CV / Resume";
+  }
+  if (clean.includes("sop") || clean.includes("motivation") || clean.includes("statement") || clean.includes("essay")) {
+    return "Statement / SOP";
+  }
+  if (clean.includes("lor") || clean.includes("reference") || clean.includes("recommendation")) {
+    return "Recommendation";
+  }
+  if (clean.includes("bank") || clean.includes("financial") || clean.includes("solvency")) {
+    return "Financial Proof";
+  }
+  return "Supporting Document";
+};
+
+const formatFileSize = (bytes = 0) => {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
+
+const buildDynamicDocumentFields = (uniObj, prevFields = []) => {
+  const prevByNormLabel = new Map();
+  prevFields.forEach((f) => {
+    if (f.label) {
+      prevByNormLabel.set(f.label.toLowerCase().trim(), f);
+    }
+  });
+
+  const baseLabels = Array.isArray(uniObj?.admissionDocs) && uniObj.admissionDocs.length > 0
+    ? [...uniObj.admissionDocs]
+    : ["Official Academic Transcripts", "Passport / National ID", "English Proficiency (IELTS / TOEFL)"];
+
+  const hasTranscript = baseLabels.some((l) => /transcript|hzb|marksheet|diploma/i.test(l));
+  const hasIdentity = baseLabels.some((l) => /passport|identity|national id/i.test(l));
+  const hasLanguage = baseLabels.some((l) => /ielts|toefl|english|language|proficiency/i.test(l));
+
+  if (!hasTranscript) baseLabels.unshift("Official Academic Transcripts");
+  if (!hasIdentity) baseLabels.push("Passport / National ID");
+  if (!hasLanguage) baseLabels.push("English Proficiency (IELTS / TOEFL / MOI)");
+
+  const seen = new Set();
+  const requiredFields = [];
+
+  baseLabels.forEach((rawLabel, idx) => {
+    const label = String(rawLabel || "").trim();
+    const norm = label.toLowerCase();
+    if (!label || seen.has(norm)) return;
+    seen.add(norm);
+    const existing = prevByNormLabel.get(norm);
+    requiredFields.push({
+      id: existing?.id || `req-${idx}-${norm.replace(/[^a-z0-9]+/g, "-").slice(0, 24)}`,
+      label,
+      type: existing?.type || inferDocType(label),
+      required: true,
+      isCustom: false,
+      uploading: false,
+      uploadedDoc: existing?.uploadedDoc || null,
+    });
+  });
+
+  // Keep any user-added custom slots
+  const customFields = prevFields.filter((f) => f.isCustom);
+  return [...requiredFields, ...customFields];
+};
 
 function DirectApplicationsPage() {
   const { user, updateUser } = useAuth();
@@ -51,6 +152,14 @@ function DirectApplicationsPage() {
   const [freeAppStatus, setFreeAppStatus] = useState({ freeAvailable: true, usedCount: 0 });
   const [showApplyModal, setShowApplyModal] = useState(Boolean(prefillUni));
 
+  const initialUniFeeInfo = studentService.getUniversityAppFee(prefillUni || "");
+  const initialMode = prefillUni && !initialUniFeeInfo.isZeroFee ? "paid" : "zero";
+  const defaultZeroUni = ZERO_FEE_UNIVERSITIES[0]?.name || "Technical University of Munich (TUM)";
+  const initialUniName = prefillUni || defaultZeroUni;
+
+  const [feeMode, setFeeMode] = useState(initialMode); // "zero" (20 CR, $0 uni fee only) | "paid" (40 CR + official fee)
+  const [countryFilter, setCountryFilter] = useState("ALL");
+
   const handleItemView = (appItem) => {
     if (appItem && appItem.isSeenByStudent === false) {
       const appId = appItem._id || appItem.id;
@@ -62,20 +171,34 @@ function DirectApplicationsPage() {
   };
 
   // Application form fields
-  const [university, setUniversity] = useState(prefillUni || "Coventry University");
-  const matchedUniObj = POPULAR_UNIVERSITIES.find(
-    (u) => u.name.toLowerCase() === (university || "").toLowerCase()
+  const [university, setUniversity] = useState(initialUniName);
+  const matchedUniObj = useMemo(
+    () =>
+      POPULAR_UNIVERSITIES.find(
+        (u) => u.name.toLowerCase() === (university || "").toLowerCase()
+      ) || null,
+    [university]
   );
   const availableMajors = matchedUniObj?.programs || [];
+  const availableIntakes = useMemo(() => {
+    const base = ["Fall 2026", "Spring 2027", "Fall 2027"];
+    const seasons = Array.isArray(matchedUniObj?.intakeSeasons) ? matchedUniObj.intakeSeasons : [];
+    return Array.from(new Set([...seasons, ...base]));
+  }, [matchedUniObj]);
+
   const [program, setProgram] = useState(
-    prefillProgram || availableMajors[0]?.name || "M.S. Computer Science"
+    prefillProgram || availableMajors[0]?.name || "Informatics / Computer Science"
   );
-  const [intake, setIntake] = useState("Fall 2026");
+  const [intake, setIntake] = useState(availableIntakes[0] || "Fall 2026");
   const [statement, setStatement] = useState("");
-  const [attachedTranscript, setAttachedTranscript] = useState(true);
-  const [attachedSop, setAttachedSop] = useState(true);
-  const [attachedIelts, setAttachedIelts] = useState(true);
+  const [documentFields, setDocumentFields] = useState(() =>
+    buildDynamicDocumentFields(
+      POPULAR_UNIVERSITIES.find((u) => u.name.toLowerCase() === initialUniName.toLowerCase())
+    )
+  );
+  const [showDocErrors, setShowDocErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const fileInputRefs = useRef({});
 
   // Fee clearance & Assigned Agent states
   const [feeInfo, setFeeInfo] = useState(() => studentService.getUniversityAppFee(prefillUni || "Coventry University"));
@@ -85,7 +208,7 @@ function DirectApplicationsPage() {
   const [paymentMethod, setPaymentMethod] = useState("bKash Merchant");
   const [confirmingDeposit, setConfirmingDeposit] = useState(false);
 
-  // Sync fee info & backend clearance status whenever university or modal changes
+  // Sync fee info, backend clearance status, majors, intakes & dynamic document slots when university changes
   const refreshClearanceStatus = async (targetUni = university) => {
     await studentService.syncFeeClearances();
     if (targetUni) {
@@ -101,6 +224,26 @@ function DirectApplicationsPage() {
       setFeeInfo(info);
       setFeeClearance(clearance);
       refreshClearanceStatus(university);
+
+      const uniObj = POPULAR_UNIVERSITIES.find(
+        (u) => u.name.toLowerCase() === university.toLowerCase()
+      );
+      if (uniObj) {
+        if (uniObj.programs?.length > 0) {
+          const programStillValid = uniObj.programs.some(
+            (p) => p.name.toLowerCase() === (program || "").toLowerCase()
+          );
+          if (!programStillValid) {
+            setProgram(uniObj.programs[0].name);
+          }
+        }
+        if (uniObj.intakeSeasons?.length > 0) {
+          setIntake((prev) =>
+            uniObj.intakeSeasons.includes(prev) ? prev : uniObj.intakeSeasons[0]
+          );
+        }
+        setDocumentFields((prev) => buildDynamicDocumentFields(uniObj, prev));
+      }
     }
   }, [university, showApplyModal]);
 
@@ -142,14 +285,154 @@ function DirectApplicationsPage() {
     };
   }, []);
 
+  const zeroFeeCountries = useMemo(() => {
+    const counts = {};
+    ZERO_FEE_UNIVERSITIES.forEach((u) => {
+      counts[u.country] = (counts[u.country] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([country, count]) => ({ country, count }));
+  }, []);
+
+  const paidFeeCountries = useMemo(() => {
+    const counts = {};
+    PAID_FEE_UNIVERSITIES.forEach((u) => {
+      counts[u.country] = (counts[u.country] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([country, count]) => ({ country, count }));
+  }, []);
+
+  const activeModeUniversities = useMemo(() => {
+    const pool = feeMode === "zero" ? ZERO_FEE_UNIVERSITIES : PAID_FEE_UNIVERSITIES;
+    if (countryFilter === "ALL") return pool;
+    return pool.filter((u) => u.country === countryFilter);
+  }, [feeMode, countryFilter]);
+
+  const handleSwitchFeeMode = (nextMode) => {
+    setFeeMode(nextMode);
+    setCountryFilter("ALL");
+    if (nextMode === "zero") {
+      const isCurrentZero = ZERO_FEE_UNIVERSITIES.some(
+        (u) => u.name.toLowerCase() === (university || "").toLowerCase()
+      );
+      if (!isCurrentZero) {
+        setUniversity(ZERO_FEE_UNIVERSITIES[0]?.name || "Technical University of Munich (TUM)");
+      }
+    } else {
+      const isCurrentPaid = PAID_FEE_UNIVERSITIES.some(
+        (u) => u.name.toLowerCase() === (university || "").toLowerCase()
+      );
+      if (!isCurrentPaid) {
+        setUniversity(PAID_FEE_UNIVERSITIES[0]?.name || "Stanford University");
+      }
+    }
+  };
+
+  const handleDocumentFileChange = async (fieldId, file) => {
+    if (!file) return;
+    const fieldObj = documentFields.find((f) => f.id === fieldId);
+    if (!fieldObj) return;
+
+    const allowedExts = [".pdf", ".jpg", ".jpeg", ".png", ".webp"];
+    const lowerName = file.name.toLowerCase();
+    if (!allowedExts.some((ext) => lowerName.endsWith(ext))) {
+      toast.error("Only PDF, JPG, PNG, or WEBP files are allowed.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("File size exceeds 10 MB limit.");
+      return;
+    }
+
+    setDocumentFields((prev) =>
+      prev.map((f) => (f.id === fieldId ? { ...f, uploading: true } : f))
+    );
+
+    try {
+      const uploaded = await studentService.uploadDirectApplicationDocument(file, {
+        label: fieldObj.label.trim() || file.name,
+        type: fieldObj.type || inferDocType(fieldObj.label),
+      });
+
+      setDocumentFields((prev) =>
+        prev.map((f) =>
+          f.id === fieldId ? { ...f, uploading: false, uploadedDoc: uploaded } : f
+        )
+      );
+      toast.success(`${fieldObj.label || file.name} uploaded!`);
+    } catch (err) {
+      setDocumentFields((prev) =>
+        prev.map((f) => (f.id === fieldId ? { ...f, uploading: false } : f))
+      );
+      toast.error(err.message || "Failed to upload document.");
+    }
+  };
+
+  const handleClearDocumentFile = (fieldId) => {
+    setDocumentFields((prev) =>
+      prev.map((f) => (f.id === fieldId ? { ...f, uploadedDoc: null } : f))
+    );
+    if (fileInputRefs.current[fieldId]) {
+      fileInputRefs.current[fieldId].value = "";
+    }
+  };
+
+  const handleAddDocumentField = (preset = null) => {
+    const label = preset?.label || "";
+    if (
+      label &&
+      documentFields.some((f) => f.label.toLowerCase().trim() === label.toLowerCase().trim())
+    ) {
+      toast("That document field is already added.");
+      return;
+    }
+    const newId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setDocumentFields((prev) => [
+      ...prev,
+      {
+        id: newId,
+        label,
+        type: preset?.type || (label ? inferDocType(label) : "Supporting Document"),
+        required: false,
+        isCustom: true,
+        uploading: false,
+        uploadedDoc: null,
+      },
+    ]);
+  };
+
+  const handleUpdateDocumentFieldLabel = (fieldId, newLabel) => {
+    setDocumentFields((prev) =>
+      prev.map((f) =>
+        f.id === fieldId
+          ? {
+              ...f,
+              label: newLabel,
+              type: inferDocType(newLabel),
+              uploadedDoc: f.uploadedDoc
+                ? { ...f.uploadedDoc, name: newLabel.trim() || f.uploadedDoc.originalName }
+                : null,
+            }
+          : f
+      )
+    );
+  };
+
+  const handleRemoveDocumentField = (fieldId) => {
+    setDocumentFields((prev) => prev.filter((f) => f.id !== fieldId));
+  };
+
   const handleOpenModal = () => {
     const credits = user?.walletCredits ?? 0;
-    if (!freeAppStatus.freeAvailable && credits < 20) {
+    if (credits < 20) {
       toast(
         (t) => (
           <div className="flex flex-col gap-2">
-            <span className="font-bold text-white text-xs">You have used your 1 free direct application &amp; need credits.</span>
-            <span className="text-[11px] text-slate-300">Purchase application credits (20 CR for $0 fee unis, 40 CR for paid unis) to submit additional applications.</span>
+            <span className="font-bold text-white text-xs">Insufficient Credits for Direct Application</span>
+            <span className="text-[11px] text-slate-300">Direct applications require 20 CR for $0-fee universities (or 40 CR + official fee for paid institutions).</span>
             <button
               onClick={() => {
                 toast.dismiss(t.id);
@@ -172,6 +455,7 @@ function DirectApplicationsPage() {
       );
       return;
     }
+    setShowDocErrors(false);
     setShowApplyModal(true);
   };
 
@@ -218,8 +502,58 @@ function DirectApplicationsPage() {
 
   const handleSubmitApplication = async (e) => {
     e.preventDefault();
-    if (!university.trim() || !program.trim()) {
-      toast.error("Please fill in university and program");
+    if (!university.trim() || !program.trim() || !intake.trim()) {
+      toast.error("Please select university, program, and intake");
+      return;
+    }
+
+    if (feeMode === "zero" && !feeInfo.isZeroFee) {
+      toast.error("Only $0 application fee universities can be submitted in the 20 CR Zero-Fee path.");
+      return;
+    }
+
+    if (documentFields.some((f) => f.uploading)) {
+      toast.error("Please wait until all selected documents finish uploading.");
+      return;
+    }
+
+    // Strict verification: all required documents must be actually uploaded before submission
+    const missingRequired = documentFields.filter((f) => f.required && !f.uploadedDoc?.url);
+    const incompleteCustom = documentFields.filter(
+      (f) => f.isCustom && (!f.label.trim() || !f.uploadedDoc?.url)
+    );
+
+    if (missingRequired.length > 0) {
+      setShowDocErrors(true);
+      const missingNames = missingRequired.map((f) => f.label).slice(0, 3).join(", ");
+      const extraCount = missingRequired.length > 3 ? ` (+${missingRequired.length - 3} more)` : "";
+      toast.error(`Please upload all required documents before submitting: ${missingNames}${extraCount}`);
+      return;
+    }
+
+    if (incompleteCustom.length > 0) {
+      setShowDocErrors(true);
+      toast.error("Each added custom document field needs both a document name and an uploaded file (or remove unused fields).");
+      return;
+    }
+
+    const uploadedDocuments = documentFields
+      .filter((f) => f.uploadedDoc?.url)
+      .map((f) => ({
+        name: f.label.trim() || f.uploadedDoc.originalName,
+        type: f.type || inferDocType(f.label),
+        url: f.uploadedDoc.url,
+        fileUrl: f.uploadedDoc.fileUrl || f.uploadedDoc.url,
+        originalName: f.uploadedDoc.originalName,
+        mimeType: f.uploadedDoc.mimeType,
+        size: f.uploadedDoc.size,
+        required: Boolean(f.required),
+        uploadedAt: f.uploadedDoc.uploadedAt || new Date().toISOString(),
+      }));
+
+    if (uploadedDocuments.length === 0) {
+      setShowDocErrors(true);
+      toast.error("You must upload at least one required supporting document before submitting.");
       return;
     }
 
@@ -246,29 +580,30 @@ function DirectApplicationsPage() {
     try {
       const created = await studentService.submitDirectApplication({
         university,
+        country: matchedUniObj?.country || feeInfo.country || "",
         program,
         intake,
         statement,
+        documents: uploadedDocuments,
         logo: "🎓",
       });
 
-      // Deduct credits via API
-      try {
-        const deductRes = await api.post("/api/wallet/deduct", {
-          serviceCode: feeInfo.isZeroFee ? "UNIVERSITY_APPLICATION_FREE" : "UNIVERSITY_APPLICATION_PAID",
-          referenceId: created.id || created._id || `APP-${Date.now()}`,
-        });
-        if (updateUser && deductRes?.data?.balanceAfter !== undefined) {
-          updateUser({ walletCredits: deductRes.data.balanceAfter });
-        }
-      } catch (dErr) {
-        console.warn("Credit deduction warning:", dErr.message);
+      // Deduct credits atomically via API
+      const deductRes = await api.post("/api/wallet/deduct", {
+        serviceCode: feeInfo.isZeroFee ? "UNIVERSITY_APPLICATION_FREE" : "UNIVERSITY_APPLICATION_PAID",
+        referenceId: created.id || created._id || `APP-${Date.now()}`,
+      });
+      if (updateUser && deductRes?.data?.balanceAfter !== undefined) {
+        updateUser({ walletCredits: deductRes.data.balanceAfter });
       }
 
       setApplications((prev) => [created, ...prev]);
       setFreeAppStatus(studentService.getFreeApplicationStatus());
       await refreshClearanceStatus(university);
       setShowApplyModal(false);
+      setShowDocErrors(false);
+      setStatement("");
+      setDocumentFields(buildDynamicDocumentFields(matchedUniObj, []));
       toast.success(`Application submitted to ${university}! (${requiredCredits} CR deducted)`);
     } catch (err) {
       toast.error(err.message || "Submission failed");
@@ -410,11 +745,35 @@ function DirectApplicationsPage() {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-cyan-300 font-medium mt-0.5">{app.program}</p>
+                      <p className="text-xs text-cyan-300 font-medium mt-0.5">
+                        {app.program}
+                        {app.country ? ` • ${app.country}` : ""}
+                        {app.intake ? ` • ${app.intake}` : ""}
+                      </p>
                       {app.assignedFeeAgent && (
                         <p className="text-[11px] text-slate-400 mt-0.5">
                           Fee Clearance Agent: <span className="text-slate-200 font-semibold">{app.assignedFeeAgent}</span> (Admin Panel)
                         </p>
+                      )}
+                      {Array.isArray(app.documents) && app.documents.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                            Uploaded Docs ({app.documents.length}):
+                          </span>
+                          {app.documents.map((doc, dIdx) => (
+                            <a
+                              key={dIdx}
+                              href={getApiUrl(doc.url || doc.fileUrl || "#")}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-semibold text-emerald-300 transition-colors"
+                            >
+                              <FileText className="w-3 h-3" />
+                              <span className="max-w-[140px] truncate">{doc.name}</span>
+                            </a>
+                          ))}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -500,14 +859,26 @@ function DirectApplicationsPage() {
             className="fixed inset-0 bg-[#050B1F]/85 backdrop-blur-md"
             onClick={() => setShowApplyModal(false)}
           />
-          <div className="relative z-10 w-full max-w-2xl p-6 sm:p-8 rounded-3xl bg-[#07142D] border border-slate-800 shadow-2xl space-y-6 my-auto">
+          <div className="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 rounded-3xl bg-[#07142D] border border-slate-800 shadow-2xl space-y-6 my-auto">
             <div className="flex items-start justify-between">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold border border-emerald-500/30 mb-1">
-                  <span>1 Free Direct Application Benefit</span>
+                <div
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border mb-1 ${
+                    feeMode === "zero"
+                      ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                      : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                  }`}
+                >
+                  <span>
+                    {feeMode === "zero"
+                      ? `20 CR Self-Direct • All ${ZERO_FEE_UNIVERSITIES.length} Zero-Fee ($0) Universities`
+                      : `40 CR + Official Fee • Paid Institutions (${PAID_FEE_UNIVERSITIES.length})`}
+                  </span>
                 </div>
                 <h2 className="text-xl font-extrabold text-white">Direct University Application</h2>
-                <p className="text-xs text-slate-400">Complete application package for direct admission review</p>
+                <p className="text-xs text-slate-400">
+                  Select a university, confirm program &amp; intake, and upload required documents before submitting
+                </p>
               </div>
               <button
                 onClick={() => setShowApplyModal(false)}
@@ -518,94 +889,162 @@ function DirectApplicationsPage() {
             </div>
 
             <form onSubmit={handleSubmitApplication} className="space-y-4 text-xs">
-              {/* Select University */}
-              <div>
-                <div className="flex justify-between items-center mb-1.5">
+              {/* Fee Mode Switcher: $0 Fee Only (20 CR) vs Paid Institutions */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-[#0B1228] border border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchFeeMode("zero")}
+                  className={`px-3.5 py-2.5 rounded-xl text-left transition-all border ${
+                    feeMode === "zero"
+                      ? "bg-emerald-500/15 border-emerald-500/50 text-white shadow-sm"
+                      : "bg-transparent border-transparent text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-xs text-emerald-400">
+                      $0 Fee Only (20 CR)
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+                      {ZERO_FEE_UNIVERSITIES.length} Unis
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-0.5">
+                    All zero application fee universities only
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSwitchFeeMode("paid")}
+                  className={`px-3.5 py-2.5 rounded-xl text-left transition-all border ${
+                    feeMode === "paid"
+                      ? "bg-amber-500/15 border-amber-500/50 text-white shadow-sm"
+                      : "bg-transparent border-transparent text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-xs text-amber-400">
+                      Paid Fee Universities (40 CR)
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">
+                      {PAID_FEE_UNIVERSITIES.length} Unis
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-0.5">
+                    Requires Admin Agent fee clearance
+                  </p>
+                </button>
+              </div>
+
+              {/* Select University (Filtered Strictly by Active Mode & Country) */}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap justify-between items-center gap-2">
                   <label className="block text-slate-400 font-bold uppercase tracking-wider">
-                    Select University
+                    {feeMode === "zero"
+                      ? `Select $0 Application Fee University (${activeModeUniversities.length} Available)`
+                      : `Select Paid Institution (${activeModeUniversities.length} Available)`}
                   </label>
-                  <span className="text-[11px] text-cyan-400">
-                    {feeInfo.isZeroFee ? "✓ 0 Application Fee (Instant Free)" : `App Fee: ${feeInfo.feeDisplay}`}
+                  <span className={`text-[11px] font-bold ${feeInfo.isZeroFee ? "text-emerald-400" : "text-amber-300"}`}>
+                    {feeInfo.isZeroFee ? "✓ $0 Official Fee • 20 CR Service" : `App Fee: ${feeInfo.feeDisplay} + 40 CR`}
                   </span>
                 </div>
 
-                <input
-                  type="text"
-                  required
-                  list="popular-unis"
-                  value={university}
-                  onChange={(e) => setUniversity(e.target.value)}
-                  placeholder="Type or select university (e.g. Coventry University, TUM, Stanford)"
-                  className="w-full bg-[#0B1228] border border-slate-700/60 rounded-xl py-3 px-4 text-white font-medium focus:outline-none focus:border-cyan-500"
-                />
-                <datalist id="popular-unis">
-                  {POPULAR_UNIVERSITIES.map((u, i) => (
-                    <option key={i} value={u.name}>
-                      {u.isZero ? `[0 FEE / FREE] ${u.name}` : `[APP FEE: ${u.fee}] ${u.name}`}
-                    </option>
-                  ))}
-                </datalist>
+                {/* Country Filter + Strictly Filtered University Select */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="relative">
+                    <select
+                      aria-label="Filter universities by country"
+                      value={countryFilter}
+                      onChange={(e) => {
+                        const nextCountry = e.target.value;
+                        setCountryFilter(nextCountry);
+                        const pool = feeMode === "zero" ? ZERO_FEE_UNIVERSITIES : PAID_FEE_UNIVERSITIES;
+                        const filteredPool =
+                          nextCountry === "ALL" ? pool : pool.filter((u) => u.country === nextCountry);
+                        if (filteredPool.length > 0 && !filteredPool.some((u) => u.name === university)) {
+                          setUniversity(filteredPool[0].name);
+                        }
+                      }}
+                      className="w-full bg-[#0B1228] border border-slate-700/60 rounded-xl py-3 px-3 text-white font-medium focus:outline-none focus:border-cyan-500"
+                    >
+                      <option value="ALL">
+                        All Countries ({feeMode === "zero" ? ZERO_FEE_UNIVERSITIES.length : PAID_FEE_UNIVERSITIES.length})
+                      </option>
+                      {(feeMode === "zero" ? zeroFeeCountries : paidFeeCountries).map((item) => (
+                        <option key={item.country} value={item.country}>
+                          {item.country} ({item.count})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                {/* Quick Selection Buttons */}
-                <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold">Quick Select:</span>
-                  <button
-                    type="button"
-                    onClick={() => setUniversity("Coventry University")}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${
-                      university === "Coventry University"
-                        ? "bg-emerald-500 text-slate-950 border-emerald-400"
-                        : "bg-slate-800 text-emerald-400 border-emerald-500/30 hover:bg-slate-700"
-                    }`}
-                  >
-                    Coventry ($0 Fee)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setUniversity("Technical University of Munich (TUM)")}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${
-                      university.includes("Munich")
-                        ? "bg-emerald-500 text-slate-950 border-emerald-400"
-                        : "bg-slate-800 text-emerald-400 border-emerald-500/30 hover:bg-slate-700"
-                    }`}
-                  >
-                    TUM Germany ($0 Fee)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setUniversity("Stanford University")}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${
-                      university === "Stanford University"
-                        ? "bg-amber-500 text-slate-950 border-amber-400"
-                        : "bg-slate-800 text-amber-300 border-amber-500/30 hover:bg-slate-700"
-                    }`}
-                  >
-                    Stanford ($125 Fee)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setUniversity("University of Oxford")}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${
-                      university === "University of Oxford"
-                        ? "bg-amber-500 text-slate-950 border-amber-400"
-                        : "bg-slate-800 text-amber-300 border-amber-500/30 hover:bg-slate-700"
-                    }`}
-                  >
-                    Oxford ($95 Fee)
-                  </button>
+                  <div className="sm:col-span-2">
+                    <select
+                      aria-label="Select university"
+                      required
+                      value={
+                        activeModeUniversities.some((u) => u.name === university)
+                          ? university
+                          : activeModeUniversities[0]?.name || ""
+                      }
+                      onChange={(e) => setUniversity(e.target.value)}
+                      className="w-full bg-[#0B1228] border border-slate-700/60 rounded-xl py-3 px-4 text-white font-semibold focus:outline-none focus:border-cyan-500"
+                    >
+                      {activeModeUniversities.map((u) => (
+                        <option key={u.name} value={u.name}>
+                          {u.isZero
+                            ? `${u.name} — ${u.country} ($0 Fee)`
+                            : `${u.name} — ${u.country} (${u.fee})`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Quick Selection Chips for Active Mode Only */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold">
+                    {feeMode === "zero" ? "Popular $0 Fee:" : "Popular Paid:"}
+                  </span>
+                  {(feeMode === "zero"
+                    ? ZERO_FEE_UNIVERSITIES.slice(0, 6)
+                    : PAID_FEE_UNIVERSITIES.slice(0, 4)
+                  ).map((u) => (
+                    <button
+                      key={u.name}
+                      type="button"
+                      onClick={() => {
+                        setCountryFilter("ALL");
+                        setUniversity(u.name);
+                      }}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${
+                        university === u.name
+                          ? feeMode === "zero"
+                            ? "bg-emerald-500 text-slate-950 border-emerald-400"
+                            : "bg-amber-500 text-slate-950 border-amber-400"
+                          : feeMode === "zero"
+                          ? "bg-slate-800 text-emerald-400 border-emerald-500/30 hover:bg-slate-700"
+                          : "bg-slate-800 text-amber-300 border-amber-500/30 hover:bg-slate-700"
+                      }`}
+                    >
+                      {u.name.split(" (")[0]} ({u.country} • {u.isZero ? "$0" : `$${u.feeUsd}`})
+                    </button>
+                  ))}
                 </div>
               </div>
 
               {/* ── DYNAMIC APPLICATION FEE VALIDATION & AGENT ASSIGNMENT BOX ── */}
               {feeInfo.isZeroFee ? (
-                /* CASE 1: 0 Application Fee -> Instant Free Submission */
+                /* CASE 1: 0 Application Fee -> 20 CR Direct Submission */
                 <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-[#0B1228] to-emerald-500/10 border border-emerald-500/30 space-y-1.5">
                   <div className="flex items-center gap-2 text-emerald-400 font-bold">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Eligible for Instant 100% Free Direct Application</span>
+                    <span>Zero Official Application Fee ($0) • 20 CR Self-Direct</span>
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
-                    <strong>{university}</strong> requires <span className="text-emerald-300 font-bold">0 Application Fee ($0 / ৳0)</span>. You can submit your official direct application immediately using your 1 Free Application entitlement with zero extra cost.
+                    <strong>{university}</strong>{matchedUniObj?.country ? ` (${matchedUniObj.country})` : ""} charges{" "}
+                    <span className="text-emerald-300 font-bold">$0 (৳0) official university fee</span>. Submitting directly uses{" "}
+                    <span className="text-cyan-300 font-bold">20 CR</span> platform credits (covered by your 20 Welcome Credits if unused).
                   </p>
                 </div>
               ) : (
@@ -845,48 +1284,221 @@ function DirectApplicationsPage() {
                     onChange={(e) => setIntake(e.target.value)}
                     className="w-full bg-[#0B1228] border border-slate-700/60 rounded-xl py-3 px-4 text-white font-medium focus:outline-none focus:border-cyan-500"
                   >
-                    <option value="Fall 2026">Fall 2026</option>
-                    <option value="Spring 2027">Spring 2027</option>
-                    <option value="Fall 2027">Fall 2027</option>
+                    {availableIntakes.map((season) => (
+                      <option key={season} value={season}>
+                        {season}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
-              {/* Document Attachments Checklist */}
-              <div className="p-4 rounded-2xl bg-[#0B1228] border border-slate-800 space-y-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                  Application Documents Attached from Vault
-                </span>
+              {/* Dynamic Document Upload Fields (Required Before Submit) */}
+              <div className="p-4 rounded-2xl bg-[#0B1228] border border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider block">
+                      Required &amp; Dynamic Supporting Documents (PDF / JPG / PNG / WEBP • Max 10MB)
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      Tailored for {university}. All required documents must be uploaded before submission.
+                    </span>
+                  </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${
+                      documentFields.filter((f) => f.required && !f.uploadedDoc?.url).length === 0
+                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                        : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                    }`}
+                  >
+                    {documentFields.filter((f) => f.uploadedDoc?.url).length} / {documentFields.length} Uploaded
+                  </span>
+                </div>
 
-                <label className="flex items-center gap-2 cursor-pointer text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={attachedTranscript}
-                    onChange={(e) => setAttachedTranscript(e.target.checked)}
-                    className="accent-cyan-500"
-                  />
-                  <span>Official Academic Transcripts (Undergrad GPA 3.8)</span>
-                </label>
+                <div className="space-y-2.5">
+                  {documentFields.map((field) => {
+                    const isUploaded = Boolean(field.uploadedDoc?.url);
+                    const isMissingError =
+                      showDocErrors &&
+                      ((field.required && !isUploaded) ||
+                        (field.isCustom && (!field.label.trim() || !isUploaded)));
 
-                <label className="flex items-center gap-2 cursor-pointer text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={attachedIelts}
-                    onChange={(e) => setAttachedIelts(e.target.checked)}
-                    className="accent-cyan-500"
-                  />
-                  <span>English Test Certificate (IELTS 7.5 TRF)</span>
-                </label>
+                    return (
+                      <div
+                        key={field.id}
+                        className={`p-3 rounded-xl border transition-all space-y-2 ${
+                          isUploaded
+                            ? "bg-emerald-500/5 border-emerald-500/35"
+                            : isMissingError
+                            ? "bg-rose-500/10 border-rose-500/50"
+                            : "bg-[#07142D] border-slate-800"
+                        }`}
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="flex-1 min-w-0 flex items-center gap-2">
+                            <FileText
+                              className={`w-4 h-4 shrink-0 ${
+                                isUploaded
+                                  ? "text-emerald-400"
+                                  : isMissingError
+                                  ? "text-rose-400"
+                                  : "text-cyan-400"
+                              }`}
+                            />
+                            {field.isCustom ? (
+                              <input
+                                type="text"
+                                value={field.label}
+                                onChange={(e) => handleUpdateDocumentFieldLabel(field.id, e.target.value)}
+                                placeholder="Enter document title (e.g. GRE Score, Portfolio)"
+                                className="w-full bg-[#0B1228] border border-slate-700/70 rounded-lg py-1.5 px-2.5 text-white text-xs font-semibold focus:outline-none focus:border-cyan-500"
+                              />
+                            ) : (
+                              <span className="font-bold text-white truncate">{field.label}</span>
+                            )}
+                          </div>
 
-                <label className="flex items-center gap-2 cursor-pointer text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={attachedSop}
-                    onChange={(e) => setAttachedSop(e.target.checked)}
-                    className="accent-cyan-500"
-                  />
-                  <span>Statement of Purpose (AI Draft v2)</span>
-                </label>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold border border-slate-700">
+                              {field.type}
+                            </span>
+                            {field.required ? (
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                  isUploaded
+                                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                                    : "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                                }`}
+                              >
+                                {isUploaded ? "Uploaded ✓" : "Required *"}
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 text-[10px] font-bold border border-cyan-500/30">
+                                Dynamic
+                              </span>
+                            )}
+
+                            <input
+                              ref={(el) => {
+                                fileInputRefs.current[field.id] = el;
+                              }}
+                              type="file"
+                              accept=".pdf,.jpg,.jpeg,.png,.webp"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) handleDocumentFileChange(field.id, file);
+                              }}
+                            />
+
+                            <button
+                              type="button"
+                              disabled={field.uploading}
+                              onClick={() => fileInputRefs.current[field.id]?.click()}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                                field.uploading
+                                  ? "bg-slate-800 text-slate-400 cursor-wait"
+                                  : isUploaded
+                                  ? "bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700"
+                                  : "bg-cyan-500 hover:bg-cyan-400 text-[#050B1F]"
+                              }`}
+                            >
+                              {field.uploading ? (
+                                <>
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <span>Uploading...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="w-3.5 h-3.5" />
+                                  <span>{isUploaded ? "Replace" : "Upload File"}</span>
+                                </>
+                              )}
+                            </button>
+
+                            {field.isCustom && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveDocumentField(field.id)}
+                                title="Remove custom document field"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {isUploaded ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2 pl-6 text-[11px] text-emerald-300">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate font-medium">
+                                {field.uploadedDoc.originalName} ({formatFileSize(field.uploadedDoc.size)})
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <a
+                                href={getApiUrl(field.uploadedDoc.url)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-cyan-300 hover:underline font-bold"
+                              >
+                                <Eye className="w-3 h-3" />
+                                <span>Preview</span>
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => handleClearDocumentFile(field.id)}
+                                className="text-slate-400 hover:text-rose-400 font-semibold"
+                              >
+                                Clear
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className={`pl-6 text-[10px] ${isMissingError ? "text-rose-300 font-bold" : "text-slate-400"}`}>
+                            {isMissingError
+                              ? "Upload required — this application cannot be submitted without this file."
+                              : "No file selected yet (Accepted: PDF, JPG, PNG, WEBP up to 10 MB)."}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Add Dynamic Document Fields */}
+                <div className="pt-2 border-t border-slate-800 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      Add Extra Document Fields Dynamically
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleAddDocumentField(null)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold transition-all"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Custom Document Field</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_DOC_PRESETS.filter(
+                      (p) => !documentFields.some((f) => f.label.toLowerCase().trim() === p.label.toLowerCase().trim())
+                    ).map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => handleAddDocumentField(preset)}
+                        className="px-2 py-1 rounded-lg bg-[#07142D] hover:bg-slate-800 text-slate-300 border border-slate-700/70 text-[10px] font-semibold transition-all"
+                      >
+                        + {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div>
@@ -902,31 +1514,51 @@ function DirectApplicationsPage() {
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setShowApplyModal(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting || (!feeInfo.isZeroFee && feeClearance.status !== "verified")}
-                  className={`px-6 py-2.5 rounded-xl font-extrabold text-xs shadow-md transition-all flex items-center gap-2 ${
-                    submitting || (!feeInfo.isZeroFee && feeClearance.status !== "verified")
-                      ? "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700"
-                      : "bg-cyan-500 hover:bg-cyan-400 text-[#050B1F] shadow-cyan-500/20"
-                  }`}
-                >
-                  {submitting ? (
-                    "Submitting Application..."
-                  ) : !feeInfo.isZeroFee && feeClearance.status !== "verified" ? (
-                    "Admin Fee Clearance Required"
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-800">
+                <div className="text-[11px] text-slate-400">
+                  {documentFields.filter((f) => f.required && !f.uploadedDoc?.url).length > 0 ? (
+                    <span className="text-amber-300 font-semibold">
+                      {documentFields.filter((f) => f.required && !f.uploadedDoc?.url).length} required document(s) pending upload
+                    </span>
                   ) : (
-                    `Submit Direct Application (${feeInfo.isZeroFee ? "Free - $0 Fee" : "Fee Cleared"})`
+                    <span className="text-emerald-400 font-semibold">
+                      ✓ All required documents uploaded ({documentFields.filter((f) => f.uploadedDoc?.url).length} attached)
+                    </span>
                   )}
-                </button>
+                </div>
+
+                <div className="flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowApplyModal(false)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      submitting ||
+                      documentFields.some((f) => f.uploading) ||
+                      (!feeInfo.isZeroFee && feeClearance.status !== "verified")
+                    }
+                    className={`px-6 py-2.5 rounded-xl font-extrabold text-xs shadow-md transition-all flex items-center gap-2 ${
+                      submitting ||
+                      documentFields.some((f) => f.uploading) ||
+                      (!feeInfo.isZeroFee && feeClearance.status !== "verified")
+                        ? "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700"
+                        : "bg-cyan-500 hover:bg-cyan-400 text-[#050B1F] shadow-cyan-500/20"
+                    }`}
+                  >
+                    {submitting ? (
+                      "Submitting Application..."
+                    ) : !feeInfo.isZeroFee && feeClearance.status !== "verified" ? (
+                      "Admin Fee Clearance Required"
+                    ) : (
+                      `Submit Direct Application (${feeInfo.isZeroFee ? "20 CR • $0 Uni Fee" : "40 CR • Fee Cleared"})`
+                    )}
+                  </button>
+                </div>
               </div>
             </form>
           </div>

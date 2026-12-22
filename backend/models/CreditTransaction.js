@@ -46,6 +46,8 @@ const creditTransactionSchema = new mongoose.Schema(
         'UNIVERSITY_COMPARISON',
         'COST_ESTIMATOR',
         'UNIVERSITY_APPLICATION',
+        'UNIVERSITY_APPLICATION_FREE',
+        'UNIVERSITY_APPLICATION_PAID',
         'ADDITIONAL_APPLICATION',
         'AGENCY_ASSISTANCE',
         'FULL_AGENCY_MANAGED',
